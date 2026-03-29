@@ -1,8 +1,14 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Anchor, Search } from "lucide-react";
+import { Anchor, Search, Share2 } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
+
+function shareCatalogOnWhatsApp() {
+  const url = window.location.href;
+  const message = `🛥️ *GYW Yacht & Cruise Catalogue*\n\nExplore our exclusive collection of premium yachts and cruise experiences.\n\n👉 Browse the full catalog:\n${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+}
 
 export default function HomePage() {
   const { data: listings, isLoading, error } = useGetListings();
@@ -49,6 +55,15 @@ export default function HomePage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent focus:bg-white/20 transition-all shadow-xl"
               />
+            </div>
+
+            <div className="mt-6">
+              <button
+                onClick={shareCatalogOnWhatsApp}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#25D366] text-white rounded-full font-semibold shadow-lg hover:bg-[#20bd5a] hover:-translate-y-0.5 transition-all"
+              >
+                <Share2 className="w-4 h-4" /> Share Catalog on WhatsApp
+              </button>
             </div>
           </motion.div>
         </div>

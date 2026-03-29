@@ -1,7 +1,7 @@
 import { useRoute } from "wouter";
 import { useGetListing } from "@workspace/api-client-react";
-import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -132,10 +132,19 @@ export default function ListingDetail() {
               {/* Action Buttons */}
               <div className="flex flex-col gap-4 mt-auto">
                 <a 
-                  href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.`)}
+                  href={getShareWhatsAppLink(listing)}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] text-white rounded-xl font-bold shadow-lg shadow-[#25D366]/20 hover:bg-[#20bd5a] hover:-translate-y-0.5 transition-all"
+                >
+                  <Share2 className="w-5 h-5" /> Share on WhatsApp
+                </a>
+
+                <a 
+                  href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] hover:-translate-y-0.5 transition-all"
                 >
                   <MessageCircle className="w-5 h-5" /> Chat on WhatsApp
                 </a>

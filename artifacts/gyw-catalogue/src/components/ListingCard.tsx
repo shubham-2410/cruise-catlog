@@ -1,7 +1,7 @@
 import { Link } from "wouter";
-import { PlayCircle, MessageCircle, ChevronRight, Anchor } from "lucide-react";
+import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2 } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
-import { formatPrice, getWhatsAppLink } from "@/lib/utils";
+import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
 
 interface ListingCardProps {
@@ -58,7 +58,7 @@ export function ListingCard({ listing }: ListingCardProps) {
           <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
             {listing.name}
           </h3>
-          <div className="flex gap-2">
+          <div className="flex gap-2 shrink-0 ml-2">
             {listing.videoUrl && (
               <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
                 <PlayCircle className="w-5 h-5" />
@@ -69,6 +69,15 @@ export function ListingCard({ listing }: ListingCardProps) {
                 <MessageCircle className="w-5 h-5" />
               </a>
             )}
+            <a
+              href={getShareWhatsAppLink(listing)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-muted-foreground hover:text-green-600 transition-colors"
+              title="Share this listing on WhatsApp"
+            >
+              <Share2 className="w-5 h-5" />
+            </a>
           </div>
         </div>
 
