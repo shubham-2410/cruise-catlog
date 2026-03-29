@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Anchor, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -10,9 +10,11 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <a href="/" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-accent shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform duration-300">
-            <Anchor className="w-5 h-5" />
-          </div>
+          <img
+            src="/gyw-logo.png"
+            alt="GYW Logo"
+            className="w-10 h-10 object-contain group-hover:scale-105 transition-transform duration-300"
+          />
           <span className="font-display font-bold text-xl tracking-wide text-primary">
             GYW <span className="text-accent">Catalogues</span>
           </span>
