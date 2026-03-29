@@ -15,8 +15,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Hero Section */}
-      <section className="relative w-full h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700 to-background"></div>
+      <section className="relative w-full h-[38vh] min-h-[280px] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60"></div>
         
         <div className="relative z-10 text-center px-4 w-full max-w-4xl mx-auto">
           <motion.div
@@ -46,10 +46,10 @@ export default function HomePage() {
       </section>
 
       {/* Catalog Section */}
-      <section className="py-20 px-4 flex-grow">
+      <section className="py-10 px-4 flex-grow">
         <div className="container mx-auto max-w-7xl">
-          <div className="flex items-center justify-between mb-10">
-            <h2 className="text-3xl font-display font-bold text-foreground">Featured Fleet</h2>
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-3xl font-display font-bold text-foreground">Featured Yachts</h2>
             <div className="h-px bg-border flex-grow ml-8 hidden md:block"></div>
           </div>
 
