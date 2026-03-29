@@ -21,10 +21,15 @@ export default function ListingDetail() {
       prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]
     );
 
-  function parseExtraItem(str: string): { name: string; inclusions: string[] } {
+  function parseExtraItem(str: string): { icon: string; name: string; price: string; description: string } {
+    try {
+      const p = JSON.parse(str);
+      if (p && typeof p === "object") return { icon: p.icon ?? "", name: p.name ?? "", price: p.price ?? "", description: p.description ?? "" };
+    } catch {}
+    // Legacy fallback
     const idx = str.indexOf('\n\n');
-    if (idx === -1) return { name: str, inclusions: [] };
-    return { name: str.slice(0, idx), inclusions: str.slice(idx + 2).split('\n').filter(Boolean) };
+    if (idx !== -1) return { icon: "", name: str.slice(0, idx), price: "", description: str.slice(idx + 2).split('\n').filter(Boolean).join(', ') };
+    return { icon: "", name: str, price: "", description: "" };
   }
 
   if (isLoading) {
@@ -146,26 +151,27 @@ export default function ListingDetail() {
                   <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">Select the add-ons you're interested in:</p>
                   <ul className="space-y-2">
                     {listing.extraChargeable.map((raw, i) => {
-                      const { name, inclusions } = parseExtraItem(raw);
+                      const { icon, name, price, description } = parseExtraItem(raw);
                       const checked = selectedExtras.includes(name);
                       return (
                         <li key={i}>
                           <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
-                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
+                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
                               {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             </div>
                             <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(name)} />
                             <div className="flex-1 min-w-0">
-                              <span className={`text-sm block ${checked ? 'text-amber-900 dark:text-amber-200 font-semibold' : 'text-amber-800 dark:text-amber-300 font-medium'}`}>{name}</span>
-                              {inclusions.length > 0 && (
-                                <ul className="mt-1.5 space-y-1">
-                                  {inclusions.map((inc, j) => (
-                                    <li key={j} className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
-                                      <span className="mt-0.5 text-amber-500">•</span>
-                                      <span>{inc}</span>
-                                    </li>
-                                  ))}
-                                </ul>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {icon && <span className="text-base leading-none">{icon}</span>}
+                                <span className={`text-sm font-semibold ${checked ? 'text-amber-900 dark:text-amber-200' : 'text-amber-800 dark:text-amber-300'}`}>{name}</span>
+                                {price && (
+                                  <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                    ₹{price}
+                                  </span>
+                                )}
+                              </div>
+                              {description && (
+                                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400 leading-relaxed">{description}</p>
                               )}
                             </div>
                           </label>

@@ -105,24 +105,38 @@ export function AdminListingForm({
     setSelectedInclusions(prev => prev.filter(x => x !== label));
   };
 
-  type ExtraItem = { name: string; inclusions: string };
-  const [extraChargeItems, setExtraChargeItems] = useState<ExtraItem[]>([{ name: "", inclusions: "" }]);
+  type ExtraItem = { icon: string; name: string; price: string; description: string };
+  const EMPTY_EXTRA: ExtraItem = { icon: "", name: "", price: "", description: "" };
+  const [extraChargeItems, setExtraChargeItems] = useState<ExtraItem[]>([{ ...EMPTY_EXTRA }]);
 
-  const addExtraItem = () => setExtraChargeItems(prev => [...prev, { name: "", inclusions: "" }]);
+  const addExtraItem = () => setExtraChargeItems(prev => [...prev, { ...EMPTY_EXTRA }]);
   const removeExtraItem = (i: number) => setExtraChargeItems(prev => prev.filter((_, idx) => idx !== i));
-  const updateExtraItemName = (i: number, val: string) =>
-    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? { ...v, name: val } : v)));
-  const updateExtraItemInclusions = (i: number, val: string) =>
-    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? { ...v, inclusions: val } : v)));
+  const updateExtraItemField = (i: number, field: keyof ExtraItem, val: string) =>
+    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? { ...v, [field]: val } : v)));
 
   function parseExtraItem(str: string): ExtraItem {
-    const idx = str.indexOf('\n\n');
-    if (idx === -1) return { name: str, inclusions: "" };
-    return { name: str.slice(0, idx), inclusions: str.slice(idx + 2) };
+    try {
+      const parsed = JSON.parse(str);
+      if (parsed && typeof parsed === "object") {
+        return {
+          icon: parsed.icon ?? "",
+          name: parsed.name ?? "",
+          price: parsed.price ?? "",
+          description: parsed.description ?? "",
+        };
+      }
+    } catch {}
+    // Legacy format: "name\n\nInclusion1\nInclusion2"
+    const sep = str.indexOf('\n\n');
+    if (sep !== -1) {
+      return { icon: "", name: str.slice(0, sep), price: "", description: str.slice(sep + 2).split('\n').filter(Boolean).join(', ') };
+    }
+    return { icon: "", name: str, price: "", description: "" };
   }
-  function serializeExtraItem({ name, inclusions }: ExtraItem): string {
-    const lines = inclusions.split('\n').map(s => s.trim()).filter(Boolean);
-    return lines.length > 0 ? `${name.trim()}\n\n${lines.join('\n')}` : name.trim();
+  function serializeExtraItem(item: ExtraItem): string {
+    const { icon, name, price, description } = item;
+    if (!name.trim()) return "";
+    return JSON.stringify({ icon: icon.trim(), name: name.trim(), price: price.trim(), description: description.trim() });
   }
 
   const form = useForm<FormValues>({
@@ -401,30 +415,54 @@ export function AdminListingForm({
               </label>
               <div className="space-y-3">
                 {extraChargeItems.map((item, i) => (
-                  <div key={i} className="rounded-xl border border-border bg-background p-3 space-y-2">
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="text"
-                        value={item.name}
-                        onChange={e => updateExtraItemName(i, e.target.value)}
-                        placeholder={i === 0 ? "e.g. Drone Videography - Rs.5,000" : i === 1 ? "e.g. Balloon Decoration - Rs.5,000" : "Item name & price..."}
-                        className="flex-1 px-3 py-2 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
-                      />
+                  <div key={i} className="rounded-xl border border-border bg-background p-4 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Add-on {i + 1}</span>
+                      <div className="flex-1" />
                       <button
                         type="button"
                         onClick={() => removeExtraItem(i)}
                         disabled={extraChargeItems.length === 1}
-                        className="p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0"
+                        className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Remove item"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
+                    <div className="flex gap-2 items-center">
+                      <input
+                        type="text"
+                        value={item.icon}
+                        onChange={e => updateExtraItemField(i, "icon", e.target.value)}
+                        placeholder="🎥"
+                        maxLength={4}
+                        className="w-12 h-10 text-center text-lg rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none flex-shrink-0"
+                        title="Emoji icon"
+                      />
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={e => updateExtraItemField(i, "name", e.target.value)}
+                        placeholder="e.g. Drone Videography"
+                        className="flex-1 px-3 py-2 h-10 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground pl-1 flex-shrink-0">₹</span>
+                      <input
+                        type="text"
+                        value={item.price}
+                        onChange={e => updateExtraItemField(i, "price", e.target.value)}
+                        placeholder="5,000"
+                        className="w-36 px-3 py-2 h-10 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                      <span className="text-xs text-muted-foreground">per booking</span>
+                    </div>
                     <textarea
-                      value={item.inclusions}
-                      onChange={e => updateExtraItemInclusions(i, e.target.value)}
-                      rows={3}
-                      placeholder={"What's included in this add-on? (one per line)\ne.g. 4K aerial footage\nEdited highlight reel\nRaw footage delivery"}
+                      value={item.description}
+                      onChange={e => updateExtraItemField(i, "description", e.target.value)}
+                      rows={2}
+                      placeholder="Brief description — e.g. 4K aerial footage, edited reel & raw files delivered within 3 days"
                       className="w-full px-3 py-2 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-xs text-muted-foreground resize-none"
                     />
                   </div>

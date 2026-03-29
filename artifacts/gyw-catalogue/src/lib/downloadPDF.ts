@@ -164,25 +164,32 @@ export async function downloadListingPDF(listing: Listing) {
 
     for (const raw of listing.extraChargeable) {
       if (y > pageH - 20) { doc.addPage(); y = margin; }
-      const sepIdx = raw.indexOf('\n\n');
-      const name = sepIdx === -1 ? raw : raw.slice(0, sepIdx);
-      const inclusions = sepIdx === -1 ? [] : raw.slice(sepIdx + 2).split('\n').filter(Boolean);
+
+      let icon = "", name = raw, price = "", description = "";
+      try {
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") { icon = p.icon ?? ""; name = p.name ?? raw; price = p.price ?? ""; description = p.description ?? ""; }
+      } catch {
+        const sep = raw.indexOf('\n\n');
+        if (sep !== -1) { name = raw.slice(0, sep); description = raw.slice(sep + 2).split('\n').filter(Boolean).join(', '); }
+      }
 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(9.5);
       doc.setTextColor(140, 80, 20);
-      doc.text("[*]  " + name, margin + 3, y);
+      const label = (icon ? icon + "  " : "[+]  ") + name + (price ? "  —  Rs. " + price : "");
+      doc.text(label, margin + 3, y);
       y += 6;
 
-      for (const inc of inclusions) {
+      if (description) {
         if (y > pageH - 15) { doc.addPage(); y = margin; }
         doc.setFont("helvetica", "normal");
         doc.setFontSize(8.5);
         doc.setTextColor(170, 110, 40);
-        doc.text("     - " + inc, margin + 6, y);
-        y += 5;
+        const descLines = doc.splitTextToSize("     " + description, contentW - 6);
+        doc.text(descLines, margin + 3, y);
+        y += descLines.length * 5 + 2;
       }
-      if (inclusions.length > 0) y += 2;
     }
     y += 5;
   }
