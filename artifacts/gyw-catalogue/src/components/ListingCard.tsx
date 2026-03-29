@@ -1,8 +1,9 @@
 import { Link } from "wouter";
-import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2, Users } from "lucide-react";
+import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2, Users, Download } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
+import { downloadListingPDF } from "@/lib/downloadPDF";
 
 interface ListingCardProps {
   listing: Listing;
@@ -10,8 +11,21 @@ interface ListingCardProps {
 
 export function ListingCard({ listing }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
+  const [downloading, setDownloading] = useState(false);
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
+
+  const handleDownload = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadListingPDF(listing);
+    } finally {
+      setDownloading(false);
+    }
+  };
   
   return (
     <div className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1">
@@ -37,6 +51,18 @@ export function ListingCard({ listing }: ListingCardProps) {
             </span>
           )}
         </div>
+
+        {/* Download PDF button */}
+        <button
+          onClick={handleDownload}
+          title="Download as PDF"
+          className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-primary transition-all shadow-md opacity-70 group-hover:opacity-100"
+        >
+          {downloading
+            ? <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+            : <Download className="w-3.5 h-3.5" />
+          }
+        </button>
 
         {/* Thumbnail Indicators */}
         {listing.photos && listing.photos.length > 1 && (
