@@ -4,6 +4,25 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Application: GYWCatalogue
+
+**Yacht and cruise digital catalog** — replaces static WhatsApp catalogs with a full-featured web app.
+
+### Features
+- **Public catalog** (`/`): Cards with yacht/cruise name, photo carousel, offer price (with strikethrough), selling price, video icon, WhatsApp icon, "View Details" + "Book Now" buttons
+- **Detail page** (`/listing/:id`): Full listing — description, gallery, Instagram/YouTube/Reel links, payment link, QR code
+- **Admin panel** (`/admin`): Password-protected; add/edit/delete listings with all fields
+
+### Admin Access
+- Default password: `admin123` (configure via `ADMIN_PASSWORD` env var)
+- Token stored in `localStorage` after login
+
+### Data Fields per Listing
+- Name, description, photos (array of URLs), offer price, selling price
+- WhatsApp number, video URL, reel URL, Instagram URL, YouTube URL
+- Gallery URLs, payment link, payment QR code URL
+- Published/unpublished toggle, sort order
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

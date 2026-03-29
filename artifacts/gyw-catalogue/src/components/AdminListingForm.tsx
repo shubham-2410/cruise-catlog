@@ -1,0 +1,203 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
+import { useAuth } from "@/hooks/use-auth";
+import { X } from "lucide-react";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+
+const formSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  description: z.string().nullable().optional(),
+  photosStr: z.string().optional(),
+  offerPrice: z.coerce.number().nullable().optional(),
+  sellingPrice: z.coerce.number().min(0, "Required"),
+  videoUrl: z.string().nullable().optional(),
+  whatsappNumber: z.string().nullable().optional(),
+  reelUrl: z.string().nullable().optional(),
+  instagramUrl: z.string().nullable().optional(),
+  youtubeUrl: z.string().nullable().optional(),
+  galleryUrlsStr: z.string().optional(),
+  paymentLink: z.string().nullable().optional(),
+  paymentQrUrl: z.string().nullable().optional(),
+  isPublished: z.boolean(),
+  sortOrder: z.coerce.number().default(0),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function AdminListingForm({ 
+  listing, 
+  onClose 
+}: { 
+  listing?: Listing | null; 
+  onClose: () => void;
+}) {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  const createMut = useAdminCreateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
+  const updateMut = useAdminUpdateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      photosStr: "",
+      offerPrice: null,
+      sellingPrice: 0,
+      videoUrl: "",
+      whatsappNumber: "",
+      reelUrl: "",
+      instagramUrl: "",
+      youtubeUrl: "",
+      galleryUrlsStr: "",
+      paymentLink: "",
+      paymentQrUrl: "",
+      isPublished: true,
+      sortOrder: 0,
+    }
+  });
+
+  useEffect(() => {
+    if (listing) {
+      form.reset({
+        ...listing,
+        photosStr: listing.photos?.join(", ") || "",
+        galleryUrlsStr: listing.galleryUrls?.join(", ") || "",
+      });
+    }
+  }, [listing, form]);
+
+  const onSubmit = async (data: FormValues) => {
+    const payload = {
+      ...data,
+      photos: data.photosStr ? data.photosStr.split(",").map(s => s.trim()).filter(Boolean) : [],
+      galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
+    };
+    
+    // Clean up temp strings
+    delete (payload as any).photosStr;
+    delete (payload as any).galleryUrlsStr;
+
+    try {
+      if (listing) {
+        await updateMut.mutateAsync({ id: listing.id, data: payload as any });
+      } else {
+        await createMut.mutateAsync({ data: payload as any });
+      }
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/listings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/listings'] });
+      onClose();
+    } catch (e) {
+      console.error(e);
+      alert("Failed to save. Check console.");
+    }
+  };
+
+  const isPending = createMut.isPending || updateMut.isPending;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+      <div className="bg-card w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border shadow-2xl p-6 relative">
+        <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-secondary text-muted-foreground transition-colors">
+          <X className="w-5 h-5" />
+        </button>
+        
+        <h2 className="text-2xl font-bold mb-6">{listing ? 'Edit Listing' : 'Create Listing'}</h2>
+        
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Name *</label>
+              <input {...form.register("name")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+              {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">WhatsApp Number</label>
+              <input {...form.register("whatsappNumber")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Selling Price (₹) *</label>
+              <input type="number" {...form.register("sellingPrice")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Offer Price (₹) - optional</label>
+              <input type="number" {...form.register("offerPrice")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">Description</label>
+              <textarea {...form.register("description")} rows={4} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">Photos (Comma separated URLs)</label>
+              <textarea {...form.register("photosStr")} rows={3} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">Gallery URLs (Comma separated URLs)</label>
+              <textarea {...form.register("galleryUrlsStr")} rows={2} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Video URL</label>
+              <input {...form.register("videoUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Reel URL</label>
+              <input {...form.register("reelUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Instagram URL</label>
+              <input {...form.register("instagramUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">YouTube URL</label>
+              <input {...form.register("youtubeUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Payment Link</label>
+              <input {...form.register("paymentLink")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Payment QR Code URL</label>
+              <input {...form.register("paymentQrUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Sort Order</label>
+              <input type="number" {...form.register("sortOrder")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2 flex items-center gap-3 pt-6">
+              <input type="checkbox" id="isPublished" {...form.register("isPublished")} className="w-5 h-5 rounded accent-primary" />
+              <label htmlFor="isPublished" className="text-sm font-medium cursor-pointer">Publish to public catalog</label>
+            </div>
+
+          </div>
+
+          <div className="flex justify-end gap-3 pt-6 border-t border-border mt-6">
+            <button type="button" onClick={onClose} className="px-6 py-2.5 rounded-xl font-semibold text-muted-foreground hover:bg-secondary transition-colors">
+              Cancel
+            </button>
+            <button type="submit" disabled={isPending} className="px-6 py-2.5 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50">
+              {isPending ? "Saving..." : "Save Listing"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

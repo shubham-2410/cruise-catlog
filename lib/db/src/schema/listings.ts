@@ -1,0 +1,28 @@
+import { pgTable, serial, text, numeric, boolean, integer, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const listingsTable = pgTable("listings", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  photos: text("photos").array().notNull().default([]),
+  offerPrice: numeric("offer_price", { precision: 12, scale: 2 }),
+  sellingPrice: numeric("selling_price", { precision: 12, scale: 2 }).notNull(),
+  videoUrl: text("video_url"),
+  whatsappNumber: text("whatsapp_number"),
+  reelUrl: text("reel_url"),
+  instagramUrl: text("instagram_url"),
+  youtubeUrl: text("youtube_url"),
+  galleryUrls: text("gallery_urls").array().notNull().default([]),
+  paymentLink: text("payment_link"),
+  paymentQrUrl: text("payment_qr_url"),
+  isPublished: boolean("is_published").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertListingSchema = createInsertSchema(listingsTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertListing = z.infer<typeof insertListingSchema>;
+export type Listing = typeof listingsTable.$inferSelect;

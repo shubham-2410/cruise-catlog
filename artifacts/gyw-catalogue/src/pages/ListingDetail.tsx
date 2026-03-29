@@ -1,0 +1,195 @@
+import { useRoute } from "wouter";
+import { useGetListing } from "@workspace/api-client-react";
+import { formatPrice, getWhatsAppLink } from "@/lib/utils";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { Link } from "wouter";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function ListingDetail() {
+  const [, params] = useRoute("/listing/:id");
+  const id = params?.id ? parseInt(params.id, 10) : 0;
+  
+  const { data: listing, isLoading, error } = useGetListing(id, { query: { enabled: !!id } });
+  
+  const [activeImage, setActiveImage] = useState(0);
+  const [showQr, setShowQr] = useState(false);
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>;
+  }
+
+  if (error || !listing) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+        <h2 className="text-2xl font-bold text-destructive mb-4">Listing not found</h2>
+        <Link href="/" className="text-primary hover:underline flex items-center gap-2">
+          <ArrowLeft className="w-4 h-4" /> Back to Catalog
+        </Link>
+      </div>
+    );
+  }
+
+  const allImages = [...(listing.photos || []), ...(listing.galleryUrls || [])].filter(Boolean);
+  const displayImage = allImages.length > 0 ? allImages[activeImage] : null;
+  const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
+
+  return (
+    <div className="min-h-screen bg-background pb-24">
+      {/* Top Nav inside page */}
+      <div className="container mx-auto px-4 py-6">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Back to Fleet
+        </Link>
+      </div>
+
+      <div className="container mx-auto px-4 max-w-6xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          
+          {/* Left Column: Gallery */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-card border border-border shadow-lg">
+              {displayImage ? (
+                <img 
+                  src={displayImage} 
+                  alt={listing.name} 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  <ImageIcon className="w-16 h-16 opacity-20" />
+                </div>
+              )}
+              {hasOffer && (
+                <div className="absolute top-4 right-4 bg-accent text-accent-foreground px-4 py-1.5 rounded-full font-bold text-sm shadow-lg">
+                  Special Offer
+                </div>
+              )}
+            </div>
+
+            {/* Thumbnail Strip */}
+            {allImages.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-2 snap-x-mandatory hide-scrollbar">
+                {allImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveImage(idx)}
+                    className={`relative flex-shrink-0 w-24 aspect-[4/3] rounded-xl overflow-hidden snap-center transition-all ${activeImage === idx ? 'ring-2 ring-primary ring-offset-2 scale-95' : 'opacity-70 hover:opacity-100'}`}
+                  >
+                    <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Details & Actions */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="bg-card rounded-3xl p-8 border border-border shadow-xl shadow-black/5 flex-grow">
+              <h1 className="text-4xl font-display font-bold text-foreground mb-4">{listing.name}</h1>
+              
+              <div className="flex items-end gap-3 mb-8 pb-8 border-b border-border/50">
+                <span className="text-4xl font-bold text-primary tracking-tight">
+                  {formatPrice(listing.sellingPrice)}
+                </span>
+                {hasOffer && (
+                  <span className="text-xl text-muted-foreground line-through decoration-destructive/50 mb-1">
+                    {formatPrice(listing.offerPrice!)}
+                  </span>
+                )}
+              </div>
+
+              {listing.description && (
+                <div className="prose prose-sm sm:prose-base dark:prose-invert mb-8 text-muted-foreground">
+                  <p className="whitespace-pre-wrap leading-relaxed">{listing.description}</p>
+                </div>
+              )}
+
+              {/* Social & Media Links */}
+              <div className="flex flex-wrap gap-3 mb-10">
+                {listing.videoUrl && (
+                  <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary text-secondary-foreground text-sm font-medium hover:bg-secondary/80 transition-colors">
+                    <PlayCircle className="w-4 h-4 text-primary" /> Watch Video
+                  </a>
+                )}
+                {listing.reelUrl && (
+                  <a href={listing.reelUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                    <Instagram className="w-4 h-4" /> Instagram Reel
+                  </a>
+                )}
+                {listing.instagramUrl && (
+                  <a href={listing.instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                    <Instagram className="w-4 h-4" /> View Profile
+                  </a>
+                )}
+                {listing.youtubeUrl && (
+                  <a href={listing.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                    <Youtube className="w-4 h-4" /> YouTube
+                  </a>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col gap-4 mt-auto">
+                <a 
+                  href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] text-white rounded-xl font-bold shadow-lg shadow-[#25D366]/20 hover:bg-[#20bd5a] hover:-translate-y-0.5 transition-all"
+                >
+                  <MessageCircle className="w-5 h-5" /> Chat on WhatsApp
+                </a>
+
+                {listing.paymentLink && (
+                  <a 
+                    href={listing.paymentLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
+                  >
+                    <ExternalLink className="w-5 h-5" /> Secure Booking Link
+                  </a>
+                )}
+
+                {listing.paymentQrUrl && (
+                  <button 
+                    onClick={() => setShowQr(true)}
+                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-secondary text-secondary-foreground rounded-xl font-bold hover:bg-secondary/80 transition-colors"
+                  >
+                    <QrCode className="w-5 h-5 text-primary" /> View Payment QR
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* QR Code Modal */}
+      <AnimatePresence>
+        {showQr && listing.paymentQrUrl && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              onClick={() => setShowQr(false)}
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
+              className="relative z-10 bg-card p-6 rounded-3xl shadow-2xl border border-border max-w-sm w-full"
+            >
+              <h3 className="text-xl font-bold text-center mb-4">Scan to Pay</h3>
+              <img src={listing.paymentQrUrl} alt="Payment QR" className="w-full aspect-square object-contain rounded-xl bg-white p-2" />
+              <button 
+                onClick={() => setShowQr(false)}
+                className="mt-6 w-full py-3 bg-secondary text-secondary-foreground rounded-xl font-medium"
+              >
+                Close
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

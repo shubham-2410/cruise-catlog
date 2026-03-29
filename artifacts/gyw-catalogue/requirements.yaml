@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Smooth page transitions and elegant animations for luxury feel"
+  "lucide-react": "Beautiful consistent icons for social and UI elements"
+  "clsx": "Class merging utility"
+  "tailwind-merge": "Tailwind class merging utility"
+  "date-fns": "Date formatting for admin panel"
+  "react-hook-form": "Form state management for admin listings"
+  "@hookform/resolvers": "Zod integration for form validation"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/gyw-catalogue/public/images/hero-yacht.png"
+    description: "A stunning, cinematic luxury yacht sailing on deep blue waters during golden hour, professional photography, highly detailed, 8k"
+    aspect_ratio: "21:9"
+
+notes:
+  - Consuming generated hooks directly from @workspace/api-client-react
+  - Admin endpoints require 'x-admin-token' header

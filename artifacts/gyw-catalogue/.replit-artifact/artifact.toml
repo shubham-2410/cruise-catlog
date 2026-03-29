@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "GYWCatalogue"
+version = "1.0.0"
+id = "artifacts/gyw-catalogue"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18353
+
+[services.development]
+run = "pnpm --filter @workspace/gyw-catalogue run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/gyw-catalogue", "run", "build" ]
+publicDir = "artifacts/gyw-catalogue/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18353"
+BASE_PATH = "/"
