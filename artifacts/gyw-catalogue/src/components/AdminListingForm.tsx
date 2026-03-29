@@ -45,12 +45,25 @@ export function AdminListingForm({
   const createMut = useAdminCreateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
   const updateMut = useAdminUpdateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
 
-  const [extraChargeItems, setExtraChargeItems] = useState<string[]>([""]);
+  type ExtraItem = { name: string; inclusions: string };
+  const [extraChargeItems, setExtraChargeItems] = useState<ExtraItem[]>([{ name: "", inclusions: "" }]);
 
-  const addExtraItem = () => setExtraChargeItems(prev => [...prev, ""]);
+  const addExtraItem = () => setExtraChargeItems(prev => [...prev, { name: "", inclusions: "" }]);
   const removeExtraItem = (i: number) => setExtraChargeItems(prev => prev.filter((_, idx) => idx !== i));
-  const updateExtraItem = (i: number, val: string) =>
-    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? val : v)));
+  const updateExtraItemName = (i: number, val: string) =>
+    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? { ...v, name: val } : v)));
+  const updateExtraItemInclusions = (i: number, val: string) =>
+    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? { ...v, inclusions: val } : v)));
+
+  function parseExtraItem(str: string): ExtraItem {
+    const idx = str.indexOf('\n\n');
+    if (idx === -1) return { name: str, inclusions: "" };
+    return { name: str.slice(0, idx), inclusions: str.slice(idx + 2) };
+  }
+  function serializeExtraItem({ name, inclusions }: ExtraItem): string {
+    const lines = inclusions.split('\n').map(s => s.trim()).filter(Boolean);
+    return lines.length > 0 ? `${name.trim()}\n\n${lines.join('\n')}` : name.trim();
+  }
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -94,7 +107,7 @@ export function AdminListingForm({
         inclusionsStr: (listing.inclusions ?? []).join("\n"),
       });
       const existing = listing.extraChargeable ?? [];
-      setExtraChargeItems(existing.length > 0 ? existing : [""]);
+      setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
     }
   }, [listing, form]);
 
@@ -108,7 +121,7 @@ export function AdminListingForm({
       galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       reelUrls,
       inclusions: data.inclusionsStr ? data.inclusionsStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
-      extraChargeable: extraChargeItems.map(s => s.trim()).filter(Boolean),
+      extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
     };
     
     // Clean up temp strings
@@ -245,25 +258,34 @@ export function AdminListingForm({
                 💰 Extra Chargeable
                 <span className="text-muted-foreground font-normal ml-1">(each item selectable by guest)</span>
               </label>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {extraChargeItems.map((item, i) => (
-                  <div key={i} className="flex gap-2 items-center">
-                    <input
-                      type="text"
-                      value={item}
-                      onChange={e => updateExtraItem(i, e.target.value)}
-                      placeholder={i === 0 ? "e.g. Drone Videography - Rs.5,000" : i === 1 ? "e.g. Balloon Decoration - Rs.5,000" : "Add item..."}
-                      className="flex-1 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  <div key={i} className="rounded-xl border border-border bg-background p-3 space-y-2">
+                    <div className="flex gap-2 items-center">
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={e => updateExtraItemName(i, e.target.value)}
+                        placeholder={i === 0 ? "e.g. Drone Videography - Rs.5,000" : i === 1 ? "e.g. Balloon Decoration - Rs.5,000" : "Item name & price..."}
+                        className="flex-1 px-3 py-2 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExtraItem(i)}
+                        disabled={extraChargeItems.length === 1}
+                        className="p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0"
+                        title="Remove item"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <textarea
+                      value={item.inclusions}
+                      onChange={e => updateExtraItemInclusions(i, e.target.value)}
+                      rows={3}
+                      placeholder={"What's included in this add-on? (one per line)\ne.g. 4K aerial footage\nEdited highlight reel\nRaw footage delivery"}
+                      className="w-full px-3 py-2 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-xs text-muted-foreground resize-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => removeExtraItem(i)}
-                      disabled={extraChargeItems.length === 1}
-                      className="p-2 rounded-xl text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                      title="Remove item"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 ))}
                 <button

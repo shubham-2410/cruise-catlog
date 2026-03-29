@@ -16,10 +16,16 @@ export default function ListingDetail() {
   const [showQr, setShowQr] = useState(false);
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
 
-  const toggleExtra = (item: string) =>
+  const toggleExtra = (name: string) =>
     setSelectedExtras(prev =>
-      prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]
+      prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]
     );
+
+  function parseExtraItem(str: string): { name: string; inclusions: string[] } {
+    const idx = str.indexOf('\n\n');
+    if (idx === -1) return { name: str, inclusions: [] };
+    return { name: str.slice(0, idx), inclusions: str.slice(idx + 2).split('\n').filter(Boolean) };
+  }
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>;
@@ -139,16 +145,29 @@ export default function ListingDetail() {
                   </div>
                   <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">Select the add-ons you're interested in:</p>
                   <ul className="space-y-2">
-                    {listing.extraChargeable.map((item, i) => {
-                      const checked = selectedExtras.includes(item);
+                    {listing.extraChargeable.map((raw, i) => {
+                      const { name, inclusions } = parseExtraItem(raw);
+                      const checked = selectedExtras.includes(name);
                       return (
                         <li key={i}>
-                          <label className={`flex items-center gap-3 cursor-pointer p-2 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
-                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
+                          <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
+                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
                               {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             </div>
-                            <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item)} />
-                            <span className={`text-sm ${checked ? 'text-amber-900 dark:text-amber-200 font-medium' : 'text-amber-800 dark:text-amber-300'}`}>{item}</span>
+                            <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(name)} />
+                            <div className="flex-1 min-w-0">
+                              <span className={`text-sm block ${checked ? 'text-amber-900 dark:text-amber-200 font-semibold' : 'text-amber-800 dark:text-amber-300 font-medium'}`}>{name}</span>
+                              {inclusions.length > 0 && (
+                                <ul className="mt-1.5 space-y-1">
+                                  {inclusions.map((inc, j) => (
+                                    <li key={j} className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+                                      <span className="mt-0.5 text-amber-500">•</span>
+                                      <span>{inc}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
                           </label>
                         </li>
                       );

@@ -159,16 +159,30 @@ export async function downloadListingPDF(listing: Listing) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(180, 100, 20);
-    doc.text("EXTRA CHARGEABLE", margin + 3, y + 5.5);
+    doc.text("EXTRA CHARGEABLE (ADD-ONS)", margin + 3, y + 5.5);
     y += 12;
 
-    for (const item of listing.extraChargeable) {
+    for (const raw of listing.extraChargeable) {
       if (y > pageH - 20) { doc.addPage(); y = margin; }
-      doc.setFont("helvetica", "normal");
+      const sepIdx = raw.indexOf('\n\n');
+      const name = sepIdx === -1 ? raw : raw.slice(0, sepIdx);
+      const inclusions = sepIdx === -1 ? [] : raw.slice(sepIdx + 2).split('\n').filter(Boolean);
+
+      doc.setFont("helvetica", "bold");
       doc.setFontSize(9.5);
       doc.setTextColor(140, 80, 20);
-      doc.text("[*]  " + item, margin + 3, y);
-      y += 6.5;
+      doc.text("[*]  " + name, margin + 3, y);
+      y += 6;
+
+      for (const inc of inclusions) {
+        if (y > pageH - 15) { doc.addPage(); y = margin; }
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(170, 110, 40);
+        doc.text("     - " + inc, margin + 6, y);
+        y += 5;
+      }
+      if (inclusions.length > 0) y += 2;
     }
     y += 5;
   }
