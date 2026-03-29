@@ -25,7 +25,7 @@ export default function HomePage() {
         <div className="absolute inset-0 z-0">
           <img 
             src={`${import.meta.env.BASE_URL}images/hero-yacht.png`} 
-            alt="Luxury Yacht" 
+            alt="" 
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-background"></div>
