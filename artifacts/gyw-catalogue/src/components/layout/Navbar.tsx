@@ -1,16 +1,18 @@
 import { Link } from "wouter";
-import { Shield, Share2 } from "lucide-react";
+import { Shield, Share2, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
-
-function shareCatalogOnWhatsApp() {
-  const url = window.location.origin;
-  const message = `🛥️ *GYW Catalogues*\n\nExplore our exclusive collection of premium yachts and cruise experiences.\n\n👉 Browse the full catalog:\n${url}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
-}
+import { useState } from "react";
 
 export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(window.location.origin);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
@@ -28,11 +30,11 @@ export function Navbar() {
         
         <nav className="flex items-center gap-4">
           <button
-            onClick={shareCatalogOnWhatsApp}
-            className="text-muted-foreground hover:text-[#25D366] transition-colors"
-            title="Share Catalog on WhatsApp"
+            onClick={handleCopy}
+            className="text-muted-foreground hover:text-primary transition-colors"
+            title="Copy catalog URL"
           >
-            <Share2 className="w-4 h-4" />
+            {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
           </button>
           {isAuthenticated ? (
             <div className="flex items-center gap-4">
