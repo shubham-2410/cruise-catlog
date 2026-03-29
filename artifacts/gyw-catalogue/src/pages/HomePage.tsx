@@ -16,14 +16,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Hero Section */}
       <section className="relative w-full h-[50vh] min-h-[400px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={`${import.meta.env.BASE_URL}images/hero-yacht.png`} 
-            alt="" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-background"></div>
-        </div>
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700 to-background"></div>
         
         <div className="relative z-10 text-center px-4 w-full max-w-4xl mx-auto">
           <motion.div
