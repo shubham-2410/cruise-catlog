@@ -1,7 +1,13 @@
 import { Link } from "wouter";
-import { Shield } from "lucide-react";
+import { Shield, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+
+function shareCatalogOnWhatsApp() {
+  const url = window.location.origin;
+  const message = `🛥️ *GYW Catalogues*\n\nExplore our exclusive collection of premium yachts and cruise experiences.\n\n👉 Browse the full catalog:\n${url}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+}
 
 export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
@@ -20,7 +26,14 @@ export function Navbar() {
           </span>
         </a>
         
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-4">
+          <button
+            onClick={shareCatalogOnWhatsApp}
+            className="text-muted-foreground hover:text-[#25D366] transition-colors"
+            title="Share Catalog on WhatsApp"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
           {isAuthenticated ? (
             <div className="flex items-center gap-4">
               <Link href="/admin" className="text-sm font-medium text-accent hover:text-accent/80 transition-colors">
