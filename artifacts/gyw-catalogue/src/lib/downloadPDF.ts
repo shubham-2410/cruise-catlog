@@ -15,7 +15,6 @@ export async function downloadListingPDF(listing: Listing) {
   doc.setFillColor(13, 27, 62);
   doc.rect(0, 0, pageW, 38, "F");
 
-  // Logo text
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
@@ -24,7 +23,7 @@ export async function downloadListingPDF(listing: Listing) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(180, 180, 220);
-  doc.text("Goa Yacht World · www.goayachtworld.com", margin, 26);
+  doc.text("Goa Yacht World  |  www.goayachtworld.com", margin, 27);
 
   doc.setDrawColor(202, 160, 68);
   doc.setLineWidth(1);
@@ -32,7 +31,7 @@ export async function downloadListingPDF(listing: Listing) {
 
   y = 50;
 
-  // ── Hero image (if available) ────────────────────────────────────────────
+  // ── Hero image ───────────────────────────────────────────────────────────
   if (listing.photos && listing.photos.length > 0) {
     try {
       const imgData = await fetchImageAsDataURL(listing.photos[0]);
@@ -40,7 +39,6 @@ export async function downloadListingPDF(listing: Listing) {
       doc.addImage(imgData, "JPEG", margin, y, contentW, imgH);
       y += imgH + 6;
 
-      // extra thumbnail strip
       const thumbSize = 28;
       const thumbGap = 4;
       let tx = margin;
@@ -62,7 +60,6 @@ export async function downloadListingPDF(listing: Listing) {
   doc.text(listing.name, margin, y);
   y += 9;
 
-  // ── Decorative accent line ───────────────────────────────────────────────
   doc.setDrawColor(202, 160, 68);
   doc.setLineWidth(0.8);
   doc.line(margin, y, margin + 40, y);
@@ -72,44 +69,44 @@ export async function downloadListingPDF(listing: Listing) {
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
+  doc.setFontSize(8.5);
   doc.setTextColor(100, 100, 120);
   doc.text("STARTING FROM", margin, y);
   y += 5;
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
+  doc.setFontSize(17);
   doc.setTextColor(13, 27, 62);
-  const priceStr = formatINR(listing.sellingPrice);
+  const priceStr = formatPrice(listing.sellingPrice);
   doc.text(priceStr, margin, y);
 
   if (hasOffer) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    doc.setTextColor(160, 80, 80);
-    const strikeStr = formatINR(listing.offerPrice!);
+    doc.setTextColor(180, 80, 80);
+    const strikeStr = formatPrice(listing.offerPrice!);
     const priceW = doc.getTextWidth(priceStr);
-    doc.text(strikeStr, margin + priceW + 4, y);
-    const stX = margin + priceW + 4;
+    const stX = margin + priceW + 5;
+    doc.text(strikeStr, stX, y);
     const stW = doc.getTextWidth(strikeStr);
-    doc.setDrawColor(160, 80, 80);
-    doc.setLineWidth(0.4);
+    doc.setDrawColor(180, 80, 80);
+    doc.setLineWidth(0.5);
     doc.line(stX, y - 1.5, stX + stW, y - 1.5);
   }
-  y += 7;
+  y += 8;
 
-  // Guest capacity badge
+  // ── Guest capacity pill ───────────────────────────────────────────────────
   if (listing.guestCapacity) {
     doc.setFillColor(237, 245, 255);
-    doc.roundedRect(margin, y, 52, 8, 2, 2, "F");
+    doc.roundedRect(margin, y, 58, 8, 2, 2, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(13, 27, 62);
-    doc.text(`👥  ${listing.guestCapacity} Guests`, margin + 3, y + 5.5);
-    y += 14;
+    doc.text(`Capacity: ${listing.guestCapacity} Guests`, margin + 3, y + 5.5);
+    y += 13;
   }
 
-  // Special offer badge
+  // ── Special offer pill ────────────────────────────────────────────────────
   if (hasOffer) {
     doc.setFillColor(202, 160, 68);
     doc.roundedRect(margin, y, 36, 8, 2, 2, "F");
@@ -117,7 +114,7 @@ export async function downloadListingPDF(listing: Listing) {
     doc.setFontSize(9);
     doc.setTextColor(255, 255, 255);
     doc.text("Special Offer", margin + 3, y + 5.5);
-    y += 14;
+    y += 13;
   }
 
   // ── Description ──────────────────────────────────────────────────────────
@@ -130,9 +127,54 @@ export async function downloadListingPDF(listing: Listing) {
     y += lines.length * 5 + 6;
   }
 
-  // ── Details table ────────────────────────────────────────────────────────
-  const details: [string, string][] = [];
+  // ── Inclusions ────────────────────────────────────────────────────────────
+  if (listing.inclusions && listing.inclusions.length > 0) {
+    if (y > pageH - 40) { doc.addPage(); y = margin; }
 
+    doc.setFillColor(235, 250, 242);
+    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(20, 130, 80);
+    doc.text("WHAT IS INCLUDED", margin + 3, y + 5.5);
+    y += 12;
+
+    for (const item of listing.inclusions) {
+      if (y > pageH - 20) { doc.addPage(); y = margin; }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(30, 100, 60);
+      doc.text("[+]  " + item, margin + 3, y);
+      y += 6.5;
+    }
+    y += 5;
+  }
+
+  // ── Extra Chargeable ──────────────────────────────────────────────────────
+  if (listing.extraChargeable && listing.extraChargeable.length > 0) {
+    if (y > pageH - 40) { doc.addPage(); y = margin; }
+
+    doc.setFillColor(255, 248, 230);
+    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(180, 100, 20);
+    doc.text("EXTRA CHARGEABLE", margin + 3, y + 5.5);
+    y += 12;
+
+    for (const item of listing.extraChargeable) {
+      if (y > pageH - 20) { doc.addPage(); y = margin; }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(140, 80, 20);
+      doc.text("[*]  " + item, margin + 3, y);
+      y += 6.5;
+    }
+    y += 5;
+  }
+
+  // ── Details table ─────────────────────────────────────────────────────────
+  const details: [string, string][] = [];
   if (listing.guestCapacity) details.push(["Capacity", `${listing.guestCapacity} guests`]);
   if (listing.whatsappNumber) details.push(["WhatsApp", listing.whatsappNumber]);
   if (listing.instagramUrl) details.push(["Instagram", listing.instagramUrl]);
@@ -140,6 +182,7 @@ export async function downloadListingPDF(listing: Listing) {
   if (listing.paymentLink) details.push(["Book Now", listing.paymentLink]);
 
   if (details.length > 0) {
+    if (y > pageH - 40) { doc.addPage(); y = margin; }
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.setTextColor(13, 27, 62);
@@ -159,68 +202,23 @@ export async function downloadListingPDF(listing: Listing) {
       doc.text(label, margin + 2, y + 6);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(30, 30, 50);
-      const valLines = doc.splitTextToSize(value, contentW - 40);
-      doc.text(valLines[0], margin + 38, y + 6);
+      const valText = doc.splitTextToSize(value, contentW - 42);
+      doc.text(valText[0], margin + 38, y + 6);
       doc.line(margin, y + 9, margin + contentW, y + 9);
       y += 10;
     }
     y += 4;
   }
 
-  // ── Inclusions ───────────────────────────────────────────────────────────
-  if (listing.inclusions && listing.inclusions.length > 0) {
-    if (y > pageH - 40) { doc.addPage(); y = margin; }
-    doc.setFillColor(235, 250, 242);
-    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(20, 130, 80);
-    doc.text("WHAT'S INCLUDED", margin + 3, y + 5.5);
-    y += 12;
-
-    for (const item of listing.inclusions) {
-      if (y > pageH - 20) { doc.addPage(); y = margin; }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(30, 100, 60);
-      doc.text("✓  " + item, margin + 3, y);
-      y += 6;
-    }
-    y += 5;
-  }
-
-  // ── Extra Chargeable ─────────────────────────────────────────────────────
-  if (listing.extraChargeable && listing.extraChargeable.length > 0) {
-    if (y > pageH - 40) { doc.addPage(); y = margin; }
-    doc.setFillColor(255, 248, 230);
-    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(180, 100, 20);
-    doc.text("EXTRA CHARGEABLE", margin + 3, y + 5.5);
-    y += 12;
-
-    for (const item of listing.extraChargeable) {
-      if (y > pageH - 20) { doc.addPage(); y = margin; }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(140, 80, 20);
-      doc.text("+  " + item, margin + 3, y);
-      y += 6;
-    }
-    y += 5;
-  }
-
-  // ── Booking URL ──────────────────────────────────────────────────────────
+  // ── Online link ───────────────────────────────────────────────────────────
   const catalogUrl = window.location.origin + `/listing/${listing.id}`;
-  if (y > pageH - 30) { doc.addPage(); y = margin; }
+  if (y > pageH - 20) { doc.addPage(); y = margin; }
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(80, 100, 180);
-  doc.text(`View online: ${catalogUrl}`, margin, y);
-  y += 5;
+  doc.text("View online: " + catalogUrl, margin, y);
 
-  // ── Footer on every page ─────────────────────────────────────────────────
+  // ── Footer on every page ──────────────────────────────────────────────────
   const totalPages = (doc.internal as any).getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
@@ -229,15 +227,17 @@ export async function downloadListingPDF(listing: Listing) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(180, 180, 220);
-    doc.text("© 2026 Goayachtworld · www.goayachtworld.com", margin, pageH - 4);
+    doc.text("(c) 2026 Goayachtworld  |  www.goayachtworld.com", margin, pageH - 4);
     doc.text(`Page ${i} of ${totalPages}`, pageW - margin, pageH - 4, { align: "right" });
   }
 
   doc.save(`${listing.name.replace(/[^a-z0-9]/gi, "_")}.pdf`);
 }
 
-function formatINR(value: number): string {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
+function formatPrice(value: number): string {
+  const rounded = Math.round(value);
+  const str = rounded.toLocaleString("en-IN");
+  return "Rs. " + str;
 }
 
 async function fetchImageAsDataURL(url: string): Promise<string> {
