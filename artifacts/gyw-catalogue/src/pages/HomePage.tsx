@@ -38,7 +38,7 @@ export default function HomePage() {
             transition={{ duration: 0.8 }}
           >
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white mb-6 drop-shadow-lg">
-              Discover Ultimate <span className="text-accent">Luxury</span>
+              Discover Ultimate <span className="text-accent">Luxury</span> with Goa Yacht Booking
             </h1>
             <p className="text-lg md:text-xl text-white/90 font-medium mb-10 max-w-2xl mx-auto drop-shadow-md">
               Explore our exclusive collection of premium yachts and curated cruise experiences.
