@@ -3,8 +3,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { X } from "lucide-react";
-import { useEffect } from "react";
+import { X, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 const formSchema = z.object({
@@ -27,7 +27,6 @@ const formSchema = z.object({
   paymentQrUrl: z.string().nullable().optional(),
   guestCapacity: z.coerce.number().int().nullable().optional(),
   inclusionsStr: z.string().optional(),
-  extraChargeableStr: z.string().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
 });
@@ -45,6 +44,13 @@ export function AdminListingForm({
   const queryClient = useQueryClient();
   const createMut = useAdminCreateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
   const updateMut = useAdminUpdateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
+
+  const [extraChargeItems, setExtraChargeItems] = useState<string[]>([""]);
+
+  const addExtraItem = () => setExtraChargeItems(prev => [...prev, ""]);
+  const removeExtraItem = (i: number) => setExtraChargeItems(prev => prev.filter((_, idx) => idx !== i));
+  const updateExtraItem = (i: number, val: string) =>
+    setExtraChargeItems(prev => prev.map((v, idx) => (idx === i ? val : v)));
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -68,7 +74,6 @@ export function AdminListingForm({
       paymentQrUrl: "",
       guestCapacity: null,
       inclusionsStr: "",
-      extraChargeableStr: "",
       isPublished: true,
       sortOrder: 0,
     }
@@ -87,8 +92,9 @@ export function AdminListingForm({
         reelUrl4: reels[3] || "",
         reelUrl5: reels[4] || "",
         inclusionsStr: (listing.inclusions ?? []).join("\n"),
-        extraChargeableStr: (listing.extraChargeable ?? []).join("\n"),
       });
+      const existing = listing.extraChargeable ?? [];
+      setExtraChargeItems(existing.length > 0 ? existing : [""]);
     }
   }, [listing, form]);
 
@@ -102,7 +108,7 @@ export function AdminListingForm({
       galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       reelUrls,
       inclusions: data.inclusionsStr ? data.inclusionsStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
-      extraChargeable: data.extraChargeableStr ? data.extraChargeableStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
+      extraChargeable: extraChargeItems.map(s => s.trim()).filter(Boolean),
     };
     
     // Clean up temp strings
@@ -114,7 +120,6 @@ export function AdminListingForm({
     delete (payload as any).reelUrl4;
     delete (payload as any).reelUrl5;
     delete (payload as any).inclusionsStr;
-    delete (payload as any).extraChargeableStr;
 
     try {
       if (listing) {
@@ -235,14 +240,40 @@ export function AdminListingForm({
               />
             </div>
 
-            <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">💰 Extra Chargeable <span className="text-muted-foreground font-normal">(one item per line)</span></label>
-              <textarea
-                {...form.register("extraChargeableStr")}
-                rows={4}
-                placeholder={"Scuba diving (₹2,000/person)\nFishing rod rental (₹500)\nPhotography package (₹3,000)"}
-                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-              />
+            <div className="space-y-3 md:col-span-2">
+              <label className="text-sm font-medium">
+                💰 Extra Chargeable
+                <span className="text-muted-foreground font-normal ml-1">(each item selectable by guest)</span>
+              </label>
+              <div className="space-y-2">
+                {extraChargeItems.map((item, i) => (
+                  <div key={i} className="flex gap-2 items-center">
+                    <input
+                      type="text"
+                      value={item}
+                      onChange={e => updateExtraItem(i, e.target.value)}
+                      placeholder={i === 0 ? "e.g. Drone Videography - Rs.5,000" : i === 1 ? "e.g. Balloon Decoration - Rs.5,000" : "Add item..."}
+                      className="flex-1 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeExtraItem(i)}
+                      disabled={extraChargeItems.length === 1}
+                      className="p-2 rounded-xl text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Remove item"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={addExtraItem}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Plus className="w-4 h-4" /> Add Item
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2">

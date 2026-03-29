@@ -1,7 +1,7 @@
 import { useRoute } from "wouter";
 import { useGetListing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, PlusCircle } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +14,12 @@ export default function ListingDetail() {
   
   const [activeImage, setActiveImage] = useState(0);
   const [showQr, setShowQr] = useState(false);
+  const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+
+  const toggleExtra = (item: string) =>
+    setSelectedExtras(prev =>
+      prev.includes(item) ? prev.filter(x => x !== item) : [...prev, item]
+    );
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>;
@@ -120,17 +126,33 @@ export default function ListingDetail() {
                 </div>
               )}
 
-              {/* Extra Chargeable */}
+              {/* Extra Chargeable — selectable */}
               {listing.extraChargeable && listing.extraChargeable.length > 0 && (
                 <div className="mb-6 rounded-2xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-5">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-3">Extra Chargeable</h3>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Extra Chargeable</h3>
+                    {selectedExtras.length > 0 && (
+                      <span className="text-xs bg-amber-200 text-amber-800 dark:bg-amber-800/40 dark:text-amber-300 px-2 py-0.5 rounded-full font-medium">
+                        {selectedExtras.length} selected
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">Select the add-ons you're interested in:</p>
                   <ul className="space-y-2">
-                    {listing.extraChargeable.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-amber-900 dark:text-amber-300">
-                        <PlusCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
+                    {listing.extraChargeable.map((item, i) => {
+                      const checked = selectedExtras.includes(item);
+                      return (
+                        <li key={i}>
+                          <label className={`flex items-center gap-3 cursor-pointer p-2 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
+                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
+                              {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+                            </div>
+                            <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item)} />
+                            <span className={`text-sm ${checked ? 'text-amber-900 dark:text-amber-200 font-medium' : 'text-amber-800 dark:text-amber-300'}`}>{item}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -171,12 +193,19 @@ export default function ListingDetail() {
                 </a>
 
                 <a 
-                  href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.`)}
+                  href={getWhatsAppLink(
+                    listing.whatsappNumber,
+                    `Hi, I'm interested in booking the ${listing.name}.` +
+                    (selectedExtras.length > 0
+                      ? `\n\nExtra add-ons I'm interested in:\n${selectedExtras.map(e => `- ${e}`).join('\n')}`
+                      : '')
+                  )}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] hover:-translate-y-0.5 transition-all"
                 >
-                  <MessageCircle className="w-5 h-5" /> Chat on WhatsApp
+                  <MessageCircle className="w-5 h-5" />
+                  {selectedExtras.length > 0 ? `Chat on WhatsApp (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : 'Chat on WhatsApp'}
                 </a>
 
                 {listing.paymentLink && (
