@@ -15,7 +15,11 @@ const formSchema = z.object({
   sellingPrice: z.coerce.number().min(0, "Required"),
   videoUrl: z.string().nullable().optional(),
   whatsappNumber: z.string().nullable().optional(),
-  reelUrl: z.string().nullable().optional(),
+  reelUrl1: z.string().optional(),
+  reelUrl2: z.string().optional(),
+  reelUrl3: z.string().optional(),
+  reelUrl4: z.string().optional(),
+  reelUrl5: z.string().optional(),
   instagramUrl: z.string().nullable().optional(),
   youtubeUrl: z.string().nullable().optional(),
   galleryUrlsStr: z.string().optional(),
@@ -50,7 +54,11 @@ export function AdminListingForm({
       sellingPrice: 0,
       videoUrl: "",
       whatsappNumber: "",
-      reelUrl: "",
+      reelUrl1: "",
+      reelUrl2: "",
+      reelUrl3: "",
+      reelUrl4: "",
+      reelUrl5: "",
       instagramUrl: "",
       youtubeUrl: "",
       galleryUrlsStr: "",
@@ -64,24 +72,39 @@ export function AdminListingForm({
 
   useEffect(() => {
     if (listing) {
+      const reels = listing.reelUrls ?? [];
       form.reset({
         ...listing,
         photosStr: listing.photos?.join(", ") || "",
         galleryUrlsStr: listing.galleryUrls?.join(", ") || "",
+        reelUrl1: reels[0] || "",
+        reelUrl2: reels[1] || "",
+        reelUrl3: reels[2] || "",
+        reelUrl4: reels[3] || "",
+        reelUrl5: reels[4] || "",
       });
     }
   }, [listing, form]);
 
   const onSubmit = async (data: FormValues) => {
+    const reelUrls = [data.reelUrl1, data.reelUrl2, data.reelUrl3, data.reelUrl4, data.reelUrl5]
+      .map(s => (s || "").trim())
+      .filter(Boolean);
     const payload = {
       ...data,
       photos: data.photosStr ? data.photosStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
+      reelUrls,
     };
     
     // Clean up temp strings
     delete (payload as any).photosStr;
     delete (payload as any).galleryUrlsStr;
+    delete (payload as any).reelUrl1;
+    delete (payload as any).reelUrl2;
+    delete (payload as any).reelUrl3;
+    delete (payload as any).reelUrl4;
+    delete (payload as any).reelUrl5;
 
     try {
       if (listing) {
@@ -153,9 +176,18 @@ export function AdminListingForm({
               <input {...form.register("videoUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Reel URL</label>
-              <input {...form.register("reelUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            <div className="space-y-3 md:col-span-2">
+              <label className="text-sm font-medium">Reel URLs (up to 5)</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {([1, 2, 3, 4, 5] as const).map((n) => (
+                  <input
+                    key={n}
+                    {...form.register(`reelUrl${n}` as any)}
+                    placeholder={`Reel URL ${n}`}
+                    className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none"
+                  />
+                ))}
+              </div>
             </div>
 
             <div className="space-y-2">

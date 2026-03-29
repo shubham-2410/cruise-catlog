@@ -217,8 +217,10 @@ components:
           type: ["string", "null"]
         whatsappNumber:
           type: ["string", "null"]
-        reelUrl:
-          type: ["string", "null"]
+        reelUrls:
+          type: array
+          items:
+            type: string
         instagramUrl:
           type: ["string", "null"]
         youtubeUrl:
@@ -246,6 +248,7 @@ components:
         - name
         - photos
         - sellingPrice
+        - reelUrls
         - galleryUrls
         - isPublished
         - sortOrder
@@ -271,8 +274,10 @@ components:
           type: ["string", "null"]
         whatsappNumber:
           type: ["string", "null"]
-        reelUrl:
-          type: ["string", "null"]
+        reelUrls:
+          type: array
+          items:
+            type: string
         instagramUrl:
           type: ["string", "null"]
         youtubeUrl:

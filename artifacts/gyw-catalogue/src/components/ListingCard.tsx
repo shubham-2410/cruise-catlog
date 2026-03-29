@@ -81,18 +81,16 @@ export function ListingCard({ listing }: ListingCardProps) {
           </div>
         </div>
 
-        {/* Guest Capacity */}
-        {listing.guestCapacity != null && (
-          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2 mb-1">
-            <Users className="w-4 h-4 text-primary shrink-0" />
-            <span>{listing.guestCapacity} Guests</span>
-          </div>
-        )}
-
         {/* Pricing */}
         <div className="mt-auto pt-4 flex items-end justify-between">
           <div>
             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Starting from</p>
+            {listing.guestCapacity != null && (
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+                <Users className="w-4 h-4 text-primary shrink-0" />
+                <span>{listing.guestCapacity} Guests</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <span className="text-2xl font-bold text-primary">
                 {formatPrice(listing.sellingPrice)}

@@ -11,7 +11,7 @@ export const listingsTable = pgTable("listings", {
   sellingPrice: numeric("selling_price", { precision: 12, scale: 2 }).notNull(),
   videoUrl: text("video_url"),
   whatsappNumber: text("whatsapp_number"),
-  reelUrl: text("reel_url"),
+  reelUrls: text("reel_urls").array().notNull().default([]),
   instagramUrl: text("instagram_url"),
   youtubeUrl: text("youtube_url"),
   galleryUrls: text("gallery_urls").array().notNull().default([]),

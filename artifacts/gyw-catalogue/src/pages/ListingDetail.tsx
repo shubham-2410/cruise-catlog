@@ -112,11 +112,11 @@ export default function ListingDetail() {
                     <PlayCircle className="w-4 h-4 text-primary" /> Watch Video
                   </a>
                 )}
-                {listing.reelUrl && (
-                  <a href={listing.reelUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
-                    <Instagram className="w-4 h-4" /> Instagram Reel
+                {listing.reelUrls && listing.reelUrls.filter(Boolean).map((url, idx) => (
+                  <a key={idx} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                    <Instagram className="w-4 h-4" /> {listing.reelUrls!.filter(Boolean).length > 1 ? `Reel ${idx + 1}` : "Instagram Reel"}
                   </a>
-                )}
+                ))}
                 {listing.instagramUrl && (
                   <a href={listing.instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
                     <Instagram className="w-4 h-4" /> View Profile
