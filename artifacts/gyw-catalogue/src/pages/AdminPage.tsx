@@ -137,10 +137,7 @@ function AdminDashboard({ token }: { token: string }) {
     <div className="min-h-screen bg-background p-4 md:p-8 pb-20">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-          <div>
-            <h1 className="text-3xl font-display font-bold">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Manage your fleet and customer inquiries.</p>
-          </div>
+          <div />
           {activeTab === "listings" && (
             <button
               onClick={() => setFormState({ isOpen: true, listing: null })}

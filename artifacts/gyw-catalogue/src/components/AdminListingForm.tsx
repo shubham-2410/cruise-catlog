@@ -76,9 +76,15 @@ export function AdminListingForm({
 
   const [selectedInclusions, setSelectedInclusions] = useState<string[]>([]);
   const [customInclusions, setCustomInclusions] = useState<string[]>([]);
+  const [removedPresets, setRemovedPresets] = useState<string[]>([]);
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [newInclusionInput, setNewInclusionInput] = useState("");
   const customInputRef = useRef<HTMLInputElement>(null);
+
+  const removePreset = (label: string) => {
+    setRemovedPresets(prev => [...prev, label]);
+    setSelectedInclusions(prev => prev.filter(x => x !== label));
+  };
 
   const toggleInclusion = (label: string) =>
     setSelectedInclusions(prev =>
@@ -311,22 +317,34 @@ export function AdminListingForm({
                 )}
               </div>
               <div className="flex flex-wrap gap-2 p-3 bg-secondary/50 rounded-xl border border-border">
-                {PRESET_INCLUSIONS.map(({ label, icon: Icon }) => {
+                {PRESET_INCLUSIONS.filter(p => !removedPresets.includes(p.label)).map(({ label, icon: Icon }) => {
                   const active = selectedInclusions.includes(label);
                   return (
-                    <button
+                    <div
                       key={label}
-                      type="button"
-                      onClick={() => toggleInclusion(label)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                      className={`flex items-center rounded-full text-xs font-medium transition-all overflow-hidden ${
                         active
                           ? 'bg-primary text-primary-foreground shadow-sm'
-                          : 'bg-background border border-border text-foreground hover:border-primary hover:text-primary'
+                          : 'bg-background border border-border text-foreground'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
-                      {label}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleInclusion(label)}
+                        className="flex items-center gap-1.5 pl-3 pr-2 py-1.5"
+                      >
+                        <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                        {label}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removePreset(label)}
+                        title="Remove from list"
+                        className={`pr-2 py-1.5 pl-0 opacity-50 hover:opacity-100 transition-opacity`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
                   );
                 })}
                 {customInclusions.map(label => {
