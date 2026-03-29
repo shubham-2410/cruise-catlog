@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 function shareCatalogOnWhatsApp() {
   const url = window.location.href;
-  const message = `🛥️ *GYW Yacht & Cruise Catalogue*\n\nExplore our exclusive collection of premium yachts and cruise experiences.\n\n👉 Browse the full catalog:\n${url}`;
+  const message = `🛥️ *GYW Catalogues*\n\nExplore our exclusive collection of premium yachts and cruise experiences.\n\n👉 Browse the full catalog:\n${url}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
 }
 

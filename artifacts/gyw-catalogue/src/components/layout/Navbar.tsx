@@ -14,7 +14,7 @@ export function Navbar() {
             <Anchor className="w-5 h-5" />
           </div>
           <span className="font-display font-bold text-xl tracking-wide text-primary">
-            GYW<span className="text-accent">Catalogue</span>
+            GYW <span className="text-accent">Catalogues</span>
           </span>
         </Link>
         

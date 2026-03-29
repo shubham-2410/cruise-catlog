@@ -27,7 +27,7 @@ function Router() {
       {/* Simple Footer */}
       <footer className="py-8 bg-card border-t border-border mt-auto">
         <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
-          &copy; {new Date().getFullYear()} GYWCatalogue. All rights reserved.
+          &copy; {new Date().getFullYear()} GYW Catalogues. All rights reserved.
         </div>
       </footer>
     </div>
