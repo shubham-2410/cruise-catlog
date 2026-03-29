@@ -231,6 +231,8 @@ components:
           type: ["string", "null"]
         paymentQrUrl:
           type: ["string", "null"]
+        guestCapacity:
+          type: ["integer", "null"]
         isPublished:
           type: boolean
         sortOrder:
@@ -283,6 +285,8 @@ components:
           type: ["string", "null"]
         paymentQrUrl:
           type: ["string", "null"]
+        guestCapacity:
+          type: ["integer", "null"]
         isPublished:
           type: boolean
         sortOrder:

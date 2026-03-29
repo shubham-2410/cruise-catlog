@@ -21,6 +21,7 @@ const formSchema = z.object({
   galleryUrlsStr: z.string().optional(),
   paymentLink: z.string().nullable().optional(),
   paymentQrUrl: z.string().nullable().optional(),
+  guestCapacity: z.coerce.number().int().nullable().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
 });
@@ -55,6 +56,7 @@ export function AdminListingForm({
       galleryUrlsStr: "",
       paymentLink: "",
       paymentQrUrl: "",
+      guestCapacity: null,
       isPublished: true,
       sortOrder: 0,
     }
@@ -176,6 +178,11 @@ export function AdminListingForm({
               <input {...form.register("paymentQrUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
             
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Guest Capacity</label>
+              <input type="number" {...form.register("guestCapacity")} placeholder="e.g. 10" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium">Sort Order</label>
               <input type="number" {...form.register("sortOrder")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />

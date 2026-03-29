@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2 } from "lucide-react";
+import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2, Users } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
@@ -80,6 +80,14 @@ export function ListingCard({ listing }: ListingCardProps) {
             </a>
           </div>
         </div>
+
+        {/* Guest Capacity */}
+        {listing.guestCapacity != null && (
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2 mb-1">
+            <Users className="w-4 h-4 text-primary shrink-0" />
+            <span>{listing.guestCapacity} Guests</span>
+          </div>
+        )}
 
         {/* Pricing */}
         <div className="mt-auto pt-4 flex items-end justify-between">

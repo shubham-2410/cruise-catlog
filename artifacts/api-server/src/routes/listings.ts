@@ -24,6 +24,7 @@ function formatListing(row: typeof listingsTable.$inferSelect) {
     galleryUrls: row.galleryUrls ?? [],
     paymentLink: row.paymentLink ?? null,
     paymentQrUrl: row.paymentQrUrl ?? null,
+    guestCapacity: row.guestCapacity ?? null,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt.toISOString(),
@@ -121,6 +122,7 @@ const listingBodySchema = z.object({
   galleryUrls: z.array(z.string()).optional(),
   paymentLink: z.string().nullish(),
   paymentQrUrl: z.string().nullish(),
+  guestCapacity: z.coerce.number().int().nullish(),
   isPublished: z.boolean().optional(),
   sortOrder: z.coerce.number().optional(),
 });
@@ -153,6 +155,7 @@ router.post("/admin/listings", async (req, res) => {
         galleryUrls: data.galleryUrls ?? [],
         paymentLink: data.paymentLink ?? null,
         paymentQrUrl: data.paymentQrUrl ?? null,
+        guestCapacity: data.guestCapacity ?? null,
         isPublished: data.isPublished ?? true,
         sortOrder: data.sortOrder ?? 0,
       })
@@ -197,6 +200,7 @@ router.put("/admin/listings/:id", async (req, res) => {
         galleryUrls: data.galleryUrls ?? [],
         paymentLink: data.paymentLink ?? null,
         paymentQrUrl: data.paymentQrUrl ?? null,
+        guestCapacity: data.guestCapacity ?? null,
         isPublished: data.isPublished ?? true,
         sortOrder: data.sortOrder ?? 0,
         updatedAt: new Date(),
