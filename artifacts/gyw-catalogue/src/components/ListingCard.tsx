@@ -20,6 +20,8 @@ export function ListingCard({ listing }: ListingCardProps) {
     e.stopPropagation();
     if (downloading) return;
     setDownloading(true);
+    // Yield two animation frames so the spinner paints before heavy work begins
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     try {
       await downloadListingPDF(listing);
     } finally {
