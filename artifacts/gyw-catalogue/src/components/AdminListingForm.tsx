@@ -1,11 +1,41 @@
+import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { X, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
+  { label: "Photography", icon: Camera },
+  { label: "Snacks", icon: Candy },
+  { label: "Dry Bags", icon: Backpack },
+  { label: "Music System", icon: Music },
+  { label: "Mangrove Kayaking", icon: Waves },
+  { label: "Motor Boat Leisure Ride", icon: Anchor },
+  { label: "Island Hopping", icon: Sun },
+  { label: "Goan Special Cocktails", icon: Wine },
+  { label: "Mangrove Walk", icon: Leaf },
+  { label: "Souvenirs", icon: Gift },
+  { label: "Life Jackets", icon: Shield },
+  { label: "Ice Cubes", icon: Snowflake },
+  { label: "Water Bottles", icon: Droplets },
+  { label: "Island Picnic", icon: Palmtree },
+  { label: "Breakfast", icon: Coffee },
+  { label: "Lunch", icon: UtensilsCrossed },
+  { label: "Dinner", icon: UtensilsCrossed },
+  { label: "Welcome Drinks", icon: Wine },
+  { label: "Captain & Crew", icon: Users },
+  { label: "First Aid Kit", icon: HeartPulse },
+  { label: "Wi-Fi Onboard", icon: Wifi },
+  { label: "BBQ Grill", icon: Flame },
+  { label: "Fishing Equipment", icon: Fish },
+  { label: "Sunset View", icon: Sunset },
+  { label: "Sailing Experience", icon: Sailboat },
+  { label: "Stargazing", icon: Star },
+];
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -26,7 +56,6 @@ const formSchema = z.object({
   paymentLink: z.string().nullable().optional(),
   paymentQrUrl: z.string().nullable().optional(),
   guestCapacity: z.coerce.number().int().nullable().optional(),
-  inclusionsStr: z.string().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
 });
@@ -44,6 +73,31 @@ export function AdminListingForm({
   const queryClient = useQueryClient();
   const createMut = useAdminCreateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
   const updateMut = useAdminUpdateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
+
+  const [selectedInclusions, setSelectedInclusions] = useState<string[]>([]);
+  const [customInclusions, setCustomInclusions] = useState<string[]>([]);
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [newInclusionInput, setNewInclusionInput] = useState("");
+  const customInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleInclusion = (label: string) =>
+    setSelectedInclusions(prev =>
+      prev.includes(label) ? prev.filter(x => x !== label) : [...prev, label]
+    );
+
+  const addCustomInclusion = () => {
+    const val = newInclusionInput.trim();
+    if (!val) return;
+    if (!customInclusions.includes(val)) setCustomInclusions(prev => [...prev, val]);
+    if (!selectedInclusions.includes(val)) setSelectedInclusions(prev => [...prev, val]);
+    setNewInclusionInput("");
+    setShowCustomInput(false);
+  };
+
+  const removeCustomInclusion = (label: string) => {
+    setCustomInclusions(prev => prev.filter(x => x !== label));
+    setSelectedInclusions(prev => prev.filter(x => x !== label));
+  };
 
   type ExtraItem = { name: string; inclusions: string };
   const [extraChargeItems, setExtraChargeItems] = useState<ExtraItem[]>([{ name: "", inclusions: "" }]);
@@ -86,7 +140,6 @@ export function AdminListingForm({
       paymentLink: "",
       paymentQrUrl: "",
       guestCapacity: null,
-      inclusionsStr: "",
       isPublished: true,
       sortOrder: 0,
     }
@@ -104,8 +157,11 @@ export function AdminListingForm({
         reelUrl3: reels[2] || "",
         reelUrl4: reels[3] || "",
         reelUrl5: reels[4] || "",
-        inclusionsStr: (listing.inclusions ?? []).join("\n"),
       });
+      const existingInclusions = listing.inclusions ?? [];
+      setSelectedInclusions(existingInclusions);
+      const custom = existingInclusions.filter((inc: string) => !PRESET_INCLUSIONS.some(p => p.label === inc));
+      setCustomInclusions(custom);
       const existing = listing.extraChargeable ?? [];
       setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
     }
@@ -120,7 +176,7 @@ export function AdminListingForm({
       photos: data.photosStr ? data.photosStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       reelUrls,
-      inclusions: data.inclusionsStr ? data.inclusionsStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
+      inclusions: selectedInclusions,
       extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
     };
     
@@ -132,7 +188,7 @@ export function AdminListingForm({
     delete (payload as any).reelUrl3;
     delete (payload as any).reelUrl4;
     delete (payload as any).reelUrl5;
-    delete (payload as any).inclusionsStr;
+
 
     try {
       if (listing) {
@@ -243,14 +299,81 @@ export function AdminListingForm({
               <input type="number" {...form.register("guestCapacity")} placeholder="e.g. 10" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
 
-            <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">✅ Inclusions <span className="text-muted-foreground font-normal">(one item per line)</span></label>
-              <textarea
-                {...form.register("inclusionsStr")}
-                rows={5}
-                placeholder={"Breakfast included\nWelcome drinks\nSnorkeling equipment\nLife jackets\nCrew & captain"}
-                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-              />
+            <div className="space-y-3 md:col-span-2">
+              <div className="flex items-center gap-2">
+                <CheckSquare2 className="w-4 h-4 text-green-600" />
+                <label className="text-sm font-medium">Inclusions</label>
+                <span className="text-xs text-muted-foreground">Select what's included — tap to toggle</span>
+                {selectedInclusions.length > 0 && (
+                  <span className="ml-auto text-xs bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 px-2 py-0.5 rounded-full font-medium">
+                    {selectedInclusions.length} selected
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2 p-3 bg-secondary/50 rounded-xl border border-border">
+                {PRESET_INCLUSIONS.map(({ label, icon: Icon }) => {
+                  const active = selectedInclusions.includes(label);
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => toggleInclusion(label)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        active
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'bg-background border border-border text-foreground hover:border-primary hover:text-primary'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {label}
+                    </button>
+                  );
+                })}
+                {customInclusions.map(label => {
+                  const active = selectedInclusions.includes(label);
+                  return (
+                    <div key={label} className={`flex items-center gap-1 pl-3 pr-1 py-1.5 rounded-full text-xs font-medium ${
+                      active ? 'bg-primary text-primary-foreground' : 'bg-background border border-border'
+                    }`}>
+                      <button type="button" onClick={() => toggleInclusion(label)} className="flex items-center gap-1.5">
+                        <Star className="w-3.5 h-3.5" />
+                        {label}
+                      </button>
+                      <button type="button" onClick={() => removeCustomInclusion(label)} className="ml-1 p-0.5 rounded-full hover:bg-black/10">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+                {showCustomInput ? (
+                  <div className="flex items-center gap-1 bg-background border border-primary rounded-full px-2 py-1">
+                    <input
+                      ref={customInputRef}
+                      autoFocus
+                      value={newInclusionInput}
+                      onChange={e => setNewInclusionInput(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomInclusion(); } if (e.key === 'Escape') { setShowCustomInput(false); setNewInclusionInput(""); } }}
+                      placeholder="e.g. Sunset Cruise"
+                      className="text-xs outline-none bg-transparent w-28"
+                    />
+                    <button type="button" onClick={addCustomInclusion} className="text-primary">
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <button type="button" onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); }} className="text-muted-foreground">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomInput(true)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-primary border border-dashed border-primary hover:bg-primary/5 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Create new inclusion
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="space-y-3 md:col-span-2">
