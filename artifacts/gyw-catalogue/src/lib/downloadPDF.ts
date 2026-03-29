@@ -167,6 +167,50 @@ export async function downloadListingPDF(listing: Listing) {
     y += 4;
   }
 
+  // ── Inclusions ───────────────────────────────────────────────────────────
+  if (listing.inclusions && listing.inclusions.length > 0) {
+    if (y > pageH - 40) { doc.addPage(); y = margin; }
+    doc.setFillColor(235, 250, 242);
+    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(20, 130, 80);
+    doc.text("WHAT'S INCLUDED", margin + 3, y + 5.5);
+    y += 12;
+
+    for (const item of listing.inclusions) {
+      if (y > pageH - 20) { doc.addPage(); y = margin; }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(30, 100, 60);
+      doc.text("✓  " + item, margin + 3, y);
+      y += 6;
+    }
+    y += 5;
+  }
+
+  // ── Extra Chargeable ─────────────────────────────────────────────────────
+  if (listing.extraChargeable && listing.extraChargeable.length > 0) {
+    if (y > pageH - 40) { doc.addPage(); y = margin; }
+    doc.setFillColor(255, 248, 230);
+    doc.roundedRect(margin, y, contentW, 8, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(180, 100, 20);
+    doc.text("EXTRA CHARGEABLE", margin + 3, y + 5.5);
+    y += 12;
+
+    for (const item of listing.extraChargeable) {
+      if (y > pageH - 20) { doc.addPage(); y = margin; }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(140, 80, 20);
+      doc.text("+  " + item, margin + 3, y);
+      y += 6;
+    }
+    y += 5;
+  }
+
   // ── Booking URL ──────────────────────────────────────────────────────────
   const catalogUrl = window.location.origin + `/listing/${listing.id}`;
   if (y > pageH - 30) { doc.addPage(); y = margin; }

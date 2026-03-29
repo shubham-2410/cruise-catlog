@@ -26,6 +26,8 @@ const formSchema = z.object({
   paymentLink: z.string().nullable().optional(),
   paymentQrUrl: z.string().nullable().optional(),
   guestCapacity: z.coerce.number().int().nullable().optional(),
+  inclusionsStr: z.string().optional(),
+  extraChargeableStr: z.string().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
 });
@@ -65,6 +67,8 @@ export function AdminListingForm({
       paymentLink: "",
       paymentQrUrl: "",
       guestCapacity: null,
+      inclusionsStr: "",
+      extraChargeableStr: "",
       isPublished: true,
       sortOrder: 0,
     }
@@ -82,6 +86,8 @@ export function AdminListingForm({
         reelUrl3: reels[2] || "",
         reelUrl4: reels[3] || "",
         reelUrl5: reels[4] || "",
+        inclusionsStr: (listing.inclusions ?? []).join("\n"),
+        extraChargeableStr: (listing.extraChargeable ?? []).join("\n"),
       });
     }
   }, [listing, form]);
@@ -95,6 +101,8 @@ export function AdminListingForm({
       photos: data.photosStr ? data.photosStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       galleryUrls: data.galleryUrlsStr ? data.galleryUrlsStr.split(",").map(s => s.trim()).filter(Boolean) : [],
       reelUrls,
+      inclusions: data.inclusionsStr ? data.inclusionsStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
+      extraChargeable: data.extraChargeableStr ? data.extraChargeableStr.split("\n").map(s => s.trim()).filter(Boolean) : [],
     };
     
     // Clean up temp strings
@@ -105,6 +113,8 @@ export function AdminListingForm({
     delete (payload as any).reelUrl3;
     delete (payload as any).reelUrl4;
     delete (payload as any).reelUrl5;
+    delete (payload as any).inclusionsStr;
+    delete (payload as any).extraChargeableStr;
 
     try {
       if (listing) {
@@ -213,6 +223,26 @@ export function AdminListingForm({
             <div className="space-y-2">
               <label className="text-sm font-medium">Guest Capacity</label>
               <input type="number" {...form.register("guestCapacity")} placeholder="e.g. 10" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">✅ Inclusions <span className="text-muted-foreground font-normal">(one item per line)</span></label>
+              <textarea
+                {...form.register("inclusionsStr")}
+                rows={5}
+                placeholder={"Breakfast included\nWelcome drinks\nSnorkeling equipment\nLife jackets\nCrew & captain"}
+                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">💰 Extra Chargeable <span className="text-muted-foreground font-normal">(one item per line)</span></label>
+              <textarea
+                {...form.register("extraChargeableStr")}
+                rows={4}
+                placeholder={"Scuba diving (₹2,000/person)\nFishing rod rental (₹500)\nPhotography package (₹3,000)"}
+                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
             </div>
 
             <div className="space-y-2">

@@ -35,6 +35,8 @@ export interface Listing {
   paymentQrUrl?: string | null;
   /** @nullable */
   guestCapacity?: number | null;
+  inclusions: string[];
+  extraChargeable: string[];
   isPublished: boolean;
   sortOrder: number;
   createdAt: string;
@@ -66,6 +68,8 @@ export interface CreateListingInput {
   paymentQrUrl?: string | null;
   /** @nullable */
   guestCapacity?: number | null;
+  inclusions?: string[];
+  extraChargeable?: string[];
   isPublished: boolean;
   sortOrder?: number;
 }

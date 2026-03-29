@@ -1,7 +1,7 @@
 import { useRoute } from "wouter";
 import { useGetListing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2 } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, PlusCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -100,8 +100,38 @@ export default function ListingDetail() {
               </div>
 
               {listing.description && (
-                <div className="prose prose-sm sm:prose-base dark:prose-invert mb-8 text-muted-foreground">
+                <div className="prose prose-sm sm:prose-base dark:prose-invert mb-6 text-muted-foreground">
                   <p className="whitespace-pre-wrap leading-relaxed">{listing.description}</p>
+                </div>
+              )}
+
+              {/* Inclusions */}
+              {listing.inclusions && listing.inclusions.length > 0 && (
+                <div className="mb-6 rounded-2xl border border-green-100 bg-green-50 dark:bg-green-950/20 dark:border-green-900/40 p-5">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-3">What's Included</h3>
+                  <ul className="space-y-2">
+                    {listing.inclusions.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-sm text-green-900 dark:text-green-300">
+                        <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Extra Chargeable */}
+              {listing.extraChargeable && listing.extraChargeable.length > 0 && (
+                <div className="mb-6 rounded-2xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-5">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-3">Extra Chargeable</h3>
+                  <ul className="space-y-2">
+                    {listing.extraChargeable.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-sm text-amber-900 dark:text-amber-300">
+                        <PlusCircle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
 

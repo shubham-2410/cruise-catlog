@@ -18,6 +18,8 @@ export const listingsTable = pgTable("listings", {
   paymentLink: text("payment_link"),
   paymentQrUrl: text("payment_qr_url"),
   guestCapacity: integer("guest_capacity"),
+  inclusions: text("inclusions").array().notNull().default([]),
+  extraChargeable: text("extra_chargeable").array().notNull().default([]),
   isPublished: boolean("is_published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
