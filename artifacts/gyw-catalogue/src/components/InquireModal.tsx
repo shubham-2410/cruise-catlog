@@ -1,0 +1,184 @@
+import { useState } from "react";
+import { X } from "lucide-react";
+
+interface InquireModalProps {
+  onClose: () => void;
+}
+
+export function InquireModal({ onClose }: InquireModalProps) {
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    dateOfBooking: "",
+    time: "",
+    numberOfPeople: "",
+    budget: "",
+    extraNote: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.phone.trim()) {
+      setError("Name and phone number are required.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          phone: form.phone,
+          dateOfBooking: form.dateOfBooking || null,
+          time: form.time || null,
+          numberOfPeople: form.numberOfPeople ? parseInt(form.numberOfPeople) : null,
+          budget: form.budget || null,
+          extraNote: form.extraNote || null,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to submit");
+      setSubmitted(true);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+      <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border shadow-2xl p-6 relative">
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 p-2 rounded-full hover:bg-secondary text-muted-foreground transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <h2 className="text-2xl font-bold mb-1">Inquire Now</h2>
+        <p className="text-muted-foreground text-sm mb-6">Fill in your details and we'll get back to you.</p>
+
+        {submitted ? (
+          <div className="text-center py-10">
+            <div className="text-5xl mb-4">🛥️</div>
+            <h3 className="text-xl font-bold mb-2">Inquiry Received!</h3>
+            <p className="text-muted-foreground mb-6">Our team will reach out to you shortly.</p>
+            <button
+              onClick={onClose}
+              className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Your Name *</label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="e.g. Rahul Sharma"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Phone Number *</label>
+                <input
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  placeholder="e.g. +91 98765 43210"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Date of Booking</label>
+                <input
+                  type="date"
+                  name="dateOfBooking"
+                  value={form.dateOfBooking}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Time</label>
+                <input
+                  type="time"
+                  name="time"
+                  value={form.time}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Number of People</label>
+                <input
+                  type="number"
+                  name="numberOfPeople"
+                  value={form.numberOfPeople}
+                  onChange={handleChange}
+                  placeholder="e.g. 10"
+                  min={1}
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Budget</label>
+                <input
+                  name="budget"
+                  value={form.budget}
+                  onChange={handleChange}
+                  placeholder="e.g. ₹20,000"
+                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Extra Note</label>
+              <textarea
+                name="extraNote"
+                value={form.extraNote}
+                onChange={handleChange}
+                placeholder="Any special requests or questions..."
+                rows={3}
+                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+              />
+            </div>
+
+            {error && <p className="text-sm text-destructive">{error}</p>}
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2.5 rounded-xl font-semibold text-muted-foreground hover:bg-secondary transition-colors text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-6 py-2.5 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 text-sm"
+              >
+                {submitting ? "Submitting..." : "Submit Inquiry"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
