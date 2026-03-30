@@ -1090,9 +1090,12 @@ function AdminDashboard({ token }: { token: string }) {
                           {statusLabels[inq.status] || inq.status}
                         </span>
                       </div>
-                      <a href={`tel:${inq.phone}`} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
-                        <Phone className="w-3.5 h-3.5" /> {inq.phone}
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">{inq.phone}</span>
+                        <a href={`tel:${inq.phone}`} className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" title="Call">
+                          <Phone className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
                     </div>
                     <div className="text-xs text-muted-foreground shrink-0">
                       {new Date(inq.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
