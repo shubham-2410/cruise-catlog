@@ -425,7 +425,7 @@ export default function ListingDetail() {
                   className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
                 >
                   <ShoppingCart className="w-5 h-5" />
-                  <span className="flex-1 text-left">
+                  <span className="flex-1 text-center">
                     {selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}
                   </span>
                   <span className="bg-white/20 rounded-lg px-3 py-1 text-sm font-bold tabular-nums">
