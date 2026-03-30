@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
 import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package } from "lucide-react";
+import { useLocation } from "wouter";
 import { formatPrice } from "@/lib/utils";
 import { AdminListingForm } from "@/components/AdminListingForm";
 import { useQueryClient } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ type Inquiry = {
 
 function AdminDashboard({ token }: { token: string }) {
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
@@ -288,7 +290,7 @@ function AdminDashboard({ token }: { token: string }) {
                     <tr><td colSpan={4} className="p-8 text-center text-muted-foreground">No listings found. Create one!</td></tr>
                   ) : (
                     listings?.map(listing => (
-                      <tr key={listing.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={listing.id} className="hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => navigate(`/listing/${listing.id}`)}>
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
@@ -309,12 +311,12 @@ function AdminDashboard({ token }: { token: string }) {
                             </span>
                           )}
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="p-4 text-right" onClick={e => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-2">
-                            <button onClick={() => setFormState({ isOpen: true, listing })} className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors">
+                            <button onClick={() => setFormState({ isOpen: true, listing })} className="p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Edit listing">
                               <Edit2 className="w-4 h-4" />
                             </button>
-                            <button onClick={() => handleDelete(listing.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors">
+                            <button onClick={() => handleDelete(listing.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors" title="Delete listing">
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
