@@ -1095,6 +1095,10 @@ function AdminDashboard({ token }: { token: string }) {
                         <a href={`tel:${inq.phone}`} className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" title="Call">
                           <Phone className="w-3.5 h-3.5" />
                         </a>
+                        <a href={`https://wa.me/${inq.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${inq.name}, this is GYW Catalogues regarding your inquiry.`)}`} target="_blank" rel="noreferrer"
+                          className="flex items-center justify-center w-7 h-7 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-500 hover:text-white transition-colors" title="WhatsApp">
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </a>
                       </div>
                     </div>
                     <div className="text-xs text-muted-foreground shrink-0">
@@ -1152,14 +1156,6 @@ function AdminDashboard({ token }: { token: string }) {
 
                   {/* Action Buttons */}
                   <div className="flex flex-wrap gap-2">
-                    <a
-                      href={`https://wa.me/${inq.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${inq.name}, this is GYW Catalogues regarding your inquiry.`)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80 transition-opacity"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" /> Open WhatsApp
-                    </a>
                     <button
                       onClick={() => updateInquiryStatus(inq.id, "shared")}
                       disabled={inq.status === "shared"}
