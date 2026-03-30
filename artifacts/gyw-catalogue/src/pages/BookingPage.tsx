@@ -224,7 +224,6 @@ export default function BookingPage() {
               />
             </div>
             {guestError && <p className="text-xs text-destructive mt-1 flex items-center gap-1">⚠ {guestError}</p>}
-            {maxGuests && !guestError && <p className="text-xs text-muted-foreground mt-1">This yacht fits up to {maxGuests} guests</p>}
           </div>
         </div>
 
