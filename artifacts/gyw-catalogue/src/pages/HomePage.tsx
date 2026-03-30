@@ -1,6 +1,6 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Anchor, Search } from "lucide-react";
+import { Search, Share2, Check } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
@@ -8,6 +8,13 @@ import { useSEO } from "@/hooks/use-seo";
 export default function HomePage() {
   const { data: listings, isLoading, error } = useGetListings();
   const [searchTerm, setSearchTerm] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(window.location.origin);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
   const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
 
   useEffect(() => {
@@ -30,6 +37,14 @@ export default function HomePage() {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Hero Section */}
       <section className="relative w-full h-[38vh] min-h-[280px] flex items-center justify-center overflow-hidden">
+        {/* Mobile share button — top-right of banner */}
+        <button
+          onClick={handleCopy}
+          className="sm:hidden absolute top-3 right-3 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30 transition-colors"
+          title="Share"
+        >
+          {copied ? <Check className="w-5 h-5 text-green-400" /> : <Share2 className="w-5 h-5" />}
+        </button>
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60"></div>
         
         <div className="relative z-10 text-center px-4 w-full max-w-4xl mx-auto">

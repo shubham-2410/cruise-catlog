@@ -116,7 +116,7 @@ export function Navbar() {
 
             <button
               onClick={handleCopy}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="hidden sm:block text-muted-foreground hover:text-primary transition-colors"
               title="Copy catalog URL"
             >
               {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
