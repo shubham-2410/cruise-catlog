@@ -24,6 +24,10 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Default password: `admin123` (configure via `ADMIN_PASSWORD` env var)
 - Token stored in `localStorage` after login
 
+### Seed Data
+15 real Goa yacht listings have been imported from goaboatrentals.com with actual photos, descriptions, capacity, inclusions and prices:
+Phoenix Yacht (₹12k, 12pax), Ciao Bella (₹25k, 15pax), Prestige 36 (₹17k, 8pax), Amzonite (₹20k, 20pax), Baystar (₹10k, 10pax), Blue Diamond (₹24k, 20pax), Ferretti 460 (₹32k, 12pax), Ferretti 550 (₹35k, 15pax), Foxy Lady/Majesty 66 (₹34k, 25pax), Ahilo (₹29k, 30pax), Desire (₹11k, 10pax), Sea Ray 330 (₹14k, 10pax), Venus (₹12k, 8pax), Nauka Yacht (₹21k, 10pax), Sea Eagle (₹12k, 14pax). Photos hosted on goaboatrentals.com WP CDN.
+
 ### Data Fields per Listing
 - Name, description, photos (array of URLs), offer price, selling price
 - WhatsApp number, video URL, reel URL, Instagram URL, YouTube URL
