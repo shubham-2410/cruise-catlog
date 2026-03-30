@@ -8,54 +8,47 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
   selectedNames: Set<string>;
   onAdd: (e: CartExtra) => void;
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const isPaused = useRef(false);
   const animRef = useRef<number>();
   const posRef = useRef(0);
 
-  // Duplicate for seamless infinite loop
   const items = extras.length > 0 ? [...extras, ...extras] : [];
 
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || extras.length === 0) return;
+    const track = trackRef.current;
+    if (!track || extras.length === 0) return;
 
-    const speed = 0.6; // px per frame — slow drift
+    const speed = 0.4;
 
     const tick = () => {
-      if (!isPaused.current && el) {
+      if (!isPaused.current && track) {
         posRef.current += speed;
-        // Reset to start of first set when we've scrolled one full set width
-        const halfWidth = el.scrollWidth / 2;
-        if (posRef.current >= halfWidth) posRef.current = 0;
-        el.scrollLeft = posRef.current;
+        const half = track.scrollWidth / 2;
+        if (posRef.current >= half) posRef.current = 0;
+        track.style.transform = `translateX(-${posRef.current}px)`;
       }
       animRef.current = requestAnimationFrame(tick);
     };
 
     animRef.current = requestAnimationFrame(tick);
     return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
-  }, [extras]);
+  }, [extras.length]);
 
   const pause = () => { isPaused.current = true; };
-  const resume = () => {
-    // Sync posRef with actual scroll position after user dragged
-    if (scrollRef.current) posRef.current = scrollRef.current.scrollLeft % (scrollRef.current.scrollWidth / 2);
-    isPaused.current = false;
-  };
+  const resume = () => { isPaused.current = false; };
 
   if (items.length === 0) return null;
 
   return (
     <div
-      ref={scrollRef}
-      className="flex gap-3 overflow-x-auto pb-1"
-      style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      className="overflow-hidden"
       onMouseEnter={pause}
       onMouseLeave={resume}
       onTouchStart={pause}
-      onTouchEnd={() => setTimeout(resume, 600)}
+      onTouchEnd={() => setTimeout(resume, 400)}
     >
+      <div ref={trackRef} className="flex gap-3 w-max will-change-transform">
       {items.map((extra, i) => {
         const isAdded = selectedNames.has(extra.name);
         return (
@@ -84,6 +77,7 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }
