@@ -39,7 +39,7 @@ export function Navbar() {
               className="w-10 h-10 object-contain group-hover:scale-105 transition-transform duration-300"
             />
             <span className="font-display font-bold text-xl tracking-wide text-primary">
-              GYB <span className="text-accent">Catalogue</span>
+              GYB <span className="text-accent hidden sm:inline">Catalogue</span>
             </span>
           </a>
 
