@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ChevronLeft, Tag, CheckCircle2, MessageCircle, CreditCard, Smartphone, Banknote, Loader2, X } from "lucide-react";
+import { ChevronLeft, Tag, CheckCircle2, MessageCircle, CreditCard, Smartphone, Banknote, Loader2, X, CalendarDays, Users } from "lucide-react";
 
 interface Coupon {
   id: number;
@@ -37,6 +37,10 @@ export default function BookingPage() {
   const [couponLoading, setCouponLoading] = useState(false);
   const [visibleCoupons, setVisibleCoupons] = useState<Coupon[]>([]);
   const [paySettings, setPaySettings] = useState<PaymentSettings | null>(null);
+  const [bookingDate, setBookingDate] = useState(cart?.date || "");
+  const [guestCount, setGuestCount] = useState<string>(cart?.guests ? String(cart.guests) : "");
+  const [guestError, setGuestError] = useState("");
+  const [maxGuests, setMaxGuests] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -44,6 +48,12 @@ export default function BookingPage() {
   useEffect(() => {
     fetch("/api/coupons").then(r => r.json()).then(setVisibleCoupons).catch(() => {});
     fetch("/api/payment-settings").then(r => r.json()).then(setPaySettings).catch(() => {});
+    if (cart?.listingId) {
+      fetch(`/api/listings/${cart.listingId}`)
+        .then(r => r.json())
+        .then(l => { if (l?.guestCapacity) setMaxGuests(l.guestCapacity); })
+        .catch(() => {});
+    }
   }, []);
 
   if (!cart) {
@@ -94,7 +104,13 @@ export default function BookingPage() {
 
   const handleSubmit = async () => {
     if (!name.trim() || !phone.trim()) { setError("Name and phone are required."); return; }
+    const guests = parseInt(guestCount) || 0;
+    if (maxGuests !== null && guests > maxGuests) {
+      setGuestError(`Maximum capacity is ${maxGuests} guests`);
+      return;
+    }
     setError("");
+    setGuestError("");
     setSubmitting(true);
     try {
       const body = {
@@ -103,8 +119,8 @@ export default function BookingPage() {
         customerName: name,
         customerPhone: phone,
         customerEmail: email || null,
-        bookingDate: cart.date || null,
-        guests: cart.guests || null,
+        bookingDate: bookingDate || null,
+        guests: guests || null,
         basePrice: cart.sellingPrice,
         selectedExtras: cart.selectedExtras.map(e => e.raw),
         extrasTotal,
@@ -130,7 +146,7 @@ export default function BookingPage() {
         const extrasText = cart.selectedExtras.length
           ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon || ""} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
           : "";
-        const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${cart.date || "TBD"}\nGuests: ${cart.guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
+        const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
         window.open(`https://wa.me/${cart.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
       }
 
@@ -173,6 +189,42 @@ export default function BookingPage() {
             {extrasTotal > 0 && <div className="flex justify-between text-amber-600"><span>Add-ons</span><span>+{fmt(extrasTotal)}</span></div>}
             {discount > 0 && <div className="flex justify-between text-green-600"><span>Discount ({appliedCoupon?.code})</span><span>-{fmt(discount)}</span></div>}
             <div className="border-t border-border pt-2 flex justify-between font-bold text-base"><span>Total</span><span className="text-primary">{fmt(finalTotal)}</span></div>
+          </div>
+        </div>
+
+        {/* Trip Details */}
+        <div className="bg-card border border-border rounded-2xl p-4 mb-4 space-y-3">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Trip Details</p>
+          <div className="relative">
+            <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="date"
+              value={bookingDate}
+              onChange={e => setBookingDate(e.target.value)}
+              min={new Date().toISOString().split("T")[0]}
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+            />
+          </div>
+          <div>
+            <div className="relative">
+              <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="number"
+                min={1}
+                max={maxGuests ?? undefined}
+                value={guestCount}
+                onChange={e => {
+                  setGuestCount(e.target.value);
+                  const n = parseInt(e.target.value);
+                  if (maxGuests && n > maxGuests) setGuestError(`Maximum capacity is ${maxGuests} guests`);
+                  else setGuestError("");
+                }}
+                placeholder={maxGuests ? `Number of guests (max ${maxGuests})` : "Number of guests"}
+                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary border focus:ring-2 focus:ring-primary outline-none text-sm ${guestError ? "border-destructive" : "border-transparent"}`}
+              />
+            </div>
+            {guestError && <p className="text-xs text-destructive mt-1 flex items-center gap-1">⚠ {guestError}</p>}
+            {maxGuests && !guestError && <p className="text-xs text-muted-foreground mt-1">This yacht fits up to {maxGuests} guests</p>}
           </div>
         </div>
 
