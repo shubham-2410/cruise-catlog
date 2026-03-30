@@ -46,7 +46,7 @@ export function Navbar() {
 
           {/* Phone numbers — sits right after logo, pushes icons to the far right */}
           {hasPhones && (
-            <div className="flex-1 flex items-center pl-4">
+            <div className="flex-1 flex items-center pl-8">
               {/* Desktop */}
               <div className="hidden sm:flex items-center gap-3">
                 {phones.phone1 && (
