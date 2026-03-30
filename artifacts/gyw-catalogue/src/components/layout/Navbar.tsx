@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone } from "lucide-react";
+import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import { InquireModal } from "@/components/InquireModal";
@@ -124,20 +124,25 @@ export function Navbar() {
               {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
             </button>
             {isAuthenticated ? (
-              <div className="flex items-center gap-3">
-                <Link href="/admin" className="text-sm font-medium text-accent hover:text-accent/80 transition-colors">
+              <div className="flex items-center gap-5 sm:gap-3">
+                {/* Mobile: icon only */}
+                <Link href="/admin" className="sm:hidden text-accent hover:text-accent/80 transition-colors" title="Dashboard">
+                  <LayoutDashboard className="w-6 h-6" />
+                </Link>
+                <button onClick={logout} className="sm:hidden text-muted-foreground hover:text-destructive transition-colors" title="Logout">
+                  <LogOut className="w-6 h-6" />
+                </button>
+                {/* Desktop: text */}
+                <Link href="/admin" className="hidden sm:block text-sm font-medium text-accent hover:text-accent/80 transition-colors">
                   Dashboard
                 </Link>
-                <button
-                  onClick={logout}
-                  className="text-sm font-medium text-muted-foreground hover:text-destructive transition-colors"
-                >
+                <button onClick={logout} className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-destructive transition-colors">
                   Logout
                 </button>
               </div>
             ) : (
               <Link href="/admin" className="text-muted-foreground hover:text-primary transition-colors">
-                <Shield className="w-5 h-5 sm:w-4 sm:h-4" />
+                <Shield className="w-6 h-6 sm:w-4 sm:h-4" />
               </Link>
             )}
           </nav>
