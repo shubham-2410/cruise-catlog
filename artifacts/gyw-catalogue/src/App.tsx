@@ -4,10 +4,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/layout/Navbar";
 import NotFound from "@/pages/not-found";
+import { CartProvider } from "@/context/CartContext";
 
 import HomePage from "@/pages/HomePage";
 import ListingDetail from "@/pages/ListingDetail";
 import AdminPage from "@/pages/AdminPage";
+import CartPage from "@/pages/CartPage";
+import BookingPage from "@/pages/BookingPage";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +22,8 @@ function Router() {
         <Switch>
           <Route path="/" component={HomePage} />
           <Route path="/listing/:id" component={ListingDetail} />
+          <Route path="/cart" component={CartPage} />
+          <Route path="/booking" component={BookingPage} />
           <Route path="/admin" component={AdminPage} />
           <Route component={NotFound} />
         </Switch>
@@ -39,10 +44,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
+        <CartProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </CartProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

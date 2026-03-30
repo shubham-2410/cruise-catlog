@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, type Listing } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox } from "lucide-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { AdminListingForm } from "@/components/AdminListingForm";
 import { useQueryClient } from "@tanstack/react-query";
@@ -73,11 +73,25 @@ function AdminDashboard({ token }: { token: string }) {
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
-  const [activeTab, setActiveTab] = useState<"listings" | "inquiries">("listings");
+  const [activeTab, setActiveTab] = useState<"listings" | "inquiries" | "bookings" | "coupons" | "settings">("listings");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
   const [lostModal, setLostModal] = useState<{ id: number } | null>(null);
   const [lostReason, setLostReason] = useState("");
+
+  // Bookings state
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [bookingsLoading, setBookingsLoading] = useState(false);
+
+  // Coupons state
+  const [coupons, setCoupons] = useState<any[]>([]);
+  const [couponsLoading, setCouponsLoading] = useState(false);
+  const [couponForm, setCouponForm] = useState<any | null>(null);
+  const [couponSaving, setCouponSaving] = useState(false);
+
+  // Payment settings state
+  const [paySettings, setPaySettings] = useState<any | null>(null);
+  const [paySettingsSaving, setPaySettingsSaving] = useState(false);
 
   const fetchInquiries = async () => {
     setInquiriesLoading(true);
@@ -92,9 +106,44 @@ function AdminDashboard({ token }: { token: string }) {
     }
   };
 
+  const fetchBookings = async () => {
+    setBookingsLoading(true);
+    try {
+      const res = await fetch("/api/admin/bookings", { headers: { "X-Admin-Token": token } });
+      setBookings(await res.json());
+    } catch {} finally { setBookingsLoading(false); }
+  };
+
+  const fetchCoupons = async () => {
+    setCouponsLoading(true);
+    try {
+      const res = await fetch("/api/admin/coupons", { headers: { "X-Admin-Token": token } });
+      setCoupons(await res.json());
+    } catch {} finally { setCouponsLoading(false); }
+  };
+
+  const fetchPaySettings = async () => {
+    try {
+      const res = await fetch("/api/payment-settings");
+      setPaySettings(await res.json());
+    } catch {}
+  };
+
   useEffect(() => {
     if (activeTab === "inquiries") fetchInquiries();
+    if (activeTab === "bookings") fetchBookings();
+    if (activeTab === "coupons") fetchCoupons();
+    if (activeTab === "settings") fetchPaySettings();
   }, [activeTab]);
+
+  const updateBookingStatus = async (id: number, status: string) => {
+    await fetch(`/api/admin/bookings/${id}/status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+      body: JSON.stringify({ status }),
+    });
+    fetchBookings();
+  };
 
   const handleDelete = async (id: number) => {
     if (confirm("Are you sure you want to delete this listing?")) {
@@ -149,16 +198,16 @@ function AdminDashboard({ token }: { token: string }) {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-muted/50 p-1 rounded-xl w-fit">
+        <div className="flex flex-wrap gap-1 mb-6 bg-muted/50 p-1 rounded-xl w-fit">
           <button
             onClick={() => setActiveTab("listings")}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${activeTab === "listings" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${activeTab === "listings" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
-            Catalog Listings
+            Catalog
           </button>
           <button
             onClick={() => setActiveTab("inquiries")}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${activeTab === "inquiries" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "inquiries" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Inbox className="w-4 h-4" />
             Inquiries
@@ -167,6 +216,27 @@ function AdminDashboard({ token }: { token: string }) {
                 {inquiries.filter(i => i.status === "new").length}
               </span>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("bookings")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "bookings" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <CalendarDays className="w-4 h-4" />
+            Bookings
+          </button>
+          <button
+            onClick={() => setActiveTab("coupons")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "coupons" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <Tag className="w-4 h-4" />
+            Coupons
+          </button>
+          <button
+            onClick={() => setActiveTab("settings")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "settings" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <Settings className="w-4 h-4" />
+            Settings
           </button>
         </div>
 
@@ -227,6 +297,232 @@ function AdminDashboard({ token }: { token: string }) {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Bookings Tab */}
+        {activeTab === "bookings" && (
+          <div className="space-y-4">
+            {bookingsLoading ? (
+              <div className="p-12 text-center text-muted-foreground"><Loader2 className="w-8 h-8 animate-spin mx-auto" /></div>
+            ) : bookings.length === 0 ? (
+              <div className="p-12 text-center text-muted-foreground bg-card rounded-2xl border border-border">
+                <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-20" /><p>No bookings yet.</p>
+              </div>
+            ) : (
+              bookings.map((bk: any) => (
+                <div key={bk.id} className="bg-card rounded-2xl border border-border p-5 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                    <div>
+                      <h3 className="font-bold text-base">{bk.listingName}</h3>
+                      <p className="text-sm text-muted-foreground">{bk.customerName} · {bk.customerPhone}</p>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${bk.status === 'confirmed' ? 'bg-green-100 text-green-700' : bk.status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                        {bk.status}
+                      </span>
+                      <span className="text-xs text-muted-foreground">{new Date(bk.createdAt).toLocaleDateString("en-IN")}</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+                    <div><p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Date</p><p className="font-medium">{bk.bookingDate || "—"}</p></div>
+                    <div><p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Guests</p><p className="font-medium">{bk.guests || "—"}</p></div>
+                    <div><p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Total</p><p className="font-bold text-primary">₹{parseFloat(bk.totalPrice).toLocaleString("en-IN")}</p></div>
+                    <div><p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Payment</p><p className="font-medium capitalize">{bk.paymentType} · {bk.paymentMode}</p></div>
+                  </div>
+                  {bk.couponCode && <p className="text-xs text-green-600 mb-2">Coupon: {bk.couponCode} (–₹{parseFloat(bk.discountAmount).toLocaleString("en-IN")})</p>}
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <button onClick={() => updateBookingStatus(bk.id, "confirmed")} disabled={bk.status === "confirmed"}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80 disabled:opacity-40">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Confirm
+                    </button>
+                    <button onClick={() => updateBookingStatus(bk.id, "cancelled")} disabled={bk.status === "cancelled"}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400 text-xs font-semibold hover:opacity-80 disabled:opacity-40">
+                      <XCircle className="w-3.5 h-3.5" /> Cancel
+                    </button>
+                    {bk.customerPhone && (
+                      <a href={`https://wa.me/${bk.customerPhone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${bk.customerName}, your booking for ${bk.listingName} has been confirmed!`)}`} target="_blank" rel="noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80">
+                        <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Coupons Tab */}
+        {activeTab === "coupons" && (
+          <div className="space-y-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => setCouponForm({ code: "", discountType: "percent", discountValue: "", minPax: 1, showInBooking: true, isActive: true })}
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90"
+              >
+                <Plus className="w-4 h-4" /> New Coupon
+              </button>
+            </div>
+
+            {couponForm && (
+              <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold">{couponForm.id ? "Edit Coupon" : "New Coupon"}</h3>
+                  <button onClick={() => setCouponForm(null)}><X className="w-4 h-4 text-muted-foreground" /></button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="col-span-2"><label className="text-xs text-muted-foreground mb-1 block">Code *</label>
+                    <input value={couponForm.code} onChange={e => setCouponForm((p: any) => ({ ...p, code: e.target.value.toUpperCase() }))} placeholder="SUMMER25" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary font-mono tracking-widest" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Discount Type</label>
+                    <select value={couponForm.discountType} onChange={e => setCouponForm((p: any) => ({ ...p, discountType: e.target.value }))} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none">
+                      <option value="percent">Percent %</option><option value="fixed">Fixed ₹</option>
+                    </select></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Value *</label>
+                    <input type="number" value={couponForm.discountValue} onChange={e => setCouponForm((p: any) => ({ ...p, discountValue: e.target.value }))} placeholder={couponForm.discountType === "percent" ? "e.g. 10" : "e.g. 1000"} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Min Pax</label>
+                    <input type="number" value={couponForm.minPax} onChange={e => setCouponForm((p: any) => ({ ...p, minPax: parseInt(e.target.value) }))} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Max Bookings</label>
+                    <input type="number" value={couponForm.maxBookings || ""} onChange={e => setCouponForm((p: any) => ({ ...p, maxBookings: e.target.value || null }))} placeholder="Unlimited" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Expiry Date</label>
+                    <input type="date" value={couponForm.expiryDate || ""} onChange={e => setCouponForm((p: any) => ({ ...p, expiryDate: e.target.value || null }))} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Service Name</label>
+                    <input value={couponForm.serviceName || ""} onChange={e => setCouponForm((p: any) => ({ ...p, serviceName: e.target.value }))} placeholder="e.g. Sunset Cruise" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
+                  <div className="flex items-center gap-3 mt-1">
+                    <label className="flex items-center gap-2 text-sm cursor-pointer">
+                      <input type="checkbox" checked={couponForm.showInBooking} onChange={e => setCouponForm((p: any) => ({ ...p, showInBooking: e.target.checked }))} className="rounded" />
+                      Show in booking
+                    </label>
+                    <label className="flex items-center gap-2 text-sm cursor-pointer">
+                      <input type="checkbox" checked={couponForm.isActive} onChange={e => setCouponForm((p: any) => ({ ...p, isActive: e.target.checked }))} className="rounded" />
+                      Active
+                    </label>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button onClick={() => setCouponForm(null)} className="px-4 py-2 rounded-xl text-sm text-muted-foreground hover:bg-secondary">Cancel</button>
+                  <button disabled={couponSaving} onClick={async () => {
+                    setCouponSaving(true);
+                    try {
+                      const method = couponForm.id ? "PUT" : "POST";
+                      const url = couponForm.id ? `/api/admin/coupons/${couponForm.id}` : "/api/admin/coupons";
+                      await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify({ ...couponForm, discountValue: parseFloat(couponForm.discountValue) }) });
+                      setCouponForm(null); fetchCoupons();
+                    } catch {} finally { setCouponSaving(false); }
+                  }} className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 disabled:opacity-50">
+                    {couponSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    {couponForm.id ? "Update" : "Create"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {couponsLoading ? (
+              <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" /></div>
+            ) : coupons.length === 0 && !couponForm ? (
+              <div className="p-12 text-center text-muted-foreground bg-card rounded-2xl border border-border">
+                <Tag className="w-12 h-12 mx-auto mb-3 opacity-20" /><p>No coupons yet.</p>
+              </div>
+            ) : (
+              <div className="bg-card rounded-2xl border border-border overflow-hidden">
+                <table className="w-full text-left text-sm border-collapse">
+                  <thead><tr className="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
+                    <th className="p-3 font-semibold">Code</th><th className="p-3 font-semibold">Discount</th><th className="p-3 font-semibold">Used</th><th className="p-3 font-semibold">Expiry</th><th className="p-3 font-semibold">Status</th><th className="p-3 font-semibold text-right">Actions</th>
+                  </tr></thead>
+                  <tbody className="divide-y divide-border">
+                    {coupons.map((c: any) => (
+                      <tr key={c.id} className="hover:bg-muted/20">
+                        <td className="p-3 font-mono font-bold">{c.code}</td>
+                        <td className="p-3">{c.discountType === "percent" ? `${c.discountValue}%` : `₹${c.discountValue}`}</td>
+                        <td className="p-3 text-muted-foreground">{c.usedCount}{c.maxBookings ? `/${c.maxBookings}` : ""}</td>
+                        <td className="p-3 text-muted-foreground">{c.expiryDate || "—"}</td>
+                        <td className="p-3">{c.isActive ? <span className="text-green-600 text-xs font-bold">Active</span> : <span className="text-muted-foreground text-xs">Inactive</span>}</td>
+                        <td className="p-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <button onClick={() => setCouponForm(c)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg"><Edit2 className="w-3.5 h-3.5" /></button>
+                            <button onClick={async () => { if (!confirm("Delete coupon?")) return; await fetch(`/api/admin/coupons/${c.id}`, { method: "DELETE", headers: { "X-Admin-Token": token } }); fetchCoupons(); }} className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg"><Trash2 className="w-3.5 h-3.5" /></button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Payment Settings Tab */}
+        {activeTab === "settings" && (
+          <div className="max-w-lg space-y-4">
+            {!paySettings ? (
+              <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" /></div>
+            ) : (
+              <>
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <h3 className="font-bold text-base">Payment Methods</h3>
+                  {([
+                    { key: "onlinePaymentEnabled", label: "Online Payment", desc: "Enable / disable all online payment options" },
+                    { key: "upiEnabled", label: "UPI / QR Code", desc: "GPay, Paytm, PhonePe" },
+                    { key: "cardEnabled", label: "Card Payment", desc: "Debit / Credit cards" },
+                    { key: "cashEnabled", label: "Cash on Approval", desc: "Pay at venue after admin confirmation" },
+                  ] as Array<{key: string; label: string; desc: string}>).map(({ key, label, desc }) => (
+                    <div key={key} className="flex items-center justify-between gap-4 py-2 border-b border-border last:border-0">
+                      <div>
+                        <p className="text-sm font-medium">{label}</p>
+                        <p className="text-xs text-muted-foreground">{desc}</p>
+                      </div>
+                      <button onClick={() => setPaySettings((p: any) => ({ ...p, [key]: !p[key] }))}
+                        className={`flex-shrink-0 transition-colors ${paySettings[key] ? "text-primary" : "text-muted-foreground"}`}>
+                        {paySettings[key] ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-base">Part Payment</h3>
+                      <p className="text-xs text-muted-foreground">Allow customers to pay only a portion upfront</p>
+                    </div>
+                    <button onClick={() => setPaySettings((p: any) => ({ ...p, partPaymentEnabled: !p.partPaymentEnabled }))}
+                      className={`flex-shrink-0 transition-colors ${paySettings.partPaymentEnabled ? "text-primary" : "text-muted-foreground"}`}>
+                      {paySettings.partPaymentEnabled ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
+                    </button>
+                  </div>
+                  {paySettings.partPaymentEnabled && (
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <div>
+                        <label className="text-xs text-muted-foreground mb-1 block">Type</label>
+                        <select value={paySettings.partPaymentType} onChange={e => setPaySettings((p: any) => ({ ...p, partPaymentType: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none">
+                          <option value="percent">Percent %</option>
+                          <option value="fixed">Fixed ₹</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs text-muted-foreground mb-1 block">Amount / %</label>
+                        <input type="number" value={paySettings.partPaymentValue}
+                          onChange={e => setPaySettings((p: any) => ({ ...p, partPaymentValue: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button disabled={paySettingsSaving} onClick={async () => {
+                  setPaySettingsSaving(true);
+                  try {
+                    await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify({ ...paySettings, partPaymentValue: parseFloat(paySettings.partPaymentValue) }) });
+                    fetchPaySettings();
+                  } catch {} finally { setPaySettingsSaving(false); }
+                }} className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
+                  {paySettingsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  Save Settings
+                </button>
+              </>
+            )}
           </div>
         )}
 

@@ -1,14 +1,16 @@
-import { Link } from "wouter";
-import { Shield, Share2, Check, MessageSquarePlus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Link, useLocation } from "wouter";
+import { Shield, Share2, Check, MessageSquarePlus, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { InquireModal } from "@/components/InquireModal";
+import { useCart } from "@/context/CartContext";
 
 export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
+  const { cart } = useCart();
   const [copied, setCopied] = useState(false);
   const [showInquire, setShowInquire] = useState(false);
+  const [, navigate] = useLocation();
 
   async function handleCopy() {
     await navigator.clipboard.writeText(window.location.origin);
@@ -39,6 +41,21 @@ export function Navbar() {
               <MessageSquarePlus className="w-4 h-4" />
               Inquire
             </button>
+
+            {/* Cart Icon */}
+            <button
+              onClick={() => navigate("/cart")}
+              className="relative text-muted-foreground hover:text-primary transition-colors"
+              title="View cart"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {cart && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
+                  1
+                </span>
+              )}
+            </button>
+
             <button
               onClick={handleCopy}
               className="text-muted-foreground hover:text-primary transition-colors"

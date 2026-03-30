@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, listingsTable } from "@workspace/db";
 import { eq, asc } from "drizzle-orm";
 import { z } from "zod";
@@ -42,6 +42,14 @@ function verifyAdminToken(req: Parameters<typeof router.use>[0] & { headers: Rec
     .update("gyw-admin")
     .digest("hex");
   return token === expectedToken;
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!verifyAdminToken(req as any)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  next();
 }
 
 router.get("/listings", async (req, res) => {

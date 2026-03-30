@@ -1,14 +1,17 @@
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useGetListing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2 } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
+import { useCart } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ListingDetail() {
   const [, params] = useRoute("/listing/:id");
   const id = params?.id ? parseInt(params.id, 10) : 0;
+  const [, navigate] = useLocation();
+  const { addToCart } = useCart();
   
   const { data: listing, isLoading, error } = useGetListing(id, { query: { enabled: !!id } });
   
@@ -208,6 +211,33 @@ export default function ListingDetail() {
 
               {/* Action Buttons */}
               <div className="flex flex-col gap-4 mt-auto">
+                {/* Add to Cart */}
+                <button
+                  onClick={() => {
+                    const parsedExtras = selectedExtras.map(raw => {
+                      const p = parseExtraItem(raw);
+                      return { icon: p.icon, name: p.name, price: p.price, description: p.description, raw };
+                    });
+                    addToCart({
+                      listingId: listing.id,
+                      listingName: listing.name,
+                      sellingPrice: listing.sellingPrice ?? 0,
+                      offerPrice: listing.offerPrice ?? null,
+                      guests: 0,
+                      date: "",
+                      selectedExtras: parsedExtras,
+                      whatsappNumber: listing.whatsappNumber ?? "",
+                      paymentQrUrl: listing.paymentQrUrl ?? "",
+                      paymentLink: listing.paymentLink ?? "",
+                    });
+                    navigate("/cart");
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  {selectedExtras.length > 0 ? `Add to Cart (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : "Add to Cart"}
+                </button>
+
                 <a 
                   href={getShareWhatsAppLink(listing)}
                   target="_blank"

@@ -10,8 +10,15 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ### Features
 - **Public catalog** (`/`): Cards with yacht/cruise name, photo carousel, offer price (with strikethrough), selling price, video icon, WhatsApp icon, "View Details" + "Book Now" buttons
-- **Detail page** (`/listing/:id`): Full listing — description, gallery, Instagram/YouTube/Reel links, payment link, QR code
-- **Admin panel** (`/admin`): Password-protected; add/edit/delete listings with all fields
+- **Detail page** (`/listing/:id`): Full listing — description, gallery, Instagram/YouTube/Reel links, payment link, QR code, Add to Cart button, extras toggle
+- **Cart** (`/cart`): Single-listing cart stored in localStorage; shows extras, price breakdown, WhatsApp inquiry, Proceed to Booking
+- **Booking flow** (`/booking`): Customer details form, coupon code + visible offers, UPI/Card/Cash payment type selector, part/full payment toggle, QR display, confirms booking to DB + WhatsApp
+- **Admin panel** (`/admin`): Password-protected with 5 tabs:
+  - **Catalog**: Add/edit/delete listings
+  - **Inquiries**: View/update status (new → shared → callback → lost)
+  - **Bookings**: View booking records, confirm/cancel, WhatsApp customer
+  - **Coupons**: Create/edit/delete discount codes (% or fixed, with expiry, min pax, max bookings)
+  - **Settings**: Toggle payment methods (UPI/Card/Cash), configure part-payment (% or fixed amount)
 
 ### Admin Access
 - Default password: `admin123` (configure via `ADMIN_PASSWORD` env var)
