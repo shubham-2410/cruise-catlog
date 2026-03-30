@@ -40,6 +40,7 @@ export const extraChargeablesTable = pgTable("extra_chargeables", {
   name: text("name").notNull(),
   price: text("price").notNull().default(""),
   description: text("description").notNull().default(""),
+  photos: text("photos").array().notNull().default([]),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

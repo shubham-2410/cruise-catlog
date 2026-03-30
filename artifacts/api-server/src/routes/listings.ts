@@ -15,6 +15,7 @@ function formatExtraChargeable(row: typeof extraChargeablesTable.$inferSelect) {
     name: row.name,
     price: row.price,
     description: row.description,
+    photos: row.photos ?? [],
     sortOrder: row.sortOrder,
   };
 }
@@ -386,6 +387,7 @@ const extraChargeableBodySchema = z.object({
   name: z.string().min(1),
   price: z.string().optional(),
   description: z.string().optional(),
+  photos: z.array(z.string()).optional(),
   sortOrder: z.coerce.number().optional(),
 });
 
@@ -425,6 +427,7 @@ router.post("/admin/extra-chargeables", async (req, res) => {
         name: data.name,
         price: data.price ?? "",
         description: data.description ?? "",
+        photos: data.photos ?? [],
         sortOrder: data.sortOrder ?? 0,
       })
       .returning();
@@ -459,6 +462,7 @@ router.put("/admin/extra-chargeables/:id", async (req, res) => {
         name: data.name,
         price: data.price ?? "",
         description: data.description ?? "",
+        photos: data.photos ?? [],
         sortOrder: data.sortOrder ?? 0,
         updatedAt: new Date(),
       })

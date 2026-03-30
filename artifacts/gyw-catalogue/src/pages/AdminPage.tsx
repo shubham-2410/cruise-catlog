@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package } from "lucide-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { formatPrice } from "@/lib/utils";
 import { AdminListingForm } from "@/components/AdminListingForm";
@@ -158,6 +158,49 @@ function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
+function PhotoLightbox({ photos, startIndex, onClose }: { photos: string[]; startIndex: number; onClose: () => void }) {
+  const [idx, setIdx] = useState(startIndex);
+  const prev = () => setIdx(i => (i - 1 + photos.length) % photos.length);
+  const next = () => setIdx(i => (i + 1) % photos.length);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") prev();
+      else if (e.key === "ArrowRight") next();
+      else if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [photos.length]);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center" onClick={onClose}>
+      <button onClick={onClose} className="absolute top-4 right-4 text-white/80 hover:text-white p-2"><X className="w-6 h-6" /></button>
+      <div className="relative w-full max-w-2xl px-4" onClick={e => e.stopPropagation()}>
+        <img src={photos[idx]} alt={`Photo ${idx + 1}`} className="w-full max-h-[70vh] object-contain rounded-2xl" />
+        {photos.length > 1 && (
+          <>
+            <button onClick={prev} className="absolute left-6 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button onClick={next} className="absolute right-6 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-2 transition-colors">
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </>
+        )}
+        <p className="text-center text-white/60 text-sm mt-3">{idx + 1} / {photos.length}</p>
+        {photos.length > 1 && (
+          <div className="flex justify-center gap-2 mt-2">
+            {photos.map((_, i) => (
+              <button key={i} onClick={() => setIdx(i)} className={`w-2 h-2 rounded-full transition-colors ${i === idx ? "bg-white" : "bg-white/30"}`} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 type Inquiry = {
   id: number;
   name: string;
@@ -208,8 +251,9 @@ function AdminDashboard({ token }: { token: string }) {
   const createExtraMut = useAdminCreateExtraChargeable(token);
   const updateExtraMut = useAdminUpdateExtraChargeable(token);
   const deleteExtraMut = useAdminDeleteExtraChargeable(token);
-  const [extraForm, setExtraForm] = useState<Partial<ExtraChargeable> | null>(null);
+  const [extraForm, setExtraForm] = useState<any | null>(null);
   const [extraSaving, setExtraSaving] = useState(false);
+  const [lightbox, setLightbox] = useState<{ photos: string[]; idx: number } | null>(null);
 
   const fetchInquiries = async () => {
     setInquiriesLoading(true);
@@ -502,6 +546,55 @@ function AdminDashboard({ token }: { token: string }) {
                       className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
                     />
                   </div>
+                  {/* Reference Photos */}
+                  <div className="sm:col-span-2 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-medium text-muted-foreground uppercase flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5" /> Reference Photos
+                        <span className="normal-case font-normal text-muted-foreground/70">({(extraForm.photos ?? []).filter(Boolean).length}/10)</span>
+                      </label>
+                      {(extraForm.photos ?? []).filter(Boolean).length < 10 && (
+                        <button
+                          type="button"
+                          onClick={() => setExtraForm((f: any) => f && { ...f, photos: [...(f.photos ?? []).filter(Boolean), ""] })}
+                          className="text-xs text-primary font-semibold hover:underline flex items-center gap-1"
+                        >
+                          <Plus className="w-3 h-3" /> Add photo URL
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      {(extraForm.photos ?? []).map((url: string, i: number) => (
+                        <div key={i} className="flex gap-2 items-center">
+                          {url && (
+                            <img src={url} alt="" className="w-9 h-9 rounded-lg object-cover flex-shrink-0 border border-border" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                          )}
+                          <input
+                            type="url"
+                            value={url}
+                            onChange={e => setExtraForm((f: any) => {
+                              if (!f) return f;
+                              const photos = [...(f.photos ?? [])];
+                              photos[i] = e.target.value;
+                              return { ...f, photos };
+                            })}
+                            placeholder="https://…"
+                            className="flex-1 px-3 py-1.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setExtraForm((f: any) => f && { ...f, photos: (f.photos ?? []).filter((_: string, j: number) => j !== i) })}
+                            className="p-1.5 text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                      {(extraForm.photos ?? []).filter(Boolean).length === 0 && (
+                        <p className="text-xs text-muted-foreground italic">No photos yet. Add reference photo URLs above.</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 <div className="flex justify-end gap-3">
                   <button onClick={() => setExtraForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors">Cancel</button>
@@ -516,6 +609,7 @@ function AdminDashboard({ token }: { token: string }) {
                           name: extraForm.name.trim(),
                           price: extraForm.price ?? "",
                           description: extraForm.description ?? "",
+                          photos: (extraForm.photos ?? []).filter(Boolean),
                           sortOrder: extraForm.sortOrder ?? 0,
                         };
                         if (extraForm.id) {
@@ -546,8 +640,22 @@ function AdminDashboard({ token }: { token: string }) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {extras.map(extra => (
+                {(extras as any[]).map((extra: any) => (
                   <div key={extra.id} className="bg-card rounded-2xl border border-border p-5 space-y-2">
+                    {/* Reference photo strip */}
+                    {extra.photos?.length > 0 && (
+                      <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+                        {extra.photos.map((url: string, i: number) => (
+                          <button
+                            key={i}
+                            onClick={() => setLightbox({ photos: extra.photos, idx: i })}
+                            className="flex-shrink-0 w-14 h-14 rounded-xl overflow-hidden border border-border hover:ring-2 hover:ring-primary transition-all"
+                          >
+                            <img src={url} alt="" className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-start gap-3">
                       {extra.icon && <span className="text-2xl leading-none">{extra.icon}</span>}
                       <div className="flex-1 min-w-0">
@@ -555,16 +663,23 @@ function AdminDashboard({ token }: { token: string }) {
                         {extra.price && <p className="text-sm font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
+                        {extra.photos?.length > 0 && (
+                          <button
+                            onClick={() => setLightbox({ photos: extra.photos, idx: 0 })}
+                            className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
+                            title="View photos"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        )}
                         <button
-                          onClick={() => setExtraForm({ ...extra })}
+                          onClick={() => setExtraForm({ ...extra, photos: extra.photos ?? [] })}
                           className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => {
-                            if (confirm(`Delete "${extra.name}"?`)) deleteExtraMut.mutate(extra.id);
-                          }}
+                          onClick={() => { if (confirm(`Delete "${extra.name}"?`)) deleteExtraMut.mutate(extra.id); }}
                           className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1000,6 +1115,10 @@ function AdminDashboard({ token }: { token: string }) {
 
       {formState.isOpen && (
         <AdminListingForm listing={formState.listing} onClose={() => setFormState({ isOpen: false })} />
+      )}
+
+      {lightbox && (
+        <PhotoLightbox photos={lightbox.photos} startIndex={lightbox.idx} onClose={() => setLightbox(null)} />
       )}
 
       {/* Lost Reason Modal */}
