@@ -71,11 +71,12 @@ router.post("/bookings", async (req, res) => {
       dateOfBooking: data.bookingDate || "",
       numberOfPeople: data.guests || null,
       extraNote: [
-        `Booking for: ${data.listingName}`,
-        extrasNames.length ? `Add-ons: ${extrasNames.join(", ")}` : "",
-        `Total: Rs. ${data.totalPrice}`,
-        data.paymentType ? `Payment: ${data.paymentType} (${data.paymentMode})` : "",
-        data.notes ? `Note: ${data.notes}` : "",
+        `🚢 Yacht: ${data.listingName}`,
+        extrasNames.length ? `🎁 Add-ons: ${extrasNames.join(", ")}` : "",
+        data.extrasTotal && parseFloat(String(data.extrasTotal)) > 0 ? `➕ Extras Total: ₹${parseFloat(String(data.extrasTotal)).toLocaleString("en-IN")}` : "",
+        `💰 Grand Total: ₹${parseFloat(String(data.totalPrice)).toLocaleString("en-IN")}`,
+        data.discountAmount && parseFloat(String(data.discountAmount)) > 0 ? `🏷️ Discount${data.couponCode ? ` (${data.couponCode})` : ""}: -₹${parseFloat(String(data.discountAmount)).toLocaleString("en-IN")}` : "",
+        data.paymentType ? `💳 Payment: ${data.paymentType.toUpperCase()} · ${data.paymentMode === "part" ? `Part — ₹${parseFloat(String(data.amountDue)).toLocaleString("en-IN")} due now` : "Full payment"}` : "",
       ].filter(Boolean).join("\n"),
       status: "new",
     });

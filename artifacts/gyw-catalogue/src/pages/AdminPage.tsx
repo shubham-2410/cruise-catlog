@@ -1071,7 +1071,11 @@ function AdminDashboard({ token }: { token: string }) {
                   </div>
 
                   {inq.extraNote && (
-                    <p className="text-sm text-muted-foreground bg-muted/50 rounded-xl px-4 py-3 mb-4 italic">"{inq.extraNote}"</p>
+                    <div className="bg-muted/50 rounded-xl px-4 py-3 mb-4 space-y-1.5">
+                      {inq.extraNote.split("\n").filter(Boolean).map((line: string, i: number) => (
+                        <p key={i} className="text-sm text-foreground leading-snug">{line}</p>
+                      ))}
+                    </div>
                   )}
 
                   {inq.status === "lost" && inq.lostReason && (
