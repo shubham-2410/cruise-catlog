@@ -1,6 +1,6 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
-import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
+import { formatPrice, getWhatsAppLink } from "@/lib/utils";
 import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
@@ -21,6 +21,13 @@ export default function ListingDetail() {
   const [activeImage, setActiveImage] = useState(0);
   const [showQr, setShowQr] = useState(false);
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  async function handleCopyLink() {
+    await navigator.clipboard.writeText(window.location.href);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
 
   const toggleExtra = (name: string) =>
     setSelectedExtras(prev =>
@@ -119,7 +126,16 @@ export default function ListingDetail() {
           {/* Right Column: Details & Actions */}
           <div className="lg:col-span-5 flex flex-col">
             <div className="bg-card rounded-3xl p-8 border border-border shadow-xl shadow-black/5 flex-grow">
-              <h1 className="text-4xl font-display font-bold text-foreground mb-4">{listing.name}</h1>
+              <div className="flex items-center gap-3 mb-4">
+                <h1 className="text-4xl font-display font-bold text-foreground">{listing.name}</h1>
+                <button
+                  onClick={handleCopyLink}
+                  title="Copy link to share"
+                  className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
+                >
+                  {copiedLink ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Share2 className="w-5 h-5" />}
+                </button>
+              </div>
               
               <div className="mb-8 pb-8 border-b border-border/50">
                 <div className="flex items-end gap-3 mb-3">
@@ -299,15 +315,6 @@ export default function ListingDetail() {
                   <ShoppingCart className="w-5 h-5" />
                   {selectedExtras.length > 0 ? `Add to Cart (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : "Add to Cart"}
                 </button>
-
-                <a 
-                  href={getShareWhatsAppLink(listing)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] text-white rounded-xl font-bold shadow-lg shadow-[#25D366]/20 hover:bg-[#20bd5a] hover:-translate-y-0.5 transition-all"
-                >
-                  <Share2 className="w-5 h-5" /> Share on WhatsApp
-                </a>
 
                 <a 
                   href={getWhatsAppLink(
