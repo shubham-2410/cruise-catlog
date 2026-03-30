@@ -4,6 +4,7 @@ import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
 import { downloadListingPDF } from "@/lib/downloadPDF";
+import { useCart } from "@/context/CartContext";
 
 interface ListingCardProps {
   listing: Listing;
@@ -13,6 +14,7 @@ export function ListingCard({ listing }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [, navigate] = useLocation();
+  const { addToCart } = useCart();
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
 
@@ -146,16 +148,28 @@ export function ListingCard({ listing }: ListingCardProps) {
           >
             View Details
           </Link>
-          <a 
-            href={listing.paymentLink || getWhatsAppLink(listing.whatsappNumber, `Hi, I'd like to book the ${listing.name}.`)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={stopBubble}
+          <button
+            onClick={(e) => {
+              stopBubble(e);
+              addToCart({
+                listingId: listing.id,
+                listingName: listing.name,
+                sellingPrice: listing.sellingPrice,
+                offerPrice: listing.offerPrice ?? null,
+                guests: 1,
+                date: "",
+                selectedExtras: [],
+                whatsappNumber: listing.whatsappNumber ?? "",
+                paymentQrUrl: listing.paymentQrUrl ?? "",
+                paymentLink: listing.paymentLink ?? "",
+              });
+              navigate("/cart");
+            }}
             className="flex items-center justify-center gap-1 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 shadow-md hover:shadow-lg transition-all group/btn"
           >
             Book Now
             <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-          </a>
+          </button>
         </div>
       </div>
     </div>
