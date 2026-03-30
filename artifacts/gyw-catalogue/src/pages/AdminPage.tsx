@@ -240,6 +240,7 @@ function AdminDashboard({ token }: { token: string }) {
 
   // Payment settings state
   const [paySettings, setPaySettings] = useState<any | null>(null);
+  const [savedPaySettings, setSavedPaySettings] = useState<any | null>(null);
   const [paySettingsSaving, setPaySettingsSaving] = useState(false);
 
   // SEO settings state
@@ -288,7 +289,9 @@ function AdminDashboard({ token }: { token: string }) {
   const fetchPaySettings = async () => {
     try {
       const res = await fetch("/api/admin/payment-settings", { headers: { "X-Admin-Token": token } });
-      setPaySettings(await res.json());
+      const data = await res.json();
+      setPaySettings(data);
+      setSavedPaySettings(data);
     } catch {}
   };
 
@@ -993,16 +996,27 @@ function AdminDashboard({ token }: { token: string }) {
                   )}
                 </div>
 
-                <button disabled={paySettingsSaving} onClick={async () => {
-                  setPaySettingsSaving(true);
-                  try {
-                    await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify({ ...paySettings, partPaymentValue: parseFloat(paySettings.partPaymentValue) }) });
-                    fetchPaySettings();
-                  } catch {} finally { setPaySettingsSaving(false); }
-                }} className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
-                  {paySettingsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Save Settings
-                </button>
+                {(() => {
+                  const isPayDirty = paySettings && savedPaySettings &&
+                    JSON.stringify({ ...paySettings, smtpPass: undefined }) !== JSON.stringify({ ...savedPaySettings, smtpPass: undefined }) ||
+                    !!(paySettings?.smtpPass);
+                  return (
+                    <button
+                      disabled={paySettingsSaving || !isPayDirty}
+                      onClick={async () => {
+                        setPaySettingsSaving(true);
+                        try {
+                          await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify({ ...paySettings, partPaymentValue: parseFloat(paySettings.partPaymentValue) }) });
+                          fetchPaySettings();
+                        } catch {} finally { setPaySettingsSaving(false); }
+                      }}
+                      className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {paySettingsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                      {isPayDirty ? "Save Settings" : "No Changes"}
+                    </button>
+                  );
+                })()}
               </>
             )}
 
