@@ -38,6 +38,17 @@ export default function ListingDetail() {
     return { icon: "", name: str, price: "", description: "" };
   }
 
+  const allImages = [...(listing?.photos || []), ...(listing?.galleryUrls || [])].filter(Boolean);
+
+  useSEO({
+    title: listing ? `${listing.name} | GYW Catalogues – Goa Yacht World` : "GYW Catalogues",
+    description: listing ? (listing.seoDescription || listing.description || `Book ${listing.name} in Goa – up to ${listing.guestCapacity ?? "?"} guests. Starting from ₹${listing.sellingPrice?.toLocaleString('en-IN')}.`) : undefined,
+    keywords: listing?.seoKeywords?.length ? listing.seoKeywords : ["goa yacht", "yacht rental goa", "luxury yacht"],
+    ogImage: allImages[0] || undefined,
+    ogType: "product",
+    canonicalUrl: listing ? `${window.location.origin}/listing/${listing.id}` : undefined,
+  });
+
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div></div>;
   }
@@ -53,18 +64,8 @@ export default function ListingDetail() {
     );
   }
 
-  const allImages = [...(listing.photos || []), ...(listing.galleryUrls || [])].filter(Boolean);
   const displayImage = allImages.length > 0 ? allImages[activeImage] : null;
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
-
-  useSEO({
-    title: `${listing.name} | GYW Catalogues – Goa Yacht World`,
-    description: listing.seoDescription || listing.description || `Book ${listing.name} in Goa – up to ${listing.guestCapacity ?? "?"} guests. Starting from ₹${listing.sellingPrice?.toLocaleString('en-IN')}.`,
-    keywords: listing.seoKeywords && listing.seoKeywords.length > 0 ? listing.seoKeywords : ["goa yacht", "yacht rental goa", "luxury yacht", listing.name],
-    ogImage: allImages[0] || undefined,
-    ogType: "product",
-    canonicalUrl: `${window.location.origin}/listing/${listing.id}`,
-  });
 
   return (
     <div className="min-h-screen bg-background pb-24">
