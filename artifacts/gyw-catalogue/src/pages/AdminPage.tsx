@@ -665,8 +665,12 @@ function AdminDashboard({ token }: { token: string }) {
                     <input type="number" value={couponForm.maxBookings || ""} onChange={e => setCouponForm((p: any) => ({ ...p, maxBookings: e.target.value || null }))} placeholder="Unlimited" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
                   <div><label className="text-xs text-muted-foreground mb-1 block">Expiry Date</label>
                     <input type="date" value={couponForm.expiryDate || ""} onChange={e => setCouponForm((p: any) => ({ ...p, expiryDate: e.target.value || null }))} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
-                  <div><label className="text-xs text-muted-foreground mb-1 block">Service Name</label>
-                    <input value={couponForm.serviceName || ""} onChange={e => setCouponForm((p: any) => ({ ...p, serviceName: e.target.value }))} placeholder="e.g. Sunset Cruise" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none" /></div>
+                  <div><label className="text-xs text-muted-foreground mb-1 block">Service (Listing)</label>
+                    <select value={couponForm.serviceName || ""} onChange={e => setCouponForm((p: any) => ({ ...p, serviceName: e.target.value || null }))} className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary">
+                      <option value="">All listings</option>
+                      {listings?.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
+                    </select>
+                  </div>
                   <div className="flex items-center gap-3 mt-1">
                     <label className="flex items-center gap-2 text-sm cursor-pointer">
                       <input type="checkbox" checked={couponForm.showInBooking} onChange={e => setCouponForm((p: any) => ({ ...p, showInBooking: e.target.checked }))} className="rounded" />
