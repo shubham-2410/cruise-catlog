@@ -66,7 +66,7 @@ export function Navbar() {
                 {/* Mobile: single phone icon + numbers stacked */}
                 <div className="flex sm:hidden items-center gap-2">
                   <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <div className="flex flex-col leading-tight">
+                  <div className="flex flex-col leading-tight items-center">
                     {phones.phone1 && (
                       <a href={`tel:${phones.phone1}`} className="font-bold text-xs text-foreground hover:text-primary transition-colors">
                         {phones.phone1}
