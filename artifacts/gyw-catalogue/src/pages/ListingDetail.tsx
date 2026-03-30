@@ -324,7 +324,7 @@ export default function ListingDetail() {
                         return (
                           <li key={item.id}>
                             <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
-                              <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
+                              <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-green-500 border-green-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
                                 {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                               </div>
                               <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
