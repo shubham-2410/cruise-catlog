@@ -6,6 +6,8 @@ import couponsRouter from "./coupons";
 import bookingsRouter from "./bookings";
 import paymentSettingsRouter from "./paymentSettings";
 import seoSettingsRouter from "./seoSettings";
+import authRouter from "./auth";
+import userBookingsRouter from "./userBookings";
 
 const router: IRouter = Router();
 
@@ -16,5 +18,7 @@ router.use(couponsRouter);
 router.use(bookingsRouter);
 router.use(paymentSettingsRouter);
 router.use(seoSettingsRouter);
+router.use(authRouter);
+router.use(userBookingsRouter);
 
 export default router;

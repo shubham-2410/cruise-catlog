@@ -12,13 +12,21 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Public catalog** (`/`): Cards with yacht/cruise name, photo carousel, offer price (with strikethrough), selling price, video icon, WhatsApp icon, "View Details" + "Book Now" buttons
 - **Detail page** (`/listing/:id`): Full listing — description, gallery, Instagram/YouTube/Reel links, payment link, QR code, Add to Cart button, extras toggle
 - **Cart** (`/cart`): Single-listing cart stored in localStorage; shows extras, price breakdown, WhatsApp inquiry, Proceed to Booking
-- **Booking flow** (`/booking`): Customer details form, coupon code + visible offers, UPI/Card/Cash payment type selector, part/full payment toggle, QR display, confirms booking to DB + WhatsApp
+- **Booking flow** (`/booking`): Customer details form, coupon code + visible offers, UPI/Card/Cash payment type selector, part/full payment toggle, QR display, confirms booking to DB + WhatsApp. Success screen has "Track My Booking" button.
+- **My Bookings** (`/my-bookings`): Email OTP login → view all bookings by email → edit pending bookings (date/guests/notes). Navbar bookmark icon. OTP shown on-screen if SMTP not configured.
 - **Admin panel** (`/admin`): Password-protected with 5 tabs:
   - **Catalog**: Add/edit/delete listings
   - **Inquiries**: View/update status (new → shared → callback → lost)
   - **Bookings**: View booking records, confirm/cancel, WhatsApp customer
   - **Coupons**: Create/edit/delete discount codes (% or fixed, with expiry, min pax, max bookings)
-  - **Settings**: Toggle payment methods (UPI/Card/Cash), configure part-payment (% or fixed amount)
+  - **Settings**: Toggle payment methods, configure part-payment, set global WhatsApp number, configure SMTP email (host/port/user/app-password/from) for OTP delivery
+
+### Auth
+- **Admin**: password `admin123` → token in `localStorage` as `gyw_admin_token`, sent as `X-Admin-Token` header
+- **Customer (My Bookings)**: email OTP → session token in `localStorage` as `gyw_user_token`, sent as `Authorization: Bearer` header
+  - DB tables: `users`, `otp_codes`, `user_sessions`
+  - SMTP settings stored in `payment_settings` table (smtpEnabled, smtpHost, smtpPort, smtpUser, smtpPass, smtpFrom)
+  - If SMTP not configured, OTP is returned in API response and shown on screen
 
 ### Admin Access
 - Default password: `admin123` (configure via `ADMIN_PASSWORD` env var)

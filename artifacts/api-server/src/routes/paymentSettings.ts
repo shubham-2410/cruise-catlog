@@ -14,11 +14,24 @@ async function getOrCreateSettings() {
   return created;
 }
 
-// Public: get payment settings (so booking page can know what's enabled)
+// Public: get payment settings (omit SMTP password)
 router.get("/payment-settings", async (req, res) => {
   try {
     const settings = await getOrCreateSettings();
-    res.json(settings);
+    const { smtpPass: _, ...safe } = settings as any;
+    res.json({ ...safe, smtpConfigured: !!(settings.smtpEnabled && settings.smtpHost && settings.smtpUser) });
+  } catch (e) {
+    req.log.error(e);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
+// Admin: get full payment settings (including smtp meta, no password)
+router.get("/admin/payment-settings", requireAdmin, async (req, res) => {
+  try {
+    const settings = await getOrCreateSettings();
+    const { smtpPass: _, ...safe } = settings as any;
+    res.json({ ...safe, hasSmtpPass: !!settings.smtpPass });
   } catch (e) {
     req.log.error(e);
     res.status(500).json({ error: "Failed" });
@@ -34,6 +47,12 @@ const settingsSchema = z.object({
   partPaymentType: z.enum(["percent", "fixed"]).optional(),
   partPaymentValue: z.coerce.number().min(0).optional(),
   inquiryWhatsapp: z.string().optional().nullable(),
+  smtpEnabled: z.boolean().optional(),
+  smtpHost: z.string().optional().nullable(),
+  smtpPort: z.string().optional().nullable(),
+  smtpUser: z.string().optional().nullable(),
+  smtpPass: z.string().optional().nullable(),
+  smtpFrom: z.string().optional().nullable(),
 });
 
 // Admin: update payment settings
@@ -42,12 +61,16 @@ router.put("/admin/payment-settings", requireAdmin, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   try {
     const current = await getOrCreateSettings();
+    // Don't overwrite existing password if empty string sent
+    const data = { ...parsed.data };
+    if (data.smtpPass === "" || data.smtpPass === null) delete data.smtpPass;
     const [row] = await db
       .update(paymentSettingsTable)
-      .set(parsed.data)
+      .set(data)
       .where(eq(paymentSettingsTable.id, current.id))
       .returning();
-    res.json(row);
+    const { smtpPass: __, ...safe } = row as any;
+    res.json({ ...safe, hasSmtpPass: !!row.smtpPass });
   } catch (e) {
     req.log.error(e);
     res.status(500).json({ error: "Failed" });

@@ -286,7 +286,7 @@ function AdminDashboard({ token }: { token: string }) {
 
   const fetchPaySettings = async () => {
     try {
-      const res = await fetch("/api/payment-settings");
+      const res = await fetch("/api/admin/payment-settings", { headers: { "X-Admin-Token": token } });
       setPaySettings(await res.json());
     } catch {}
   };
@@ -921,6 +921,50 @@ function AdminDashboard({ token }: { token: string }) {
                   )}
                 </div>
 
+                {/* Email / SMTP Settings */}
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-base">📧 Email Settings (OTP)</h3>
+                      <p className="text-xs text-muted-foreground">Configure SMTP to send OTP emails to customers. Use Gmail App Password or any SMTP provider.</p>
+                    </div>
+                    <button onClick={() => setPaySettings((p: any) => ({ ...p, smtpEnabled: !p.smtpEnabled }))}
+                      className={`flex-shrink-0 transition-colors ${paySettings.smtpEnabled ? "text-primary" : "text-muted-foreground"}`}>
+                      {paySettings.smtpEnabled ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
+                    </button>
+                  </div>
+                  {paySettings.smtpEnabled && (
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div className="col-span-2">
+                        <label className="text-xs text-muted-foreground mb-1 block">SMTP Host</label>
+                        <input value={paySettings.smtpHost || ""} onChange={e => setPaySettings((p: any) => ({ ...p, smtpHost: e.target.value }))}
+                          placeholder="smtp.gmail.com" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div>
+                        <label className="text-xs text-muted-foreground mb-1 block">Port</label>
+                        <input value={paySettings.smtpPort || ""} onChange={e => setPaySettings((p: any) => ({ ...p, smtpPort: e.target.value }))}
+                          placeholder="587" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div>
+                        <label className="text-xs text-muted-foreground mb-1 block">Username / Email</label>
+                        <input value={paySettings.smtpUser || ""} onChange={e => setPaySettings((p: any) => ({ ...p, smtpUser: e.target.value }))}
+                          placeholder="you@gmail.com" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="text-xs text-muted-foreground mb-1 block">App Password {paySettings.hasSmtpPass && <span className="text-green-600 ml-1">✓ saved</span>}</label>
+                        <input type="password" value={paySettings.smtpPass || ""} onChange={e => setPaySettings((p: any) => ({ ...p, smtpPass: e.target.value }))}
+                          placeholder={paySettings.hasSmtpPass ? "Leave blank to keep existing" : "Gmail app password"}
+                          className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="text-xs text-muted-foreground mb-1 block">From Address</label>
+                        <input value={paySettings.smtpFrom || ""} onChange={e => setPaySettings((p: any) => ({ ...p, smtpFrom: e.target.value }))}
+                          placeholder="GYB Catalogue <noreply@yourdomain.com>" className="w-full px-3 py-2 rounded-xl bg-secondary text-sm outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <button disabled={paySettingsSaving} onClick={async () => {
                   setPaySettingsSaving(true);
                   try {
@@ -929,7 +973,7 @@ function AdminDashboard({ token }: { token: string }) {
                   } catch {} finally { setPaySettingsSaving(false); }
                 }} className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
                   {paySettingsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Save Payment Settings
+                  Save Settings
                 </button>
               </>
             )}

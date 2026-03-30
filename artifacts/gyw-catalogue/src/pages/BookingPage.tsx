@@ -163,6 +163,7 @@ export default function BookingPage() {
       setWhatsappUrl(waUrl);
       setSuccess(true);
       clearCart();
+      if (email) sessionStorage.setItem("gyw_claim_email", email);
     } catch (e) {
       setError("Something went wrong. Please try again.");
     }
@@ -171,10 +172,10 @@ export default function BookingPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 p-8 text-center">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-8 text-center">
         <CheckCircle2 className="w-20 h-20 text-green-500" />
         <h2 className="text-2xl font-display font-bold">Booking Submitted!</h2>
-        <p className="text-muted-foreground max-w-sm">Your booking request has been received. Tap below to send the booking details via WhatsApp.</p>
+        <p className="text-muted-foreground max-w-sm">Your booking request has been received. We'll confirm shortly.</p>
         {whatsappUrl && (
           <a
             href={whatsappUrl}
@@ -186,7 +187,13 @@ export default function BookingPage() {
             Send Booking via WhatsApp
           </a>
         )}
-        <button onClick={() => navigate("/")} className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90">
+        <button
+          onClick={() => navigate("/my-bookings")}
+          className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors"
+        >
+          Track My Booking
+        </button>
+        <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
           Back to Fleet
         </button>
       </div>

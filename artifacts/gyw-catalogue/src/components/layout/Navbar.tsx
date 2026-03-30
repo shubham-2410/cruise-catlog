@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, PhoneCall, ShoppingCart } from "lucide-react";
+import { Shield, Share2, Check, PhoneCall, ShoppingCart, BookMarked } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { InquireModal } from "@/components/InquireModal";
@@ -55,6 +55,15 @@ export function Navbar() {
                   1
                 </span>
               )}
+            </button>
+
+            {/* My Bookings */}
+            <button
+              onClick={() => navigate("/my-bookings")}
+              className="text-muted-foreground hover:text-primary transition-colors"
+              title="My Bookings"
+            >
+              <BookMarked className="w-5 h-5" />
             </button>
 
             <button
