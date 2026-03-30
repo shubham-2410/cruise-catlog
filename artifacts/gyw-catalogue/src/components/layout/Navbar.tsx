@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, MessageSquarePlus, ShoppingCart } from "lucide-react";
+import { Shield, Share2, Check, PhoneCall, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { InquireModal } from "@/components/InquireModal";
@@ -33,13 +33,14 @@ export function Navbar() {
             </span>
           </a>
 
-          <nav className="flex items-center gap-3">
+          <nav className="flex items-center gap-5">
+            {/* Call Agent Icon */}
             <button
               onClick={() => setShowInquire(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition-colors shadow-sm"
+              className="text-muted-foreground hover:text-primary transition-colors"
+              title="Call / Inquire"
             >
-              <MessageSquarePlus className="w-4 h-4" />
-              Inquire
+              <PhoneCall className="w-5 h-5" />
             </button>
 
             {/* Cart Icon */}
