@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ChevronLeft, Tag, CheckCircle2, MessageCircle, CreditCard, Smartphone, Banknote, Loader2, X, Users } from "lucide-react";
+import { ChevronLeft, Tag, CheckCircle2, CreditCard, Smartphone, Banknote, Loader2, X, Users } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 interface Coupon {
   id: number;
@@ -183,7 +184,7 @@ export default function BookingPage() {
             rel="noreferrer"
             className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors shadow-md"
           >
-            <MessageCircle className="w-5 h-5" />
+            <FaWhatsapp className="w-5 h-5" />
             Send Booking via WhatsApp
           </a>
         )}
@@ -375,7 +376,7 @@ export default function BookingPage() {
 
         <button onClick={handleSubmit} disabled={submitting}
           className="w-full flex items-center justify-center gap-2 py-4 bg-primary text-primary-foreground rounded-xl font-bold text-base hover:bg-primary/90 transition-colors shadow-lg disabled:opacity-60">
-          {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <MessageCircle className="w-5 h-5" />}
+          {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <FaWhatsapp className="w-5 h-5" />}
           {submitting ? "Processing..." : `Confirm Booking — ${fmt(amountDue)}`}
         </button>
         <p className="text-xs text-muted-foreground text-center mt-3">By booking you agree to our cancellation policy. Confirmation via WhatsApp.</p>

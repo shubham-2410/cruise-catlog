@@ -1,6 +1,7 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, MessageCircle, ChevronLeft, Plus, Sparkles } from "lucide-react";
+import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
 
 function ExtrasCarousel({ extras, selectedNames, onAdd }: {
@@ -282,7 +283,7 @@ export default function CartPage() {
             disabled={sending}
             className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors"
           >
-            <MessageCircle className="w-4 h-4" />
+            <FaWhatsapp className="w-4 h-4" />
             {sending ? "Sending..." : "Send Enquiry via WhatsApp"}
           </button>
           <button onClick={clearCart} className="text-sm text-muted-foreground hover:text-destructive transition-colors text-center py-2">

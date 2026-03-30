@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { useLocation } from "wouter";
 import { formatPrice } from "@/lib/utils";
 import { AdminListingForm } from "@/components/AdminListingForm";
@@ -737,7 +738,7 @@ function AdminDashboard({ token }: { token: string }) {
                     {bk.customerPhone && (
                       <a href={`https://wa.me/${bk.customerPhone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${bk.customerName}, your booking for ${bk.listingName} has been confirmed!`)}`} target="_blank" rel="noreferrer"
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80">
-                        <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                        <FaWhatsapp className="w-3.5 h-3.5" /> WhatsApp
                       </a>
                     )}
                   </div>
@@ -1139,7 +1140,7 @@ function AdminDashboard({ token }: { token: string }) {
                         </a>
                         <a href={`https://wa.me/${inq.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${inq.name}, this is GYW Catalogues regarding your inquiry.`)}`} target="_blank" rel="noreferrer"
                           className="flex items-center justify-center w-7 h-7 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-500 hover:text-white transition-colors" title="WhatsApp">
-                          <MessageCircle className="w-3.5 h-3.5" />
+                          <FaWhatsapp className="w-3.5 h-3.5" />
                         </a>
                       </div>
                     </div>
