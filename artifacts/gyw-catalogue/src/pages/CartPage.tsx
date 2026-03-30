@@ -1,7 +1,92 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
 import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, MessageCircle, ChevronLeft, Plus, Sparkles } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+function ExtrasCarousel({ extras, selectedNames, onAdd }: {
+  extras: CartExtra[];
+  selectedNames: Set<string>;
+  onAdd: (e: CartExtra) => void;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const isPaused = useRef(false);
+  const animRef = useRef<number>();
+  const posRef = useRef(0);
+
+  // Duplicate for seamless infinite loop
+  const items = extras.length > 0 ? [...extras, ...extras] : [];
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || extras.length === 0) return;
+
+    const speed = 0.6; // px per frame — slow drift
+
+    const tick = () => {
+      if (!isPaused.current && el) {
+        posRef.current += speed;
+        // Reset to start of first set when we've scrolled one full set width
+        const halfWidth = el.scrollWidth / 2;
+        if (posRef.current >= halfWidth) posRef.current = 0;
+        el.scrollLeft = posRef.current;
+      }
+      animRef.current = requestAnimationFrame(tick);
+    };
+
+    animRef.current = requestAnimationFrame(tick);
+    return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
+  }, [extras]);
+
+  const pause = () => { isPaused.current = true; };
+  const resume = () => {
+    // Sync posRef with actual scroll position after user dragged
+    if (scrollRef.current) posRef.current = scrollRef.current.scrollLeft % (scrollRef.current.scrollWidth / 2);
+    isPaused.current = false;
+  };
+
+  if (items.length === 0) return null;
+
+  return (
+    <div
+      ref={scrollRef}
+      className="flex gap-3 overflow-x-auto pb-1"
+      style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onTouchStart={pause}
+      onTouchEnd={() => setTimeout(resume, 600)}
+    >
+      {items.map((extra, i) => {
+        const isAdded = selectedNames.has(extra.name);
+        return (
+          <div
+            key={`${extra.name}-${i}`}
+            className="flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center select-none"
+          >
+            {extra.icon
+              ? <span className="text-3xl leading-none">{extra.icon}</span>
+              : <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-4 h-4 text-primary" /></div>
+            }
+            <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
+            {extra.price && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
+            <button
+              onPointerDown={e => { e.stopPropagation(); pause(); }}
+              onClick={() => { if (!isAdded) onAdd(extra); }}
+              disabled={isAdded}
+              className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                isAdded
+                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 cursor-default"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95"
+              }`}
+            >
+              {isAdded ? "✓ Added" : "+ Add"}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function parseExtra(raw: string): CartExtra {
   try {
@@ -173,46 +258,20 @@ export default function CartPage() {
           </button>
         </div>
 
-        {/* Suggested Add-ons */}
-        {(() => {
-          const unselected = suggestedExtras.filter(
-            s => !cart.selectedExtras.some(e => e.name === s.name)
-          );
-          if (unselected.length === 0) return null;
-          return (
-            <div className="bg-card border border-border rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <p className="text-sm font-semibold text-foreground">Enhance your experience</p>
-              </div>
-              <div className="space-y-3">
-                {unselected.map(extra => (
-                  <div
-                    key={extra.name}
-                    className="flex items-center gap-3 py-2 border-b border-border last:border-0 last:pb-0"
-                  >
-                    {extra.icon && <span className="text-2xl leading-none flex-shrink-0">{extra.icon}</span>}
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm leading-tight">{extra.name}</p>
-                      {extra.description && (
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{extra.description}</p>
-                      )}
-                      {extra.price && (
-                        <p className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-0.5">₹{extra.price}</p>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => toggleExtra(extra)}
-                      className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-xs font-semibold transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add
-                    </button>
-                  </div>
-                ))}
-              </div>
+        {/* Suggested Add-ons Carousel */}
+        {suggestedExtras.length > 0 && (
+          <div className="bg-card border border-border rounded-2xl p-4 overflow-hidden">
+            <div className="flex items-center gap-2 mb-3">
+              <Sparkles className="w-4 h-4 text-amber-500" />
+              <p className="text-sm font-semibold text-foreground">Enhance your experience</p>
             </div>
-          );
-        })()}
+            <ExtrasCarousel
+              extras={suggestedExtras}
+              selectedNames={new Set(cart.selectedExtras.map(e => e.name))}
+              onAdd={toggleExtra}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
