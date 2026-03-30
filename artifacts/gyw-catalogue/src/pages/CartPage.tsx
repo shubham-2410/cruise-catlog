@@ -127,6 +127,14 @@ export default function CartPage() {
   const [, navigate] = useLocation();
   const [sending, setSending] = useState(false);
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
+  const [inquiryWhatsapp, setInquiryWhatsapp] = useState("");
+
+  useEffect(() => {
+    fetch("/api/payment-settings")
+      .then(r => r.json())
+      .then(s => { if (s?.inquiryWhatsapp) setInquiryWhatsapp(s.inquiryWhatsapp); })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!cart) return;
@@ -134,7 +142,6 @@ export default function CartPage() {
       try {
         const res = await fetch(`/api/listings/${cart.listingId}`);
         const listing = await res.json();
-        // linkedExtraChargeables already contains all extras when none are specifically linked (server default)
         const linked: any[] = listing?.linkedExtraChargeables ?? [];
         setSuggestedExtras(
           linked.map((e: any): CartExtra => ({
@@ -164,7 +171,7 @@ export default function CartPage() {
   const fmt = (n: number) => n.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
   const handleWhatsApp = async () => {
-    setSending(true);
+    // Build URL & open BEFORE async calls so popup blocker doesn't suppress it
     const extrasText = cart.selectedExtras.length
       ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
       : "";
@@ -172,24 +179,23 @@ export default function CartPage() {
       ? `\nOffer Price: ₹${cart.sellingPrice.toLocaleString("en-IN")} (was ₹${cart.offerPrice.toLocaleString("en-IN")})`
       : `\nPrice: ₹${cart.sellingPrice.toLocaleString("en-IN")}`;
     const msg = `Hi! I'd like to book the *${cart.listingName}*.${discount}${extrasText}${cart.selectedExtras.length ? `\n\nTotal (incl. add-ons): ₹${grandTotal.toLocaleString("en-IN")}` : ""}\n\nDate: ${cart.date || "TBD"}\nGuests: ${cart.guests || "TBD"}`;
+    const phone = (inquiryWhatsapp || cart.whatsappNumber || "").replace(/\D/g, "");
+    if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
 
-    // Create inquiry in DB
+    setSending(true);
     try {
       await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: "WhatsApp Cart Inquiry",
-          phone: cart.whatsappNumber || "N/A",
+          phone: phone || "N/A",
           dateOfBooking: cart.date || "",
           numberOfPeople: cart.guests || null,
           extraNote: msg,
         }),
       });
     } catch {}
-
-    const phone = (cart.whatsappNumber || "").replace(/\D/g, "");
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
     setSending(false);
   };
 

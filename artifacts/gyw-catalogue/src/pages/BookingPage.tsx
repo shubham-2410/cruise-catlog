@@ -20,6 +20,7 @@ interface PaymentSettings {
   partPaymentEnabled: boolean;
   partPaymentType: string;
   partPaymentValue: string;
+  inquiryWhatsapp?: string | null;
 }
 
 export default function BookingPage() {
@@ -119,13 +120,14 @@ export default function BookingPage() {
     setGuestError("");
 
     // Build WhatsApp URL synchronously (before async) so popup blocker doesn't block it
+    const waPhone = (paySettings?.inquiryWhatsapp || cart.whatsappNumber || "").replace(/\D/g, "");
     let waUrl = "";
-    if (cart.whatsappNumber) {
+    if (waPhone) {
       const extrasText = cart.selectedExtras.length
         ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon || ""} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
         : "";
       const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${email ? `\nEmail: ${email}` : ""}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
-      waUrl = `https://wa.me/${cart.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+      waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
     }
 
     setSubmitting(true);

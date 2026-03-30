@@ -9,6 +9,7 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   partPaymentEnabled: boolean("part_payment_enabled").notNull().default(false),
   partPaymentType: text("part_payment_type").notNull().default("percent"),
   partPaymentValue: numeric("part_payment_value", { precision: 10, scale: 2 }).notNull().default("30"),
+  inquiryWhatsapp: text("inquiry_whatsapp"),
 });
 
 export type PaymentSettings = typeof paymentSettingsTable.$inferSelect;

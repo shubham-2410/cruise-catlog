@@ -33,6 +33,7 @@ const settingsSchema = z.object({
   partPaymentEnabled: z.boolean().optional(),
   partPaymentType: z.enum(["percent", "fixed"]).optional(),
   partPaymentValue: z.coerce.number().min(0).optional(),
+  inquiryWhatsapp: z.string().optional().nullable(),
 });
 
 // Admin: update payment settings
