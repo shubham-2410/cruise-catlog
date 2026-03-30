@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone, X } from "lucide-react";
+import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { InquireModal } from "@/components/InquireModal";
 import { useCart } from "@/context/CartContext";
 
@@ -10,9 +10,7 @@ export function Navbar() {
   const { cart } = useCart();
   const [copied, setCopied] = useState(false);
   const [showInquire, setShowInquire] = useState(false);
-  const [showPhones, setShowPhones] = useState(false);
   const [phones, setPhones] = useState<{ phone1?: string; phone2?: string }>({});
-  const phoneRef = useRef<HTMLDivElement>(null);
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -21,16 +19,6 @@ export function Navbar() {
       .then(d => setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" }))
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (phoneRef.current && !phoneRef.current.contains(e.target as Node)) {
-        setShowPhones(false);
-      }
-    }
-    if (showPhones) document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [showPhones]);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(window.location.origin);
@@ -55,7 +43,25 @@ export function Navbar() {
             </span>
           </a>
 
-          <nav className="flex items-center gap-5">
+          <nav className="flex items-center gap-4">
+            {/* Call icon + inline numbers */}
+            {hasPhones && (
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+                {phones.phone1 && (
+                  <a href={`tel:${phones.phone1}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
+                    {phones.phone1}
+                  </a>
+                )}
+                {phones.phone1 && phones.phone2 && <span className="text-muted-foreground text-xs">·</span>}
+                {phones.phone2 && (
+                  <a href={`tel:${phones.phone2}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
+                    {phones.phone2}
+                  </a>
+                )}
+              </div>
+            )}
+
             {/* Inquire Icon */}
             <button
               onClick={() => setShowInquire(true)}
@@ -64,50 +70,6 @@ export function Navbar() {
             >
               <MessageSquare className="w-5 h-5" />
             </button>
-
-            {/* Call / Phone Numbers */}
-            {hasPhones && (
-              <div className="relative" ref={phoneRef}>
-                <button
-                  onClick={() => setShowPhones(v => !v)}
-                  className={`transition-colors ${showPhones ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
-                  title="Call us"
-                >
-                  <Phone className="w-5 h-5" />
-                </button>
-
-                {showPhones && (
-                  <div className="absolute right-0 top-full mt-2 w-52 bg-popover border border-border rounded-2xl shadow-xl p-3 z-50">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Call Us</span>
-                      <button onClick={() => setShowPhones(false)} className="text-muted-foreground hover:text-foreground">
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <div className="space-y-1.5">
-                      {phones.phone1 && (
-                        <a
-                          href={`tel:${phones.phone1}`}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary hover:text-primary-foreground transition-colors group"
-                        >
-                          <Phone className="w-3.5 h-3.5 text-primary group-hover:text-primary-foreground" />
-                          <span className="font-bold text-sm tracking-wide">{phones.phone1}</span>
-                        </a>
-                      )}
-                      {phones.phone2 && (
-                        <a
-                          href={`tel:${phones.phone2}`}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary hover:text-primary-foreground transition-colors group"
-                        >
-                          <Phone className="w-3.5 h-3.5 text-primary group-hover:text-primary-foreground" />
-                          <span className="font-bold text-sm tracking-wide">{phones.phone2}</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
             {/* Cart Icon */}
             <button
