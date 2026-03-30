@@ -205,7 +205,7 @@ export default function BookingPage() {
             value={bookingDate}
             onChange={e => setBookingDate(e.target.value)}
             min={new Date().toISOString().split("T")[0]}
-            className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm box-border"
+            className="w-full min-w-0 h-11 px-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm box-border appearance-none"
           />
           <div>
             <div className="relative">
@@ -222,7 +222,7 @@ export default function BookingPage() {
                   else setGuestError("");
                 }}
                 placeholder={maxGuests ? `Number of guests (max ${maxGuests})` : "Number of guests"}
-                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary border focus:ring-2 focus:ring-primary outline-none text-sm ${guestError ? "border-destructive" : "border-transparent"}`}
+                className={`w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border focus:ring-2 focus:ring-primary outline-none text-sm ${guestError ? "border-destructive" : "border-transparent"}`}
               />
             </div>
             {guestError && <p className="text-xs text-destructive mt-1 flex items-center gap-1">⚠ {guestError}</p>}
