@@ -46,17 +46,17 @@ export function Navbar() {
           <nav className="flex items-center gap-4">
             {/* Call icon + inline numbers */}
             {hasPhones && (
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="flex items-center gap-3">
                 {phones.phone1 && (
-                  <a href={`tel:${phones.phone1}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                    {phones.phone1}
+                  <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
+                    <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                    <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone1}</span>
                   </a>
                 )}
-                {phones.phone1 && phones.phone2 && <span className="text-muted-foreground text-xs">·</span>}
                 {phones.phone2 && (
-                  <a href={`tel:${phones.phone2}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                    {phones.phone2}
+                  <a href={`tel:${phones.phone2}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
+                    <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                    <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone2}</span>
                   </a>
                 )}
               </div>
