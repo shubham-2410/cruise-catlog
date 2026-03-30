@@ -1073,7 +1073,7 @@ function AdminDashboard({ token }: { token: string }) {
                   {inq.extraNote && (
                     <div className="bg-muted/50 rounded-xl px-4 py-3 mb-4 space-y-1.5">
                       {inq.extraNote.split("\n").filter((line: string) => Boolean(line) && !line.startsWith("Note: Payment:")).map((line: string, i: number) => (
-                        <p key={i} className="text-sm text-foreground leading-snug">{line}</p>
+                        <p key={i} className={`text-sm leading-snug ${line.includes("Total:") ? "text-right font-semibold text-foreground" : "text-foreground"}`}>{line}</p>
                       ))}
                     </div>
                   )}
