@@ -8,10 +8,14 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
   selectedNames: Set<string>;
   onAdd: (e: CartExtra) => void;
 }) {
+  const outerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const isPaused = useRef(false);
   const animRef = useRef<number>();
   const posRef = useRef(0);
+  const dragStartX = useRef(0);
+  const isDragging = useRef(false);
+  const dragDist = useRef(0);
 
   const items = extras.length > 0 ? [...extras, ...extras] : [];
 
@@ -35,18 +39,48 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
     return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
   }, [extras.length]);
 
-  const pause = () => { isPaused.current = true; };
-  const resume = () => { isPaused.current = false; };
+  const clampPos = (p: number) => {
+    const track = trackRef.current;
+    if (!track) return p;
+    const half = track.scrollWidth / 2;
+    let n = p % half;
+    if (n < 0) n += half;
+    return n;
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    isDragging.current = true;
+    dragDist.current = 0;
+    dragStartX.current = e.clientX;
+    isPaused.current = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!isDragging.current) return;
+    const delta = dragStartX.current - e.clientX;
+    dragDist.current += Math.abs(delta);
+    dragStartX.current = e.clientX;
+    posRef.current = clampPos(posRef.current + delta);
+    if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
+  };
+
+  const onPointerUp = () => {
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    setTimeout(() => { isPaused.current = false; }, 300);
+  };
 
   if (items.length === 0) return null;
 
   return (
     <div
-      className="overflow-hidden"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onTouchStart={pause}
-      onTouchEnd={() => setTimeout(resume, 400)}
+      ref={outerRef}
+      className="overflow-hidden cursor-grab active:cursor-grabbing select-none"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
     >
       <div ref={trackRef} className="flex gap-3 w-max will-change-transform">
       {items.map((extra, i) => {
@@ -54,7 +88,7 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
         return (
           <div
             key={`${extra.name}-${i}`}
-            className="flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center select-none"
+            className="flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center"
           >
             {extra.icon
               ? <span className="text-3xl leading-none">{extra.icon}</span>
@@ -63,8 +97,8 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
             <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
             {extra.price && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
             <button
-              onPointerDown={e => { e.stopPropagation(); pause(); }}
-              onClick={() => { if (!isAdded) onAdd(extra); }}
+              onPointerDown={e => e.stopPropagation()}
+              onClick={() => { if (!isAdded && dragDist.current < 8) onAdd(extra); }}
               disabled={isAdded}
               className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 isAdded
