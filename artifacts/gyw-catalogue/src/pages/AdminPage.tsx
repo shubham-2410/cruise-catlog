@@ -61,7 +61,7 @@ const EMOJI_PRESETS: { emoji: string; name: string }[] = [
   { emoji: "🐠", name: "fish tropical" }, { emoji: "🌅", name: "sunrise sunset" }, { emoji: "🌴", name: "palm tree island" },
   { emoji: "🥂", name: "champagne toast drinks" }, { emoji: "🍹", name: "cocktail drinks" }, { emoji: "📸", name: "camera photography" },
   { emoji: "🎥", name: "video camera filming" }, { emoji: "🎶", name: "music notes" }, { emoji: "🎁", name: "gift present" },
-  { emoji: "🎊", name: "confetti celebration" }, { emoji: "🎉", name: "party celebration" }, { emoji: "🔥", name: "fire hot" },
+  { emoji: "🎈", name: "balloon party celebration" }, { emoji: "🎊", name: "confetti celebration" }, { emoji: "🎉", name: "party celebration" }, { emoji: "🔥", name: "fire hot" },
   { emoji: "💎", name: "diamond luxury" }, { emoji: "⭐", name: "star rating" }, { emoji: "🏄", name: "surfing water sport" },
   { emoji: "🤿", name: "diving snorkeling" }, { emoji: "🎣", name: "fishing rod" }, { emoji: "🛶", name: "canoe kayak boat" },
   { emoji: "🌺", name: "hibiscus flower" }, { emoji: "🌸", name: "cherry blossom flower" }, { emoji: "🍾", name: "champagne bottle" },
