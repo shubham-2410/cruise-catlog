@@ -26,6 +26,8 @@ export const listingsTable = pgTable("listings", {
   hourlyEnabled: boolean("hourly_enabled").notNull().default(false),
   hourlyPrice: numeric("hourly_price", { precision: 12, scale: 2 }),
   hourlySlots: text("hourly_slots").array().notNull().default([]),
+  seoKeywords: text("seo_keywords").array().notNull().default([]),
+  seoDescription: text("seo_description"),
   isPublished: boolean("is_published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -50,3 +52,12 @@ export type Listing = typeof listingsTable.$inferSelect;
 export const insertExtraChargeableSchema = createInsertSchema(extraChargeablesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertExtraChargeable = z.infer<typeof insertExtraChargeableSchema>;
 export type ExtraChargeable = typeof extraChargeablesTable.$inferSelect;
+
+export const seoSettingsTable = pgTable("seo_settings", {
+  id: serial("id").primaryKey(),
+  siteTitle: text("site_title").notNull().default("GYW Catalogues | Goa Yacht World"),
+  siteDescription: text("site_description").notNull().default("Book luxury yachts and cruise experiences in Goa. Explore our fleet of premium yachts for private charters, sunset cruises, and special occasions."),
+  siteKeywords: text("site_keywords").array().notNull().default([]),
+  ogImage: text("og_image"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

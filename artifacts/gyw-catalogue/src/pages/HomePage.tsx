@@ -1,12 +1,26 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
 import { Anchor, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useSEO } from "@/hooks/use-seo";
 
 export default function HomePage() {
   const { data: listings, isLoading, error } = useGetListings();
   const [searchTerm, setSearchTerm] = useState("");
+  const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/seo-settings").then(r => r.json()).then(setSeoSettings).catch(() => {});
+  }, []);
+
+  useSEO({
+    title: seoSettings?.siteTitle || "GYW Catalogues | Goa Yacht World",
+    description: seoSettings?.siteDescription || "Book luxury yachts and cruise experiences in Goa. Explore our fleet of premium yachts for private charters, sunset cruises, and special occasions.",
+    keywords: seoSettings?.siteKeywords && seoSettings.siteKeywords.length > 0 ? seoSettings.siteKeywords : ["goa yacht rental", "luxury yacht goa", "yacht charter goa", "sunset cruise goa", "private yacht booking goa"],
+    ogImage: seoSettings?.ogImage || undefined,
+    canonicalUrl: window.location.origin,
+  });
 
   const filteredListings = listings?.filter(l => 
     l.name.toLowerCase().includes(searchTerm.toLowerCase())

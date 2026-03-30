@@ -6,6 +6,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSEO } from "@/hooks/use-seo";
 
 export default function ListingDetail() {
   const [, params] = useRoute("/listing/:id");
@@ -55,6 +56,15 @@ export default function ListingDetail() {
   const allImages = [...(listing.photos || []), ...(listing.galleryUrls || [])].filter(Boolean);
   const displayImage = allImages.length > 0 ? allImages[activeImage] : null;
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
+
+  useSEO({
+    title: `${listing.name} | GYW Catalogues – Goa Yacht World`,
+    description: listing.seoDescription || listing.description || `Book ${listing.name} in Goa – up to ${listing.guestCapacity ?? "?"} guests. Starting from ₹${listing.sellingPrice?.toLocaleString('en-IN')}.`,
+    keywords: listing.seoKeywords && listing.seoKeywords.length > 0 ? listing.seoKeywords : ["goa yacht", "yacht rental goa", "luxury yacht", listing.name],
+    ogImage: allImages[0] || undefined,
+    ogType: "product",
+    canonicalUrl: `${window.location.origin}/listing/${listing.id}`,
+  });
 
   return (
     <div className="min-h-screen bg-background pb-24">

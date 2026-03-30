@@ -47,6 +47,9 @@ export interface Listing {
   extraChargeable: string[];
   linkedExtraChargeableIds: number[];
   linkedExtraChargeables: ExtraChargeable[];
+  seoKeywords: string[];
+  /** @nullable */
+  seoDescription?: string | null;
   /** @nullable */
   sailingPrice?: number | null;
   /** @nullable */
@@ -88,6 +91,9 @@ export interface CreateListingInput {
   inclusions?: string[];
   extraChargeable?: string[];
   linkedExtraChargeableIds?: number[];
+  seoKeywords?: string[];
+  /** @nullable */
+  seoDescription?: string | null;
   /** @nullable */
   sailingPrice?: number | null;
   /** @nullable */
@@ -98,6 +104,16 @@ export interface CreateListingInput {
   hourlySlots?: string[];
   isPublished: boolean;
   sortOrder?: number;
+}
+
+export interface SeoSettings {
+  id: number;
+  siteTitle: string;
+  siteDescription: string;
+  siteKeywords: string[];
+  /** @nullable */
+  ogImage?: string | null;
+  updatedAt: string;
 }
 
 export interface AdminVerifyInput {

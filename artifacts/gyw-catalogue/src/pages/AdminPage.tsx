@@ -93,6 +93,11 @@ function AdminDashboard({ token }: { token: string }) {
   const [paySettings, setPaySettings] = useState<any | null>(null);
   const [paySettingsSaving, setPaySettingsSaving] = useState(false);
 
+  // SEO settings state
+  const [seoSettings, setSeoSettings] = useState<any | null>(null);
+  const [seoSaving, setSeoSaving] = useState(false);
+  const [seoKeywordInput, setSeoKeywordInput] = useState("");
+
   // Extras Library state
   const { data: extras = [], isLoading: extrasLoading } = useAdminGetExtraChargeables(token);
   const createExtraMut = useAdminCreateExtraChargeable(token);
@@ -137,9 +142,17 @@ function AdminDashboard({ token }: { token: string }) {
     } catch {}
   };
 
+  const fetchSeoSettings = async () => {
+    try {
+      const res = await fetch("/api/seo-settings");
+      setSeoSettings(await res.json());
+    } catch {}
+  };
+
   useEffect(() => {
     if (activeTab === "inquiries") fetchInquiries();
     if (activeTab === "bookings") fetchBookings();
+    if (activeTab === "settings") fetchSeoSettings();
     if (activeTab === "coupons") fetchCoupons();
     if (activeTab === "settings") fetchPaySettings();
   }, [activeTab]);
@@ -687,7 +700,96 @@ function AdminDashboard({ token }: { token: string }) {
                   } catch {} finally { setPaySettingsSaving(false); }
                 }} className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
                   {paySettingsSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                  Save Settings
+                  Save Payment Settings
+                </button>
+              </>
+            )}
+
+            {/* SEO Settings */}
+            {seoSettings && (
+              <>
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mt-2">
+                  <h3 className="font-bold text-base flex items-center gap-2">🔍 Global SEO Settings</h3>
+                  <p className="text-xs text-muted-foreground">These apply to the homepage and all pages without specific SEO settings.</p>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Site Title</label>
+                    <input
+                      value={seoSettings.siteTitle || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, siteTitle: e.target.value }))}
+                      placeholder="GYW Catalogues | Goa Yacht World"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Site Description</label>
+                    <textarea
+                      rows={2}
+                      value={seoSettings.siteDescription || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, siteDescription: e.target.value }))}
+                      placeholder="Book luxury yachts and cruise experiences in Goa..."
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Site Keywords</label>
+                    <div className="flex flex-wrap gap-1.5 mb-2 min-h-[32px]">
+                      {(seoSettings.siteKeywords || []).map((kw: string, i: number) => (
+                        <span key={i} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                          {kw}
+                          <button type="button" onClick={() => setSeoSettings((p: any) => ({ ...p, siteKeywords: p.siteKeywords.filter((_: string, idx: number) => idx !== i) }))} className="text-primary/60 hover:text-primary ml-0.5">✕</button>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        value={seoKeywordInput}
+                        onChange={e => setSeoKeywordInput(e.target.value)}
+                        onKeyDown={e => {
+                          if ((e.key === "Enter" || e.key === ",") && seoKeywordInput.trim()) {
+                            e.preventDefault();
+                            const kw = seoKeywordInput.trim().replace(/,$/, "");
+                            if (kw && !(seoSettings.siteKeywords || []).includes(kw)) {
+                              setSeoSettings((p: any) => ({ ...p, siteKeywords: [...(p.siteKeywords || []), kw] }));
+                            }
+                            setSeoKeywordInput("");
+                          }
+                        }}
+                        placeholder="Type keyword, press Enter or comma..."
+                        className="flex-1 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                      <button type="button" onClick={() => {
+                        const kw = seoKeywordInput.trim();
+                        if (kw && !(seoSettings.siteKeywords || []).includes(kw)) {
+                          setSeoSettings((p: any) => ({ ...p, siteKeywords: [...(p.siteKeywords || []), kw] }));
+                        }
+                        setSeoKeywordInput("");
+                      }} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold">Add</button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">OG Image URL</label>
+                    <input
+                      value={seoSettings.ogImage || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, ogImage: e.target.value || null }))}
+                      placeholder="https://... (social share preview image)"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                </div>
+
+                <button disabled={seoSaving} onClick={async () => {
+                  setSeoSaving(true);
+                  try {
+                    await fetch("/api/admin/seo-settings", { method: "PUT", headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify(seoSettings) });
+                    fetchSeoSettings();
+                  } catch {} finally { setSeoSaving(false); }
+                }} className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
+                  {seoSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  Save SEO Settings
                 </button>
               </>
             )}

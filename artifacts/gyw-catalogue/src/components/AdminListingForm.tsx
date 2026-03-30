@@ -76,6 +76,7 @@ const formSchema = z.object({
   guestCapacity: z.coerce.number().int().nullable().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
+  seoDescription: z.string().nullable().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -125,6 +126,8 @@ export function AdminListingForm({
 
   const [hourlySlots, setHourlySlots] = useState<string[]>([]);
   const [linkedExtraIds, setLinkedExtraIds] = useState<number[]>([]);
+  const [seoKeywordsState, setSeoKeywordsState] = useState<string[]>([]);
+  const [seoKeywordInput, setSeoKeywordInput] = useState("");
   const { data: globalExtras = [] } = useGetExtraChargeables();
   const toggleHourlySlot = (slot: string) =>
     setHourlySlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
@@ -230,6 +233,8 @@ export function AdminListingForm({
       setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
       setHourlySlots(listing.hourlySlots ?? []);
       setLinkedExtraIds(listing.linkedExtraChargeableIds ?? []);
+      setSeoKeywordsState(listing.seoKeywords ?? []);
+      form.setValue("seoDescription", listing.seoDescription ?? "");
     }
   }, [listing, form]);
 
@@ -246,6 +251,8 @@ export function AdminListingForm({
       extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
       hourlySlots: data.hourlyEnabled ? hourlySlots : [],
       linkedExtraChargeableIds: linkedExtraIds,
+      seoKeywords: seoKeywordsState,
+      seoDescription: data.seoDescription || null,
     };
     
     // Clean up temp strings
@@ -597,6 +604,57 @@ export function AdminListingForm({
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* SEO Section */}
+            <div className="space-y-4 md:col-span-2 p-4 rounded-2xl bg-secondary/40 border border-border">
+              <p className="text-sm font-semibold text-foreground flex items-center gap-2">🔍 SEO Settings</p>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">SEO Description</label>
+                <textarea
+                  rows={2}
+                  {...form.register("seoDescription")}
+                  placeholder="Custom meta description for Google search results (leave blank to auto-generate from listing description)..."
+                  className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">SEO Keywords</label>
+                <div className="flex flex-wrap gap-1.5 mb-2 min-h-[32px]">
+                  {seoKeywordsState.map((kw, i) => (
+                    <span key={i} className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                      {kw}
+                      <button type="button" onClick={() => setSeoKeywordsState(prev => prev.filter((_, idx) => idx !== i))} className="text-primary/60 hover:text-primary ml-0.5">✕</button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={seoKeywordInput}
+                    onChange={e => setSeoKeywordInput(e.target.value)}
+                    onKeyDown={e => {
+                      if ((e.key === "Enter" || e.key === ",") && seoKeywordInput.trim()) {
+                        e.preventDefault();
+                        const kw = seoKeywordInput.trim().replace(/,$/, "");
+                        if (kw && !seoKeywordsState.includes(kw)) setSeoKeywordsState(prev => [...prev, kw]);
+                        setSeoKeywordInput("");
+                      }
+                    }}
+                    placeholder="Type keyword, press Enter or comma to add..."
+                    className="flex-1 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const kw = seoKeywordInput.trim();
+                      if (kw && !seoKeywordsState.includes(kw)) setSeoKeywordsState(prev => [...prev, kw]);
+                      setSeoKeywordInput("");
+                    }}
+                    className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold"
+                  >Add</button>
+                </div>
+                <p className="text-xs text-muted-foreground">Keywords help Google show this listing in relevant searches. Add 5–10 specific terms.</p>
+              </div>
             </div>
 
             <div className="space-y-2">
