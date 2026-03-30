@@ -20,7 +20,11 @@ function formatExtraChargeable(row: typeof extraChargeablesTable.$inferSelect) {
 }
 
 async function getLinkedExtras(ids: number[]) {
-  if (!ids || ids.length === 0) return [];
+  if (!ids || ids.length === 0) {
+    // No specific extras linked → apply all library extras by default
+    const all = await db.select().from(extraChargeablesTable).orderBy(asc(extraChargeablesTable.sortOrder), asc(extraChargeablesTable.id));
+    return all.map(formatExtraChargeable);
+  }
   const rows = await db
     .select()
     .from(extraChargeablesTable)

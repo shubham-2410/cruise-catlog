@@ -21,16 +21,10 @@ export default function CartPage() {
     if (!cart) return;
     (async () => {
       try {
-        const [listingRes, extrasRes] = await Promise.all([
-          fetch(`/api/listings/${cart.listingId}`),
-          fetch("/api/extra-chargeables"),
-        ]);
-        const listing = await listingRes.json();
-        const allExtras: any[] = await extrasRes.json();
-        const linkedIds: number[] = listing?.linkedExtraChargeableIds ?? [];
-        const linked = linkedIds.length > 0
-          ? allExtras.filter((e: any) => linkedIds.includes(e.id))
-          : allExtras;
+        const res = await fetch(`/api/listings/${cart.listingId}`);
+        const listing = await res.json();
+        // linkedExtraChargeables already contains all extras when none are specifically linked (server default)
+        const linked: any[] = listing?.linkedExtraChargeables ?? [];
         setSuggestedExtras(
           linked.map((e: any): CartExtra => ({
             icon: e.icon ?? "",
