@@ -200,14 +200,14 @@ export default function BookingPage() {
         {/* Trip Details */}
         <div className="bg-card border border-border rounded-2xl p-4 mb-4 space-y-3">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Trip Details</p>
-          <div className="relative">
-            <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <div className="relative overflow-hidden">
+            <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
             <input
               type="date"
               value={bookingDate}
               onChange={e => setBookingDate(e.target.value)}
               min={new Date().toISOString().split("T")[0]}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+              className="w-full min-w-0 pl-9 pr-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm box-border"
             />
           </div>
           <div>
