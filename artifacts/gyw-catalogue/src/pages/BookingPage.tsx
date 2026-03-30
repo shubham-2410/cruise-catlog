@@ -104,6 +104,11 @@ export default function BookingPage() {
 
   const handleSubmit = async () => {
     if (!name.trim() || !phone.trim()) { setError("Name and phone are required."); return; }
+    if (bookingDate) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const selected = new Date(bookingDate);
+      if (selected < today) { setError("Booking date cannot be in the past."); return; }
+    }
     const guests = parseInt(guestCount) || 0;
     if (maxGuests !== null && guests > maxGuests) {
       setGuestError(`Maximum capacity is ${maxGuests} guests`);
