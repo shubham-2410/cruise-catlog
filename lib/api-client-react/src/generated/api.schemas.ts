@@ -37,6 +37,14 @@ export interface Listing {
   guestCapacity?: number | null;
   inclusions: string[];
   extraChargeable: string[];
+  /** @nullable */
+  sailingPrice?: number | null;
+  /** @nullable */
+  anchoragePrice?: number | null;
+  hourlyEnabled: boolean;
+  /** @nullable */
+  hourlyPrice?: number | null;
+  hourlySlots: string[];
   isPublished: boolean;
   sortOrder: number;
   createdAt: string;
@@ -70,6 +78,14 @@ export interface CreateListingInput {
   guestCapacity?: number | null;
   inclusions?: string[];
   extraChargeable?: string[];
+  /** @nullable */
+  sailingPrice?: number | null;
+  /** @nullable */
+  anchoragePrice?: number | null;
+  hourlyEnabled?: boolean;
+  /** @nullable */
+  hourlyPrice?: number | null;
+  hourlySlots?: string[];
   isPublished: boolean;
   sortOrder?: number;
 }

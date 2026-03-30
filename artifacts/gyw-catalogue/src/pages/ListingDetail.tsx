@@ -1,7 +1,7 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
@@ -110,14 +110,32 @@ export default function ListingDetail() {
             <div className="bg-card rounded-3xl p-8 border border-border shadow-xl shadow-black/5 flex-grow">
               <h1 className="text-4xl font-display font-bold text-foreground mb-4">{listing.name}</h1>
               
-              <div className="flex items-end gap-3 mb-8 pb-8 border-b border-border/50">
-                <span className="text-4xl font-bold text-primary tracking-tight">
-                  {formatPrice(listing.sellingPrice)}
-                </span>
-                {hasOffer && (
-                  <span className="text-xl text-muted-foreground line-through decoration-destructive/50 mb-1">
-                    {formatPrice(listing.offerPrice!)}
+              <div className="mb-8 pb-8 border-b border-border/50">
+                <div className="flex items-end gap-3 mb-3">
+                  <span className="text-4xl font-bold text-primary tracking-tight">
+                    {formatPrice(listing.sellingPrice)}
                   </span>
+                  {hasOffer && (
+                    <span className="text-xl text-muted-foreground line-through decoration-destructive/50 mb-1">
+                      {formatPrice(listing.offerPrice!)}
+                    </span>
+                  )}
+                </div>
+                {(listing.sailingPrice || listing.anchoragePrice) && (
+                  <div className="flex flex-wrap gap-3">
+                    {listing.sailingPrice ? (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
+                        <Waves className="w-3.5 h-3.5 text-blue-400" />
+                        <span>Sailing ₹{listing.sailingPrice.toLocaleString('en-IN')}</span>
+                      </div>
+                    ) : null}
+                    {listing.anchoragePrice ? (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
+                        <Anchor className="w-3.5 h-3.5 text-teal-400" />
+                        <span>Anchorage ₹{listing.anchoragePrice.toLocaleString('en-IN')}</span>
+                      </div>
+                    ) : null}
+                  </div>
                 )}
               </div>
 
@@ -184,6 +202,30 @@ export default function ListingDetail() {
                       );
                     })}
                   </ul>
+                </div>
+              )}
+
+              {/* Hourly Slots */}
+              {listing.hourlyEnabled && listing.hourlySlots && listing.hourlySlots.length > 0 && (
+                <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-blue-500" />
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">1-Hour Slots Available</h3>
+                    </div>
+                    {listing.hourlyPrice && (
+                      <span className="text-sm font-bold text-blue-700 dark:text-blue-400">₹{listing.hourlyPrice.toLocaleString('en-IN')} / hr</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-blue-600 dark:text-blue-400 mb-3">Book a 1-hour slot on this yacht:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {listing.hourlySlots.map((slot, idx) => (
+                      <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-xs font-medium text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        <Clock className="w-3 h-3" />
+                        {slot}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

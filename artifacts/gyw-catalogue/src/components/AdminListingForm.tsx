@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2 } from "lucide-react";
+import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
@@ -37,12 +37,30 @@ const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
   { label: "Stargazing", icon: Star },
 ];
 
+const HOURLY_SLOTS = [
+  "06:00 AM - 07:00 AM",
+  "07:00 AM - 08:00 AM",
+  "08:00 AM - 09:00 AM",
+  "09:00 AM - 10:00 AM",
+  "10:00 AM - 11:00 AM",
+  "11:00 AM - 12:00 PM",
+  "12:00 PM - 01:00 PM",
+  "01:00 PM - 02:00 PM",
+  "02:00 PM - 03:00 PM",
+  "03:00 PM - 04:00 PM",
+  "04:00 PM - 05:00 PM",
+];
+
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().nullable().optional(),
   photosStr: z.string().optional(),
   offerPrice: z.coerce.number().nullable().optional(),
   sellingPrice: z.coerce.number().min(0, "Required"),
+  sailingPrice: z.coerce.number().nullable().optional(),
+  anchoragePrice: z.coerce.number().nullable().optional(),
+  hourlyEnabled: z.boolean().default(false),
+  hourlyPrice: z.coerce.number().nullable().optional(),
   videoUrl: z.string().nullable().optional(),
   whatsappNumber: z.string().nullable().optional(),
   reelUrl1: z.string().optional(),
@@ -105,6 +123,10 @@ export function AdminListingForm({
     setSelectedInclusions(prev => prev.filter(x => x !== label));
   };
 
+  const [hourlySlots, setHourlySlots] = useState<string[]>([]);
+  const toggleHourlySlot = (slot: string) =>
+    setHourlySlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
+
   type ExtraItem = { icon: string; name: string; price: string; description: string };
   const EMPTY_EXTRA: ExtraItem = { icon: "", name: "", price: "", description: "" };
   const [extraChargeItems, setExtraChargeItems] = useState<ExtraItem[]>([{ ...EMPTY_EXTRA }]);
@@ -147,6 +169,10 @@ export function AdminListingForm({
       photosStr: "",
       offerPrice: null,
       sellingPrice: 0,
+      sailingPrice: null,
+      anchoragePrice: null,
+      hourlyEnabled: false,
+      hourlyPrice: null,
       videoUrl: "",
       whatsappNumber: "",
       reelUrl1: "",
@@ -165,6 +191,18 @@ export function AdminListingForm({
     }
   });
 
+  // Auto-calculate selling price from sailing + anchorage
+  const watchedSailing = useWatch({ control: form.control, name: "sailingPrice" });
+  const watchedAnchorage = useWatch({ control: form.control, name: "anchoragePrice" });
+  const watchedHourly = useWatch({ control: form.control, name: "hourlyEnabled" });
+  useEffect(() => {
+    const s = Number(watchedSailing) || 0;
+    const a = Number(watchedAnchorage) || 0;
+    if (s > 0 || a > 0) {
+      form.setValue("sellingPrice", s + a, { shouldValidate: false });
+    }
+  }, [watchedSailing, watchedAnchorage]);
+
   useEffect(() => {
     if (listing) {
       const reels = listing.reelUrls ?? [];
@@ -177,6 +215,10 @@ export function AdminListingForm({
         reelUrl3: reels[2] || "",
         reelUrl4: reels[3] || "",
         reelUrl5: reels[4] || "",
+        sailingPrice: listing.sailingPrice ?? null,
+        anchoragePrice: listing.anchoragePrice ?? null,
+        hourlyEnabled: listing.hourlyEnabled ?? false,
+        hourlyPrice: listing.hourlyPrice ?? null,
       });
       const existingInclusions = listing.inclusions ?? [];
       setSelectedInclusions(existingInclusions);
@@ -184,6 +226,7 @@ export function AdminListingForm({
       setCustomInclusions(custom);
       const existing = listing.extraChargeable ?? [];
       setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
+      setHourlySlots(listing.hourlySlots ?? []);
     }
   }, [listing, form]);
 
@@ -198,6 +241,7 @@ export function AdminListingForm({
       reelUrls,
       inclusions: selectedInclusions,
       extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
+      hourlySlots: data.hourlyEnabled ? hourlySlots : [],
     };
     
     // Clean up temp strings
@@ -250,14 +294,36 @@ export function AdminListingForm({
               <input {...form.register("whatsappNumber")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Selling Price (₹) *</label>
-              <input type="number" {...form.register("sellingPrice")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+            {/* Pricing: Sailing + Anchorage = Selling */}
+            <div className="space-y-3 md:col-span-2 p-4 rounded-2xl bg-secondary/40 border border-border">
+              <p className="text-sm font-semibold text-foreground flex items-center gap-2">💰 Pricing Breakdown</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sailing Price (₹)</label>
+                  <input type="number" {...form.register("sailingPrice")} placeholder="e.g. 8000" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Anchorage Price (₹)</label>
+                  <input type="number" {...form.register("anchoragePrice")} placeholder="e.g. 4000" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-primary uppercase tracking-wide font-semibold">= Selling Price (₹) *</label>
+                  <input
+                    type="number"
+                    {...form.register("sellingPrice")}
+                    className="w-full px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 focus:ring-2 focus:ring-primary outline-none font-bold text-primary"
+                  />
+                  {form.formState.errors.sellingPrice && (
+                    <p className="text-xs text-destructive">{form.formState.errors.sellingPrice.message}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground">Auto-calculated or enter manually</p>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Offer Price (₹) - optional</label>
-              <input type="number" {...form.register("offerPrice")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
+              <label className="text-sm font-medium">Offer / MRP Price (₹) — shown as strikethrough</label>
+              <input type="number" {...form.register("offerPrice")} placeholder="Leave empty if no discount" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
 
             <div className="space-y-2 md:col-span-2">
@@ -475,6 +541,65 @@ export function AdminListingForm({
                   <Plus className="w-4 h-4" /> Add Item
                 </button>
               </div>
+            </div>
+
+            {/* 1-Hour Slots Section */}
+            <div className="space-y-3 md:col-span-2 p-4 rounded-2xl border border-border bg-secondary/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-accent" />
+                  <span className="text-sm font-semibold">1-Hour Slots</span>
+                  <span className="text-xs text-muted-foreground">(morning/pre-5 PM bookings)</span>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    {...form.register("hourlyEnabled")}
+                    className="w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm font-medium">Enable 1-hr slots</span>
+                </label>
+              </div>
+
+              {watchedHourly && (
+                <div className="space-y-3 pt-2 border-t border-border">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Price per 1-Hour Slot (₹)</label>
+                    <input
+                      type="number"
+                      {...form.register("hourlyPrice")}
+                      placeholder="e.g. 5000"
+                      className="w-40 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Available Time Slots — tap to toggle</p>
+                    <div className="flex flex-wrap gap-2">
+                      {HOURLY_SLOTS.map(slot => {
+                        const active = hourlySlots.includes(slot);
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => toggleHourlySlot(slot)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                              active
+                                ? 'bg-accent text-accent-foreground border-accent shadow-sm'
+                                : 'bg-background border-border text-foreground hover:border-accent/50'
+                            }`}
+                          >
+                            <Clock className="w-3 h-3" />
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {hourlySlots.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-2">{hourlySlots.length} slot{hourlySlots.length !== 1 ? 's' : ''} selected</p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
