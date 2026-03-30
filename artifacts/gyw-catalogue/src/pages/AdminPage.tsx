@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
 import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package } from "lucide-react";
@@ -53,6 +53,68 @@ export default function AdminPage() {
   }
 
   return <AdminDashboard token={token!} />;
+}
+
+const EMOJI_PRESETS = [
+  "🚤","⛵","🛥️","⚓","🌊","🐬","🐠","🌅","🌴","🥂","🍹","📸","🎥","🎶","🎁","🎊","🎉","🔥","💎","⭐",
+  "🏄","🤿","🎣","🛶","🌺","🌸","🍾","🧁","🎂","🛡️","💡","🔔","✨","🎯","🏖️","🎪","🎭","🦀","🐙","🦞",
+  "🍀","🌈","☀️","🌙","❄️","🍃","🦜","🌻","🍋","🍓","🍕","☕","🧃","🧊","🥗","🍱","🧺","🎒","👑","🏆",
+];
+
+function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [customInput, setCustomInput] = useState(value);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setCustomInput(value); }, [value]);
+
+  useEffect(() => {
+    function onClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    if (open) document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [open]);
+
+  return (
+    <div className="space-y-1 flex-shrink-0 relative" ref={ref}>
+      <label className="text-xs font-medium text-muted-foreground uppercase">Icon</label>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-14 h-10 text-center text-2xl rounded-xl bg-secondary border border-transparent hover:border-primary focus:ring-2 focus:ring-primary outline-none flex items-center justify-center"
+        title="Pick an emoji"
+      >
+        {value || <span className="text-muted-foreground text-xs">+</span>}
+      </button>
+
+      {open && (
+        <div className="absolute z-50 top-full mt-1 left-0 bg-card border border-border rounded-2xl shadow-xl p-3 w-64">
+          <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Pick an emoji</p>
+          <div className="grid grid-cols-8 gap-1 mb-3 max-h-40 overflow-y-auto">
+            {EMOJI_PRESETS.map(e => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => { onChange(e); setCustomInput(e); setOpen(false); }}
+                className={`text-xl rounded-lg p-1 hover:bg-primary/10 transition-colors ${value === e ? "bg-primary/20 ring-1 ring-primary" : ""}`}
+              >{e}</button>
+            ))}
+          </div>
+          <div className="border-t border-border pt-2 flex gap-2 items-center">
+            <input
+              type="text"
+              value={customInput}
+              onChange={e => { setCustomInput(e.target.value); onChange(e.target.value); }}
+              placeholder="Or type / paste…"
+              className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-secondary border border-border outline-none focus:ring-2 focus:ring-primary"
+            />
+            <button type="button" onClick={() => setOpen(false)} className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-semibold">OK</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 type Inquiry = {
@@ -354,18 +416,11 @@ function AdminDashboard({ token }: { token: string }) {
                   <button onClick={() => setExtraForm(null)} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><X className="w-4 h-4" /></button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex gap-2 items-center sm:col-span-2">
-                    <div className="space-y-1 flex-shrink-0">
-                      <label className="text-xs font-medium text-muted-foreground uppercase">Icon</label>
-                      <input
-                        type="text"
-                        value={extraForm.icon ?? ""}
-                        onChange={e => setExtraForm(f => f && { ...f, icon: e.target.value })}
-                        placeholder="🎥"
-                        maxLength={4}
-                        className="w-14 h-10 text-center text-lg rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none"
-                      />
-                    </div>
+                  <div className="flex gap-2 items-start sm:col-span-2">
+                    <EmojiPicker
+                      value={extraForm.icon ?? ""}
+                      onChange={icon => setExtraForm(f => f ? { ...f, icon } : f)}
+                    />
                     <div className="space-y-1 flex-1">
                       <label className="text-xs font-medium text-muted-foreground uppercase">Name *</label>
                       <input
