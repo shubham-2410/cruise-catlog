@@ -186,7 +186,7 @@ export default function BookingPage() {
 
         {/* Coupon */}
         <div className="bg-card border border-border rounded-2xl p-4 mb-4">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Coupon Code</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Coupon / Referral Code</p>
           <div className="flex gap-2">
             <input value={couponInput} onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponError(""); }}
               placeholder="Enter code"
