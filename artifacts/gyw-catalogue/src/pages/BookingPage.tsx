@@ -43,6 +43,7 @@ export default function BookingPage() {
   const [maxGuests, setMaxGuests] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -116,6 +117,17 @@ export default function BookingPage() {
     }
     setError("");
     setGuestError("");
+
+    // Build WhatsApp URL synchronously (before async) so popup blocker doesn't block it
+    let waUrl = "";
+    if (cart.whatsappNumber) {
+      const extrasText = cart.selectedExtras.length
+        ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon || ""} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
+        : "";
+      const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${email ? `\nEmail: ${email}` : ""}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
+      waUrl = `https://wa.me/${cart.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+    }
+
     setSubmitting(true);
     try {
       const body = {
@@ -146,15 +158,7 @@ export default function BookingPage() {
       });
       if (!r.ok) throw new Error("Booking failed");
 
-      // Send WhatsApp if number available
-      if (cart.whatsappNumber) {
-        const extrasText = cart.selectedExtras.length
-          ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon || ""} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
-          : "";
-        const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
-        window.open(`https://wa.me/${cart.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
-      }
-
+      setWhatsappUrl(waUrl);
       setSuccess(true);
       clearCart();
     } catch (e) {
@@ -168,7 +172,18 @@ export default function BookingPage() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-6 p-8 text-center">
         <CheckCircle2 className="w-20 h-20 text-green-500" />
         <h2 className="text-2xl font-display font-bold">Booking Submitted!</h2>
-        <p className="text-muted-foreground max-w-sm">Your booking request has been received. Our team will confirm shortly via WhatsApp.</p>
+        <p className="text-muted-foreground max-w-sm">Your booking request has been received. Tap below to send the booking details via WhatsApp.</p>
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors shadow-md"
+          >
+            <MessageCircle className="w-5 h-5" />
+            Send Booking via WhatsApp
+          </a>
+        )}
         <button onClick={() => navigate("/")} className="px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90">
           Back to Fleet
         </button>
