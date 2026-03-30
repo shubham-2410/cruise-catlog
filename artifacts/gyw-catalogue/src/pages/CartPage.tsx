@@ -152,6 +152,27 @@ export default function CartPage() {
           </div>
         </div>
 
+        {/* Actions */}
+        <div className="flex flex-col gap-3 mb-6">
+          <button
+            onClick={() => navigate("/booking")}
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors shadow-md"
+          >
+            Proceed to Booking <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleWhatsApp}
+            disabled={sending}
+            className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            {sending ? "Sending..." : "Send Enquiry via WhatsApp"}
+          </button>
+          <button onClick={clearCart} className="text-sm text-muted-foreground hover:text-destructive transition-colors text-center py-2">
+            Clear cart
+          </button>
+        </div>
+
         {/* Suggested Add-ons */}
         {(() => {
           const unselected = suggestedExtras.filter(
@@ -159,16 +180,16 @@ export default function CartPage() {
           );
           if (unselected.length === 0) return null;
           return (
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-3">
+            <div className="bg-card border border-border rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-4">
                 <Sparkles className="w-4 h-4 text-amber-500" />
                 <p className="text-sm font-semibold text-foreground">Enhance your experience</p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {unselected.map(extra => (
                   <div
                     key={extra.name}
-                    className="bg-card border border-border rounded-2xl p-3.5 flex items-center gap-3"
+                    className="flex items-center gap-3 py-2 border-b border-border last:border-0 last:pb-0"
                   >
                     {extra.icon && <span className="text-2xl leading-none flex-shrink-0">{extra.icon}</span>}
                     <div className="flex-1 min-w-0">
@@ -192,27 +213,6 @@ export default function CartPage() {
             </div>
           );
         })()}
-
-        {/* Actions */}
-        <div className="flex flex-col gap-3">
-          <button
-            onClick={() => navigate("/booking")}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors shadow-md"
-          >
-            Proceed to Booking <ArrowRight className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleWhatsApp}
-            disabled={sending}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors"
-          >
-            <MessageCircle className="w-4 h-4" />
-            {sending ? "Sending..." : "Send Enquiry via WhatsApp"}
-          </button>
-          <button onClick={clearCart} className="text-sm text-muted-foreground hover:text-destructive transition-colors text-center py-2">
-            Clear cart
-          </button>
-        </div>
       </div>
     </div>
   );
