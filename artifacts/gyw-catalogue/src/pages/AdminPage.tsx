@@ -1072,9 +1072,28 @@ function AdminDashboard({ token }: { token: string }) {
 
                   {inq.extraNote && (
                     <div className="bg-muted/50 rounded-xl px-4 py-3 mb-4 space-y-1.5">
-                      {inq.extraNote.split("\n").filter((line: string) => Boolean(line) && !line.startsWith("Note: Payment:")).map((line: string, i: number) => (
-                        <p key={i} className={`text-sm leading-snug ${line.includes("Total:") ? "text-right font-semibold text-foreground" : "text-foreground"}`}>{line}</p>
-                      ))}
+                      {(() => {
+                        const lines = inq.extraNote.split("\n").filter((l: string) => Boolean(l) && !l.startsWith("Note: Payment:"));
+                        const rendered: React.ReactNode[] = [];
+                        let i = 0;
+                        while (i < lines.length) {
+                          const line = lines[i];
+                          const nextLine = lines[i + 1];
+                          if (line.includes("Total:") && nextLine && nextLine.includes("Payment:")) {
+                            rendered.push(
+                              <div key={i} className="flex items-center justify-between gap-2">
+                                <span className="text-sm text-muted-foreground">{nextLine}</span>
+                                <span className="text-sm font-semibold text-foreground">{line}</span>
+                              </div>
+                            );
+                            i += 2;
+                          } else {
+                            rendered.push(<p key={i} className="text-sm text-foreground leading-snug">{line}</p>);
+                            i++;
+                          }
+                        }
+                        return rendered;
+                      })()}
                     </div>
                   )}
 
