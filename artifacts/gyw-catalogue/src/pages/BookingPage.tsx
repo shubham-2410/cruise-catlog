@@ -95,7 +95,7 @@ export default function BookingPage() {
       const r = await fetch("/api/coupons/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, guests: cart.guests }),
+        body: JSON.stringify({ code, guests: parseInt(guestCount) || cart.guests || undefined }),
       });
       const data = await r.json();
       if (!r.ok) { setCouponError(data.error || "Invalid coupon"); setAppliedCoupon(null); }
