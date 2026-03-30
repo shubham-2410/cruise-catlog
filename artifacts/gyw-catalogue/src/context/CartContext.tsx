@@ -75,7 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const extrasTotal = cart
     ? cart.selectedExtras.reduce((sum, e) => {
-        const num = parseFloat(e.price.replace(/[^0-9.]/g, ""));
+        const num = parseFloat(String(e.price ?? "").replace(/[^0-9.]/g, ""));
         return sum + (isNaN(num) ? 0 : num);
       }, 0)
     : 0;

@@ -139,7 +139,7 @@ export default function ListingDetail() {
   function parseExtraItem(str: string): { icon: string; name: string; price: string; description: string } {
     try {
       const p = JSON.parse(str);
-      if (p && typeof p === "object") return { icon: p.icon ?? "", name: p.name ?? "", price: p.price ?? "", description: p.description ?? "" };
+      if (p && typeof p === "object") return { icon: p.icon ?? "", name: p.name ?? "", price: p.price !== undefined && p.price !== null ? String(p.price) : "", description: p.description ?? "" };
     } catch {}
     // Legacy fallback
     const idx = str.indexOf('\n\n');
