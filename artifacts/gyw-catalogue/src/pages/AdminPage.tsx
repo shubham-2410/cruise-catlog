@@ -299,7 +299,7 @@ function AdminDashboard({ token }: { token: string }) {
   };
 
   useEffect(() => {
-    if (activeTab === "inquiries") fetchInquiries();
+    if (activeTab === "inquiries") { fetchInquiries(); if (!paySettings) fetchPaySettings(); }
     if (activeTab === "bookings") fetchBookings();
     if (activeTab === "settings") fetchSeoSettings();
     if (activeTab === "coupons") fetchCoupons();
@@ -869,6 +869,33 @@ function AdminDashboard({ token }: { token: string }) {
                   />
                 </div>
 
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <h3 className="font-bold text-base">Booking Contact Numbers</h3>
+                  <p className="text-xs text-muted-foreground">These numbers are shown in bold on every inquiry card for quick reference.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Number 1</label>
+                      <input
+                        type="tel"
+                        value={paySettings.bookingPhone1 ?? ""}
+                        onChange={e => setPaySettings((p: any) => ({ ...p, bookingPhone1: e.target.value }))}
+                        placeholder="e.g. 9876543210"
+                        className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Number 2</label>
+                      <input
+                        type="tel"
+                        value={paySettings.bookingPhone2 ?? ""}
+                        onChange={e => setPaySettings((p: any) => ({ ...p, bookingPhone2: e.target.value }))}
+                        placeholder="e.g. 9876543211"
+                        className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
                   <h3 className="font-bold text-base">Payment Methods</h3>
                   {([
@@ -1090,6 +1117,21 @@ function AdminDashboard({ token }: { token: string }) {
                           {statusLabels[inq.status] || inq.status}
                         </span>
                       </div>
+                      {(paySettings?.bookingPhone1 || paySettings?.bookingPhone2) && (
+                        <div className="flex items-center gap-2 mb-1">
+                          {paySettings.bookingPhone1 && (
+                            <a href={`tel:${paySettings.bookingPhone1}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
+                              {paySettings.bookingPhone1}
+                            </a>
+                          )}
+                          {paySettings.bookingPhone1 && paySettings.bookingPhone2 && <span className="text-muted-foreground text-xs">·</span>}
+                          {paySettings.bookingPhone2 && (
+                            <a href={`tel:${paySettings.bookingPhone2}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
+                              {paySettings.bookingPhone2}
+                            </a>
+                          )}
+                        </div>
+                      )}
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">{inq.phone}</span>
                         <a href={`tel:${inq.phone}`} className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" title="Call">

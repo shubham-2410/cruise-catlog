@@ -47,6 +47,8 @@ const settingsSchema = z.object({
   partPaymentType: z.enum(["percent", "fixed"]).optional(),
   partPaymentValue: z.coerce.number().min(0).optional(),
   inquiryWhatsapp: z.string().optional().nullable(),
+  bookingPhone1: z.string().optional().nullable(),
+  bookingPhone2: z.string().optional().nullable(),
   smtpEnabled: z.boolean().optional(),
   smtpHost: z.string().optional().nullable(),
   smtpPort: z.string().optional().nullable(),
