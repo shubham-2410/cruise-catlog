@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2, Users, Download } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
@@ -12,6 +12,7 @@ interface ListingCardProps {
 export function ListingCard({ listing }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [, navigate] = useLocation();
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
 
@@ -20,7 +21,6 @@ export function ListingCard({ listing }: ListingCardProps) {
     e.stopPropagation();
     if (downloading) return;
     setDownloading(true);
-    // Yield two animation frames so the spinner paints before heavy work begins
     await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     try {
       await downloadListingPDF(listing);
@@ -28,9 +28,14 @@ export function ListingCard({ listing }: ListingCardProps) {
       setDownloading(false);
     }
   };
+
+  const stopBubble = (e: React.MouseEvent) => e.stopPropagation();
   
   return (
-    <div className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1">
+    <div
+      className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      onClick={() => navigate(`/listing/${listing.id}`)}
+    >
       {/* Image Carousel Area */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
         {listing.photos && listing.photos.length > 0 ? (
@@ -72,7 +77,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             {listing.photos.slice(0, 5).map((_, idx) => (
               <button
                 key={idx}
-                onClick={(e) => { e.preventDefault(); setActiveImage(idx); }}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActiveImage(idx); }}
                 className={`w-2 h-2 rounded-full transition-all ${activeImage === idx ? 'bg-white w-4' : 'bg-white/50 hover:bg-white/80'}`}
               />
             ))}
@@ -88,12 +93,12 @@ export function ListingCard({ listing }: ListingCardProps) {
           </h3>
           <div className="flex gap-2 shrink-0 ml-2">
             {listing.videoUrl && (
-              <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
+              <a href={listing.videoUrl} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
                 <PlayCircle className="w-5 h-5" />
               </a>
             )}
             {listing.whatsappNumber && (
-              <a href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in the ${listing.name}.`)} target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-green-500 transition-colors" title="Contact on WhatsApp">
+              <a href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in the ${listing.name}.`)} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-green-500 transition-colors" title="Contact on WhatsApp">
                 <MessageCircle className="w-5 h-5" />
               </a>
             )}
@@ -101,6 +106,7 @@ export function ListingCard({ listing }: ListingCardProps) {
               href={getShareWhatsAppLink(listing)}
               target="_blank"
               rel="noreferrer"
+              onClick={stopBubble}
               className="text-muted-foreground hover:text-green-600 transition-colors"
               title="Share this listing on WhatsApp"
             >
@@ -135,6 +141,7 @@ export function ListingCard({ listing }: ListingCardProps) {
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Link 
             href={`/listing/${listing.id}`}
+            onClick={stopBubble}
             className="flex items-center justify-center px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-colors"
           >
             View Details
@@ -143,6 +150,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             href={listing.paymentLink || getWhatsAppLink(listing.whatsappNumber, `Hi, I'd like to book the ${listing.name}.`)}
             target="_blank"
             rel="noreferrer"
+            onClick={stopBubble}
             className="flex items-center justify-center gap-1 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 shadow-md hover:shadow-lg transition-all group/btn"
           >
             Book Now
