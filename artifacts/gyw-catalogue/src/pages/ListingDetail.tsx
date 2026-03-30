@@ -404,9 +404,17 @@ export default function ListingDetail() {
                 {/* Add to Cart */}
                 <button
                   onClick={() => {
-                    const parsedExtras = selectedExtras.map(raw => {
-                      const p = parseExtraItem(raw);
-                      return { icon: p.icon, name: p.name, price: p.price, description: p.description, raw };
+                    const linkedExtras = listing.linkedExtraChargeables ?? [];
+                    const parsedExtras = selectedExtras.map(name => {
+                      const found = linkedExtras.find(e => e.name === name);
+                      const price = found?.price !== undefined && found?.price !== null ? String(found.price) : "";
+                      return {
+                        icon: found?.icon ?? "",
+                        name,
+                        price,
+                        description: found?.description ?? "",
+                        raw: JSON.stringify(found ?? { name }),
+                      };
                     });
                     addToCart({
                       listingId: listing.id,
