@@ -43,7 +43,7 @@ export function Navbar() {
             </span>
           </a>
 
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-3 sm:gap-4">
             {/* Call icon + inline numbers */}
             {hasPhones && (
               <>
@@ -85,7 +85,7 @@ export function Navbar() {
             {/* Inquire Icon */}
             <button
               onClick={() => setShowInquire(true)}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="p-2 -m-2 sm:p-0 sm:m-0 text-muted-foreground hover:text-primary transition-colors"
               title="Inquire"
             >
               <MessageSquare className="w-5 h-5" />
@@ -94,12 +94,12 @@ export function Navbar() {
             {/* Cart Icon */}
             <button
               onClick={() => navigate("/cart")}
-              className="relative text-muted-foreground hover:text-primary transition-colors"
+              className="relative p-2 -m-2 sm:p-0 sm:m-0 text-muted-foreground hover:text-primary transition-colors"
               title="View cart"
             >
               <ShoppingCart className="w-5 h-5" />
               {cart && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
+                <span className="absolute top-0.5 right-0.5 sm:-top-1.5 sm:-right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
                   1
                 </span>
               )}
@@ -108,7 +108,7 @@ export function Navbar() {
             {/* My Bookings */}
             <button
               onClick={() => navigate("/my-bookings")}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="p-2 -m-2 sm:p-0 sm:m-0 text-muted-foreground hover:text-primary transition-colors"
               title="My Bookings"
             >
               <BookMarked className="w-5 h-5" />
