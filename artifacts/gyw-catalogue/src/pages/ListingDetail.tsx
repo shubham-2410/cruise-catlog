@@ -425,10 +425,13 @@ export default function ListingDetail() {
                   className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
                 >
                   <ShoppingCart className="w-5 h-5" />
-                  {selectedExtras.length > 0
-                    ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''} (${formatPrice(grandTotal)})`
-                    : `Add to Cart (${formatPrice(grandTotal)})`
-                  }
+                  <span>
+                    {selectedExtras.length > 0
+                      ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}`
+                      : "Add to Cart"
+                    }
+                  </span>
+                  <span className="ml-3 font-extrabold">({formatPrice(grandTotal)})</span>
                 </button>
 
                 <a 
