@@ -3,10 +3,112 @@ import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
 import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves } from "lucide-react";
 import { Link } from "wouter";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
+
+type SimilarListing = {
+  id: number;
+  name: string;
+  sellingPrice?: number | null;
+  offerPrice?: number | null;
+  guestCapacity?: number | null;
+  photos?: string[] | null;
+  galleryUrls?: string[] | null;
+};
+
+function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const posRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+
+  const cards = similar.length > 0 ? [...similar, ...similar] : [];
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || cards.length === 0) return;
+
+    const speed = 0.5;
+
+    function tick() {
+      if (!pausedRef.current && track) {
+        posRef.current += speed;
+        const half = track.scrollWidth / 2;
+        if (posRef.current >= half) posRef.current = 0;
+        track.style.transform = `translateX(-${posRef.current}px)`;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    }
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, [cards.length]);
+
+  return (
+    <div className="py-12 overflow-hidden">
+      <div className="px-4 max-w-6xl mx-auto mb-6 flex items-center justify-between">
+        <h2 className="text-xl font-display font-bold">Similar Yachts</h2>
+        <Link href="/" className="flex items-center gap-1 text-sm text-primary hover:underline">
+          View all <ChevronRight className="w-4 h-4" />
+        </Link>
+      </div>
+      <div
+        className="relative w-full overflow-hidden"
+        onMouseEnter={() => { pausedRef.current = true; }}
+        onMouseLeave={() => { pausedRef.current = false; }}
+        onTouchStart={() => { pausedRef.current = true; }}
+        onTouchEnd={() => { pausedRef.current = false; }}
+      >
+        <div ref={trackRef} className="flex gap-4 w-max will-change-transform">
+          {cards.map((s, i) => {
+            const thumb = (s.photos?.[0] || s.galleryUrls?.[0]) ?? null;
+            const hasOffer = s.offerPrice && s.offerPrice > (s.sellingPrice ?? 0);
+            return (
+              <Link
+                key={`${s.id}-${i}`}
+                href={`/listing/${s.id}`}
+                className="group block bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-200 flex-shrink-0 w-52"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                  {thumb ? (
+                    <img src={thumb} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
+                      <ImageIcon className="w-8 h-8" />
+                    </div>
+                  )}
+                  {hasOffer && (
+                    <span className="absolute top-2 left-2 px-2 py-0.5 bg-accent text-accent-foreground text-xs font-bold rounded-full">
+                      Special Offer
+                    </span>
+                  )}
+                </div>
+                <div className="p-3">
+                  <h3 className="font-semibold text-sm leading-tight line-clamp-1 mb-1.5 group-hover:text-primary transition-colors">{s.name}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      {hasOffer && (
+                        <p className="text-xs text-muted-foreground line-through leading-none">{formatPrice(s.offerPrice!)}</p>
+                      )}
+                      <p className="text-sm font-bold text-primary">{formatPrice(s.sellingPrice ?? 0)}</p>
+                    </div>
+                    {s.guestCapacity && (
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-lg flex-shrink-0">
+                        <Users className="w-3 h-3" /> {s.guestCapacity}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ListingDetail() {
   const [, params] = useRoute("/listing/:id");
@@ -395,75 +497,20 @@ export default function ListingDetail() {
           .map(l => {
             const lPrice = l.sellingPrice ?? 0;
             const lCap = l.guestCapacity ?? 0;
-
-            // Price similarity: within ±40%
             const priceDiff = price > 0 ? Math.abs(lPrice - price) / price : 0;
             const priceMatch = priceDiff <= 0.4;
-
-            // Capacity similarity: within ±50% (or ignore if both are 0)
             const capDiff = capacity > 0 && lCap > 0 ? Math.abs(lCap - capacity) / capacity : 0;
             const capMatch = capacity === 0 || lCap === 0 || capDiff <= 0.5;
-
-            // Score: lower is better
             const score = priceDiff + (capacity > 0 && lCap > 0 ? capDiff : 0.2);
             return { listing: l, priceMatch, capMatch, score };
           })
           .filter(x => x.priceMatch || x.capMatch)
           .sort((a, b) => a.score - b.score)
-          .slice(0, 4);
+          .slice(0, 8);
 
         if (similar.length === 0) return null;
 
-        return (
-          <div className="container mx-auto px-4 max-w-6xl py-12">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-display font-bold">Similar Yachts</h2>
-              <Link href="/" className="flex items-center gap-1 text-sm text-primary hover:underline">
-                View all <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {similar.map(({ listing: s }) => {
-                const thumb = (s.photos?.[0] || s.galleryUrls?.[0]) ?? null;
-                const hasOffer = s.offerPrice && s.offerPrice > (s.sellingPrice ?? 0);
-                return (
-                  <Link key={s.id} href={`/listing/${s.id}`} className="group block bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-200">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                      {thumb ? (
-                        <img src={thumb} alt={s.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
-                          <ImageIcon className="w-10 h-10" />
-                        </div>
-                      )}
-                      {hasOffer && (
-                        <span className="absolute top-2 left-2 px-2 py-0.5 bg-accent text-accent-foreground text-xs font-bold rounded-full">
-                          Special Offer
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <h3 className="font-semibold text-sm leading-tight line-clamp-1 mb-1.5 group-hover:text-primary transition-colors">{s.name}</h3>
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          {hasOffer && (
-                            <p className="text-xs text-muted-foreground line-through leading-none">{formatPrice(s.offerPrice!)}</p>
-                          )}
-                          <p className="text-sm font-bold text-primary">{formatPrice(s.sellingPrice ?? 0)}</p>
-                        </div>
-                        {s.guestCapacity && (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-lg flex-shrink-0">
-                            <Users className="w-3 h-3" /> {s.guestCapacity}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        );
+        return <SimilarStrip similar={similar.map(x => x.listing)} />;
       })()}
     </div>
   );
