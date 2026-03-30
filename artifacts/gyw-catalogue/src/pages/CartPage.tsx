@@ -88,7 +88,8 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
         return (
           <div
             key={`${extra.name}-${i}`}
-            className="flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center"
+            onClick={() => { if (!isAdded && dragDist.current < 8) onAdd(extra); }}
+            className={`flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all ${!isAdded ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : ""}`}
           >
             {extra.icon
               ? <span className="text-3xl leading-none">{extra.icon}</span>
@@ -96,18 +97,15 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
             }
             <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
             {extra.price && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
-            <button
-              onPointerDown={e => e.stopPropagation()}
-              onClick={() => { if (!isAdded && dragDist.current < 8) onAdd(extra); }}
-              disabled={isAdded}
-              className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+            <div
+              className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold text-center pointer-events-none ${
                 isAdded
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 cursor-default"
-                  : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95"
+                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                  : "bg-primary text-primary-foreground"
               }`}
             >
               {isAdded ? "✓ Added" : "+ Add"}
-            </button>
+            </div>
           </div>
         );
       })}
