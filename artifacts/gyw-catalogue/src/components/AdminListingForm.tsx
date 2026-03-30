@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
+import { useAdminCreateListing, useAdminUpdateListing, useGetExtraChargeables, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
@@ -124,6 +124,8 @@ export function AdminListingForm({
   };
 
   const [hourlySlots, setHourlySlots] = useState<string[]>([]);
+  const [linkedExtraIds, setLinkedExtraIds] = useState<number[]>([]);
+  const { data: globalExtras = [] } = useGetExtraChargeables();
   const toggleHourlySlot = (slot: string) =>
     setHourlySlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
 
@@ -227,6 +229,7 @@ export function AdminListingForm({
       const existing = listing.extraChargeable ?? [];
       setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
       setHourlySlots(listing.hourlySlots ?? []);
+      setLinkedExtraIds(listing.linkedExtraChargeableIds ?? []);
     }
   }, [listing, form]);
 
@@ -242,6 +245,7 @@ export function AdminListingForm({
       inclusions: selectedInclusions,
       extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
       hourlySlots: data.hourlyEnabled ? hourlySlots : [],
+      linkedExtraChargeableIds: linkedExtraIds,
     };
     
     // Clean up temp strings
@@ -474,73 +478,66 @@ export function AdminListingForm({
               </div>
             </div>
 
+            {/* Linked Extra Chargeables — pick from global library */}
             <div className="space-y-3 md:col-span-2">
-              <label className="text-sm font-medium">
-                💰 Extra Chargeable
-                <span className="text-muted-foreground font-normal ml-1">(each item selectable by guest)</span>
-              </label>
-              <div className="space-y-3">
-                {extraChargeItems.map((item, i) => (
-                  <div key={i} className="rounded-xl border border-border bg-background p-4 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Add-on {i + 1}</span>
-                      <div className="flex-1" />
-                      <button
-                        type="button"
-                        onClick={() => removeExtraItem(i)}
-                        disabled={extraChargeItems.length === 1}
-                        className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                        title="Remove item"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="text"
-                        value={item.icon}
-                        onChange={e => updateExtraItemField(i, "icon", e.target.value)}
-                        placeholder="🎥"
-                        maxLength={4}
-                        className="w-12 h-10 text-center text-lg rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none flex-shrink-0"
-                        title="Emoji icon"
-                      />
-                      <input
-                        type="text"
-                        value={item.name}
-                        onChange={e => updateExtraItemField(i, "name", e.target.value)}
-                        placeholder="e.g. Drone Videography"
-                        className="flex-1 px-3 py-2 h-10 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground pl-1 flex-shrink-0">₹</span>
-                      <input
-                        type="text"
-                        value={item.price}
-                        onChange={e => updateExtraItemField(i, "price", e.target.value)}
-                        placeholder="5,000"
-                        className="w-36 px-3 py-2 h-10 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
-                      />
-                      <span className="text-xs text-muted-foreground">per booking</span>
-                    </div>
-                    <textarea
-                      value={item.description}
-                      onChange={e => updateExtraItemField(i, "description", e.target.value)}
-                      rows={2}
-                      placeholder="Brief description — e.g. 4K aerial footage, edited reel & raw files delivered within 3 days"
-                      className="w-full px-3 py-2 rounded-lg bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-xs text-muted-foreground resize-none"
-                    />
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={addExtraItem}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
-                >
-                  <Plus className="w-4 h-4" /> Add Item
-                </button>
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium">💰 Extra Chargeable Add-ons</label>
+                <span className="text-xs text-muted-foreground">(defined in Extras Library — select which apply to this yacht)</span>
               </div>
+              {globalExtras.length === 0 ? (
+                <p className="text-sm text-muted-foreground italic py-3 px-4 rounded-xl bg-secondary/40 border border-dashed border-border">
+                  No extras in the library yet. Go to the <strong>Extras Library</strong> tab to create some, then come back here to link them.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {globalExtras.map((extra) => {
+                    const checked = linkedExtraIds.includes(extra.id);
+                    return (
+                      <label
+                        key={extra.id}
+                        className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+                          checked
+                            ? 'bg-amber-50 border-amber-300 dark:bg-amber-950/30 dark:border-amber-700'
+                            : 'bg-background border-border hover:border-amber-200 dark:hover:border-amber-800'
+                        }`}
+                      >
+                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
+                          checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-transparent'
+                        }`}>
+                          {checked && <CheckSquare2 className="w-3.5 h-3.5 text-white" />}
+                        </div>
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={checked}
+                          onChange={() =>
+                            setLinkedExtraIds(prev =>
+                              prev.includes(extra.id)
+                                ? prev.filter(id => id !== extra.id)
+                                : [...prev, extra.id]
+                            )
+                          }
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {extra.icon && <span className="text-base leading-none">{extra.icon}</span>}
+                            <span className="text-sm font-medium">{extra.name}</span>
+                            {extra.price && (
+                              <span className="ml-auto text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full">₹{extra.price}</span>
+                            )}
+                          </div>
+                          {extra.description && (
+                            <p className="text-xs text-muted-foreground mt-0.5 leading-tight truncate">{extra.description}</p>
+                          )}
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+              {linkedExtraIds.length > 0 && (
+                <p className="text-xs text-amber-600 dark:text-amber-400">{linkedExtraIds.length} add-on{linkedExtraIds.length !== 1 ? 's' : ''} linked to this yacht</p>
+              )}
             </div>
 
             {/* 1-Hour Slots Section */}

@@ -160,50 +160,57 @@ export default function ListingDetail() {
                 </div>
               )}
 
-              {/* Extra Chargeable — selectable */}
-              {listing.extraChargeable && listing.extraChargeable.length > 0 && (
-                <div className="mb-6 rounded-2xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Extra Chargeable</h3>
-                    {selectedExtras.length > 0 && (
-                      <span className="text-xs bg-amber-200 text-amber-800 dark:bg-amber-800/40 dark:text-amber-300 px-2 py-0.5 rounded-full font-medium">
-                        {selectedExtras.length} selected
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">Select the add-ons you're interested in:</p>
-                  <ul className="space-y-2">
-                    {listing.extraChargeable.map((raw, i) => {
-                      const { icon, name, price, description } = parseExtraItem(raw);
-                      const checked = selectedExtras.includes(name);
-                      return (
-                        <li key={i}>
-                          <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
-                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
-                              {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                            </div>
-                            <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(name)} />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                {icon && <span className="text-base leading-none">{icon}</span>}
-                                <span className={`text-sm font-semibold ${checked ? 'text-amber-900 dark:text-amber-200' : 'text-amber-800 dark:text-amber-300'}`}>{name}</span>
-                                {price && (
-                                  <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                    ₹{price}
-                                  </span>
+              {/* Extra Chargeable — from linked global library */}
+              {(() => {
+                const extras = (listing.linkedExtraChargeables && listing.linkedExtraChargeables.length > 0)
+                  ? listing.linkedExtraChargeables.map(e => ({ id: String(e.id), icon: e.icon, name: e.name, price: e.price, description: e.description }))
+                  : (listing.extraChargeable && listing.extraChargeable.length > 0)
+                    ? listing.extraChargeable.map(raw => { const p = parseExtraItem(raw); return { id: p.name, ...p }; })
+                    : [];
+                if (extras.length === 0) return null;
+                return (
+                  <div className="mb-6 rounded-2xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Extra Chargeable</h3>
+                      {selectedExtras.length > 0 && (
+                        <span className="text-xs bg-amber-200 text-amber-800 dark:bg-amber-800/40 dark:text-amber-300 px-2 py-0.5 rounded-full font-medium">
+                          {selectedExtras.length} selected
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">Select the add-ons you're interested in:</p>
+                    <ul className="space-y-2">
+                      {extras.map((item) => {
+                        const checked = selectedExtras.includes(item.name);
+                        return (
+                          <li key={item.id}>
+                            <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl transition-colors ${checked ? 'bg-amber-100 dark:bg-amber-900/30' : 'hover:bg-amber-100/60 dark:hover:bg-amber-900/20'}`}>
+                              <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-amber-300 bg-white dark:bg-transparent'}`}>
+                                {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+                              </div>
+                              <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {item.icon && <span className="text-base leading-none">{item.icon}</span>}
+                                  <span className={`text-sm font-semibold ${checked ? 'text-amber-900 dark:text-amber-200' : 'text-amber-800 dark:text-amber-300'}`}>{item.name}</span>
+                                  {item.price && (
+                                    <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                      ₹{item.price}
+                                    </span>
+                                  )}
+                                </div>
+                                {item.description && (
+                                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-400 leading-relaxed">{item.description}</p>
                                 )}
                               </div>
-                              {description && (
-                                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400 leading-relaxed">{description}</p>
-                              )}
-                            </div>
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })()}
 
               {/* Hourly Slots */}
               {listing.hourlyEnabled && listing.hourlySlots && listing.hourlySlots.length > 0 && (

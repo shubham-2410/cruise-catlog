@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, type Listing } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X } from "lucide-react";
+import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, MessageCircle, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { AdminListingForm } from "@/components/AdminListingForm";
 import { useQueryClient } from "@tanstack/react-query";
@@ -73,7 +73,7 @@ function AdminDashboard({ token }: { token: string }) {
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
-  const [activeTab, setActiveTab] = useState<"listings" | "inquiries" | "bookings" | "coupons" | "settings">("listings");
+  const [activeTab, setActiveTab] = useState<"listings" | "extras" | "inquiries" | "bookings" | "coupons" | "settings">("listings");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
   const [lostModal, setLostModal] = useState<{ id: number } | null>(null);
@@ -92,6 +92,14 @@ function AdminDashboard({ token }: { token: string }) {
   // Payment settings state
   const [paySettings, setPaySettings] = useState<any | null>(null);
   const [paySettingsSaving, setPaySettingsSaving] = useState(false);
+
+  // Extras Library state
+  const { data: extras = [], isLoading: extrasLoading } = useAdminGetExtraChargeables(token);
+  const createExtraMut = useAdminCreateExtraChargeable(token);
+  const updateExtraMut = useAdminUpdateExtraChargeable(token);
+  const deleteExtraMut = useAdminDeleteExtraChargeable(token);
+  const [extraForm, setExtraForm] = useState<Partial<ExtraChargeable> | null>(null);
+  const [extraSaving, setExtraSaving] = useState(false);
 
   const fetchInquiries = async () => {
     setInquiriesLoading(true);
@@ -232,6 +240,13 @@ function AdminDashboard({ token }: { token: string }) {
             Coupons
           </button>
           <button
+            onClick={() => setActiveTab("extras")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "extras" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <Package className="w-4 h-4" />
+            Extras Library
+          </button>
+          <button
             onClick={() => setActiveTab("settings")}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "settings" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
@@ -297,6 +312,159 @@ function AdminDashboard({ token }: { token: string }) {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Extras Library Tab */}
+        {activeTab === "extras" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold">Extras Library</h2>
+                <p className="text-sm text-muted-foreground">Define add-ons once, then link them to any yacht listing.</p>
+              </div>
+              <button
+                onClick={() => setExtraForm({ icon: "", name: "", price: "", description: "", sortOrder: 0 })}
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-all shadow text-sm"
+              >
+                <Plus className="w-4 h-4" /> New Add-on
+              </button>
+            </div>
+
+            {/* Create / Edit form */}
+            {extraForm !== null && (
+              <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{extraForm.id ? "Edit Add-on" : "New Add-on"}</h3>
+                  <button onClick={() => setExtraForm(null)} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex gap-2 items-center sm:col-span-2">
+                    <div className="space-y-1 flex-shrink-0">
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Icon</label>
+                      <input
+                        type="text"
+                        value={extraForm.icon ?? ""}
+                        onChange={e => setExtraForm(f => f && { ...f, icon: e.target.value })}
+                        placeholder="🎥"
+                        maxLength={4}
+                        className="w-14 h-10 text-center text-lg rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1 flex-1">
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Name *</label>
+                      <input
+                        type="text"
+                        value={extraForm.name ?? ""}
+                        onChange={e => setExtraForm(f => f && { ...f, name: e.target.value })}
+                        placeholder="e.g. Drone Videography"
+                        className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Price (₹)</label>
+                    <input
+                      type="text"
+                      value={extraForm.price ?? ""}
+                      onChange={e => setExtraForm(f => f && { ...f, price: e.target.value })}
+                      placeholder="e.g. 5000"
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Sort Order</label>
+                    <input
+                      type="number"
+                      value={extraForm.sortOrder ?? 0}
+                      onChange={e => setExtraForm(f => f && { ...f, sortOrder: parseInt(e.target.value) || 0 })}
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Description</label>
+                    <textarea
+                      value={extraForm.description ?? ""}
+                      onChange={e => setExtraForm(f => f && { ...f, description: e.target.value })}
+                      rows={2}
+                      placeholder="Brief description of the add-on..."
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-3">
+                  <button onClick={() => setExtraForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors">Cancel</button>
+                  <button
+                    disabled={!extraForm.name?.trim() || extraSaving}
+                    onClick={async () => {
+                      if (!extraForm.name?.trim()) return;
+                      setExtraSaving(true);
+                      try {
+                        const body = {
+                          icon: extraForm.icon ?? "",
+                          name: extraForm.name.trim(),
+                          price: extraForm.price ?? "",
+                          description: extraForm.description ?? "",
+                          sortOrder: extraForm.sortOrder ?? 0,
+                        };
+                        if (extraForm.id) {
+                          await updateExtraMut.mutateAsync({ id: extraForm.id, body });
+                        } else {
+                          await createExtraMut.mutateAsync(body);
+                        }
+                        setExtraForm(null);
+                      } catch { alert("Failed to save"); } finally { setExtraSaving(false); }
+                    }}
+                    className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {extraSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {extraForm.id ? "Update" : "Create"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Extras list */}
+            {extrasLoading ? (
+              <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+            ) : extras.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">
+                <Package className="w-12 h-12 mx-auto opacity-20 mb-3" />
+                <p className="font-medium">No add-ons yet</p>
+                <p className="text-sm mt-1">Click "New Add-on" to create your first one.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {extras.map(extra => (
+                  <div key={extra.id} className="bg-card rounded-2xl border border-border p-5 space-y-2">
+                    <div className="flex items-start gap-3">
+                      {extra.icon && <span className="text-2xl leading-none">{extra.icon}</span>}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-foreground truncate">{extra.name}</p>
+                        {extra.price && <p className="text-sm font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
+                      </div>
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <button
+                          onClick={() => setExtraForm({ ...extra })}
+                          className="p-1.5 rounded-lg hover:bg-primary/10 text-primary transition-colors"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (confirm(`Delete "${extra.name}"?`)) deleteExtraMut.mutate(extra.id);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                    {extra.description && <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{extra.description}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

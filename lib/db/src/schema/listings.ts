@@ -20,6 +20,7 @@ export const listingsTable = pgTable("listings", {
   guestCapacity: integer("guest_capacity"),
   inclusions: text("inclusions").array().notNull().default([]),
   extraChargeable: text("extra_chargeable").array().notNull().default([]),
+  linkedExtraChargeableIds: integer("linked_extra_chargeable_ids").array().notNull().default([]),
   sailingPrice: numeric("sailing_price", { precision: 12, scale: 2 }),
   anchoragePrice: numeric("anchorage_price", { precision: 12, scale: 2 }),
   hourlyEnabled: boolean("hourly_enabled").notNull().default(false),
@@ -31,6 +32,21 @@ export const listingsTable = pgTable("listings", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+export const extraChargeablesTable = pgTable("extra_chargeables", {
+  id: serial("id").primaryKey(),
+  icon: text("icon").notNull().default(""),
+  name: text("name").notNull(),
+  price: text("price").notNull().default(""),
+  description: text("description").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const insertListingSchema = createInsertSchema(listingsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertListing = z.infer<typeof insertListingSchema>;
 export type Listing = typeof listingsTable.$inferSelect;
+
+export const insertExtraChargeableSchema = createInsertSchema(extraChargeablesTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertExtraChargeable = z.infer<typeof insertExtraChargeableSchema>;
+export type ExtraChargeable = typeof extraChargeablesTable.$inferSelect;

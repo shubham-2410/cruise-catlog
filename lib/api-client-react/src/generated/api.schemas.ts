@@ -9,6 +9,15 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface ExtraChargeable {
+  id: number;
+  icon: string;
+  name: string;
+  price: string;
+  description: string;
+  sortOrder: number;
+}
+
 export interface Listing {
   id: number;
   name: string;
@@ -22,8 +31,7 @@ export interface Listing {
   videoUrl?: string | null;
   /** @nullable */
   whatsappNumber?: string | null;
-  /** @nullable */
-  reelUrl?: string | null;
+  reelUrls?: string[];
   /** @nullable */
   instagramUrl?: string | null;
   /** @nullable */
@@ -37,6 +45,8 @@ export interface Listing {
   guestCapacity?: number | null;
   inclusions: string[];
   extraChargeable: string[];
+  linkedExtraChargeableIds: number[];
+  linkedExtraChargeables: ExtraChargeable[];
   /** @nullable */
   sailingPrice?: number | null;
   /** @nullable */
@@ -63,8 +73,7 @@ export interface CreateListingInput {
   videoUrl?: string | null;
   /** @nullable */
   whatsappNumber?: string | null;
-  /** @nullable */
-  reelUrl?: string | null;
+  reelUrls?: string[];
   /** @nullable */
   instagramUrl?: string | null;
   /** @nullable */
@@ -78,6 +87,7 @@ export interface CreateListingInput {
   guestCapacity?: number | null;
   inclusions?: string[];
   extraChargeable?: string[];
+  linkedExtraChargeableIds?: number[];
   /** @nullable */
   sailingPrice?: number | null;
   /** @nullable */

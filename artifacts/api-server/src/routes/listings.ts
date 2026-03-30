@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { db, listingsTable } from "@workspace/db";
-import { eq, asc } from "drizzle-orm";
+import { db, listingsTable, extraChargeablesTable } from "@workspace/db";
+import { eq, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import crypto from "crypto";
 
@@ -8,7 +8,32 @@ const router: IRouter = Router();
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 
-function formatListing(row: typeof listingsTable.$inferSelect) {
+function formatExtraChargeable(row: typeof extraChargeablesTable.$inferSelect) {
+  return {
+    id: row.id,
+    icon: row.icon,
+    name: row.name,
+    price: row.price,
+    description: row.description,
+    sortOrder: row.sortOrder,
+  };
+}
+
+async function getLinkedExtras(ids: number[]) {
+  if (!ids || ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(extraChargeablesTable)
+    .where(inArray(extraChargeablesTable.id, ids))
+    .orderBy(asc(extraChargeablesTable.sortOrder));
+  // Preserve order from ids array
+  const map = new Map(rows.map(r => [r.id, r]));
+  return ids.map(id => map.get(id)).filter(Boolean).map(r => formatExtraChargeable(r!));
+}
+
+async function formatListing(row: typeof listingsTable.$inferSelect) {
+  const linkedExtraChargeableIds = row.linkedExtraChargeableIds ?? [];
+  const linkedExtraChargeables = await getLinkedExtras(linkedExtraChargeableIds);
   return {
     id: row.id,
     name: row.name,
@@ -27,6 +52,41 @@ function formatListing(row: typeof listingsTable.$inferSelect) {
     guestCapacity: row.guestCapacity ?? null,
     inclusions: row.inclusions ?? [],
     extraChargeable: row.extraChargeable ?? [],
+    linkedExtraChargeableIds,
+    linkedExtraChargeables,
+    sailingPrice: row.sailingPrice ? parseFloat(row.sailingPrice) : null,
+    anchoragePrice: row.anchoragePrice ? parseFloat(row.anchoragePrice) : null,
+    hourlyEnabled: row.hourlyEnabled,
+    hourlyPrice: row.hourlyPrice ? parseFloat(row.hourlyPrice) : null,
+    hourlySlots: row.hourlySlots ?? [],
+    isPublished: row.isPublished,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function formatListingSync(row: typeof listingsTable.$inferSelect) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? null,
+    photos: row.photos ?? [],
+    offerPrice: row.offerPrice ? parseFloat(row.offerPrice) : null,
+    sellingPrice: parseFloat(row.sellingPrice),
+    videoUrl: row.videoUrl ?? null,
+    whatsappNumber: row.whatsappNumber ?? null,
+    reelUrls: row.reelUrls ?? [],
+    instagramUrl: row.instagramUrl ?? null,
+    youtubeUrl: row.youtubeUrl ?? null,
+    galleryUrls: row.galleryUrls ?? [],
+    paymentLink: row.paymentLink ?? null,
+    paymentQrUrl: row.paymentQrUrl ?? null,
+    guestCapacity: row.guestCapacity ?? null,
+    inclusions: row.inclusions ?? [],
+    extraChargeable: row.extraChargeable ?? [],
+    linkedExtraChargeableIds: row.linkedExtraChargeableIds ?? [],
+    linkedExtraChargeables: [],
     sailingPrice: row.sailingPrice ? parseFloat(row.sailingPrice) : null,
     anchoragePrice: row.anchoragePrice ? parseFloat(row.anchoragePrice) : null,
     hourlyEnabled: row.hourlyEnabled,
@@ -57,6 +117,8 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+// ── Public listing routes ──────────────────────────────────────────────────────
+
 router.get("/listings", async (req, res) => {
   try {
     const rows = await db
@@ -64,7 +126,8 @@ router.get("/listings", async (req, res) => {
       .from(listingsTable)
       .where(eq(listingsTable.isPublished, true))
       .orderBy(asc(listingsTable.sortOrder), asc(listingsTable.id));
-    res.json(rows.map(formatListing));
+    const formatted = await Promise.all(rows.map(formatListing));
+    res.json(formatted);
   } catch (err) {
     req.log.error({ err }, "Failed to get listings");
     res.status(500).json({ error: "Internal server error" });
@@ -86,12 +149,29 @@ router.get("/listings/:id", async (req, res) => {
       res.status(404).json({ error: "Listing not found" });
       return;
     }
-    res.json(formatListing(rows[0]));
+    res.json(await formatListing(rows[0]));
   } catch (err) {
     req.log.error({ err }, "Failed to get listing");
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
+// ── Public extra chargeables list ─────────────────────────────────────────────
+
+router.get("/extra-chargeables", async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(extraChargeablesTable)
+      .orderBy(asc(extraChargeablesTable.sortOrder), asc(extraChargeablesTable.id));
+    res.json(rows.map(formatExtraChargeable));
+  } catch (err) {
+    req.log.error({ err }, "Failed to get extra chargeables");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Admin verify ──────────────────────────────────────────────────────────────
 
 router.post("/admin/verify", async (req, res) => {
   const { password } = req.body as { password?: string };
@@ -106,6 +186,8 @@ router.post("/admin/verify", async (req, res) => {
   res.json({ success: true, token });
 });
 
+// ── Admin listing routes ───────────────────────────────────────────────────────
+
 router.get("/admin/listings", async (req, res) => {
   if (!verifyAdminToken(req as any)) {
     res.status(401).json({ error: "Unauthorized" });
@@ -116,7 +198,7 @@ router.get("/admin/listings", async (req, res) => {
       .select()
       .from(listingsTable)
       .orderBy(asc(listingsTable.sortOrder), asc(listingsTable.id));
-    res.json(rows.map(formatListing));
+    res.json(rows.map(formatListingSync));
   } catch (err) {
     req.log.error({ err }, "Failed to get admin listings");
     res.status(500).json({ error: "Internal server error" });
@@ -140,6 +222,7 @@ const listingBodySchema = z.object({
   guestCapacity: z.coerce.number().int().nullish(),
   inclusions: z.array(z.string()).optional(),
   extraChargeable: z.array(z.string()).optional(),
+  linkedExtraChargeableIds: z.array(z.coerce.number().int()).optional(),
   sailingPrice: z.coerce.number().nullish(),
   anchoragePrice: z.coerce.number().nullish(),
   hourlyEnabled: z.boolean().optional(),
@@ -180,6 +263,7 @@ router.post("/admin/listings", async (req, res) => {
         guestCapacity: data.guestCapacity ?? null,
         inclusions: data.inclusions ?? [],
         extraChargeable: data.extraChargeable ?? [],
+        linkedExtraChargeableIds: data.linkedExtraChargeableIds ?? [],
         sailingPrice: data.sailingPrice != null ? String(data.sailingPrice) : null,
         anchoragePrice: data.anchoragePrice != null ? String(data.anchoragePrice) : null,
         hourlyEnabled: data.hourlyEnabled ?? false,
@@ -189,7 +273,7 @@ router.post("/admin/listings", async (req, res) => {
         sortOrder: data.sortOrder ?? 0,
       })
       .returning();
-    res.status(201).json(formatListing(rows[0]));
+    res.status(201).json(formatListingSync(rows[0]));
   } catch (err) {
     req.log.error({ err }, "Failed to create listing");
     res.status(500).json({ error: "Internal server error" });
@@ -232,6 +316,7 @@ router.put("/admin/listings/:id", async (req, res) => {
         guestCapacity: data.guestCapacity ?? null,
         inclusions: data.inclusions ?? [],
         extraChargeable: data.extraChargeable ?? [],
+        linkedExtraChargeableIds: data.linkedExtraChargeableIds ?? [],
         sailingPrice: data.sailingPrice != null ? String(data.sailingPrice) : null,
         anchoragePrice: data.anchoragePrice != null ? String(data.anchoragePrice) : null,
         hourlyEnabled: data.hourlyEnabled ?? false,
@@ -247,7 +332,7 @@ router.put("/admin/listings/:id", async (req, res) => {
       res.status(404).json({ error: "Listing not found" });
       return;
     }
-    res.json(formatListing(rows[0]));
+    res.json(formatListingSync(rows[0]));
   } catch (err) {
     req.log.error({ err }, "Failed to update listing");
     res.status(500).json({ error: "Internal server error" });
@@ -276,6 +361,128 @@ router.delete("/admin/listings/:id", async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     req.log.error({ err }, "Failed to delete listing");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Admin extra chargeables CRUD ──────────────────────────────────────────────
+
+const extraChargeableBodySchema = z.object({
+  icon: z.string().optional(),
+  name: z.string().min(1),
+  price: z.string().optional(),
+  description: z.string().optional(),
+  sortOrder: z.coerce.number().optional(),
+});
+
+router.get("/admin/extra-chargeables", async (req, res) => {
+  if (!verifyAdminToken(req as any)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const rows = await db
+      .select()
+      .from(extraChargeablesTable)
+      .orderBy(asc(extraChargeablesTable.sortOrder), asc(extraChargeablesTable.id));
+    res.json(rows.map(formatExtraChargeable));
+  } catch (err) {
+    req.log.error({ err }, "Failed to get extra chargeables");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/admin/extra-chargeables", async (req, res) => {
+  if (!verifyAdminToken(req as any)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const parsed = extraChargeableBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const data = parsed.data;
+    const rows = await db
+      .insert(extraChargeablesTable)
+      .values({
+        icon: data.icon ?? "",
+        name: data.name,
+        price: data.price ?? "",
+        description: data.description ?? "",
+        sortOrder: data.sortOrder ?? 0,
+      })
+      .returning();
+    res.status(201).json(formatExtraChargeable(rows[0]));
+  } catch (err) {
+    req.log.error({ err }, "Failed to create extra chargeable");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.put("/admin/extra-chargeables/:id", async (req, res) => {
+  if (!verifyAdminToken(req as any)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
+    const parsed = extraChargeableBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const data = parsed.data;
+    const rows = await db
+      .update(extraChargeablesTable)
+      .set({
+        icon: data.icon ?? "",
+        name: data.name,
+        price: data.price ?? "",
+        description: data.description ?? "",
+        sortOrder: data.sortOrder ?? 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(extraChargeablesTable.id, id))
+      .returning();
+    if (!rows[0]) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    res.json(formatExtraChargeable(rows[0]));
+  } catch (err) {
+    req.log.error({ err }, "Failed to update extra chargeable");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.delete("/admin/extra-chargeables/:id", async (req, res) => {
+  if (!verifyAdminToken(req as any)) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
+    const rows = await db
+      .delete(extraChargeablesTable)
+      .where(eq(extraChargeablesTable.id, id))
+      .returning();
+    if (!rows[0]) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    res.json({ success: true });
+  } catch (err) {
+    req.log.error({ err }, "Failed to delete extra chargeable");
     res.status(500).json({ error: "Internal server error" });
   }
 });
