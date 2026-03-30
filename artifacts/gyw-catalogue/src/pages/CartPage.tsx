@@ -1,7 +1,7 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, MessageCircle, ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, MessageCircle, ChevronLeft, Plus, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
 
 function parseExtra(raw: string): CartExtra {
   try {
@@ -15,6 +15,34 @@ export default function CartPage() {
   const { cart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
   const [, navigate] = useLocation();
   const [sending, setSending] = useState(false);
+  const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
+
+  useEffect(() => {
+    if (!cart) return;
+    (async () => {
+      try {
+        const [listingRes, extrasRes] = await Promise.all([
+          fetch(`/api/listings/${cart.listingId}`),
+          fetch("/api/extra-chargeables"),
+        ]);
+        const listing = await listingRes.json();
+        const allExtras: any[] = await extrasRes.json();
+        const linkedIds: number[] = listing?.linkedExtraChargeableIds ?? [];
+        const linked = linkedIds.length > 0
+          ? allExtras.filter((e: any) => linkedIds.includes(e.id))
+          : allExtras;
+        setSuggestedExtras(
+          linked.map((e: any): CartExtra => ({
+            icon: e.icon ?? "",
+            name: e.name,
+            price: e.price ? String(e.price) : "",
+            description: e.description ?? "",
+            raw: JSON.stringify(e),
+          }))
+        );
+      } catch {}
+    })();
+  }, [cart?.listingId]);
 
   if (!cart) {
     return (
@@ -129,6 +157,47 @@ export default function CartPage() {
             </div>
           </div>
         </div>
+
+        {/* Suggested Add-ons */}
+        {(() => {
+          const unselected = suggestedExtras.filter(
+            s => !cart.selectedExtras.some(e => e.name === s.name)
+          );
+          if (unselected.length === 0) return null;
+          return (
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <p className="text-sm font-semibold text-foreground">Enhance your experience</p>
+              </div>
+              <div className="space-y-2">
+                {unselected.map(extra => (
+                  <div
+                    key={extra.name}
+                    className="bg-card border border-border rounded-2xl p-3.5 flex items-center gap-3"
+                  >
+                    {extra.icon && <span className="text-2xl leading-none flex-shrink-0">{extra.icon}</span>}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm leading-tight">{extra.name}</p>
+                      {extra.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{extra.description}</p>
+                      )}
+                      {extra.price && (
+                        <p className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-0.5">₹{extra.price}</p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => toggleExtra(extra)}
+                      className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-xs font-semibold transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Actions */}
         <div className="flex flex-col gap-3">
