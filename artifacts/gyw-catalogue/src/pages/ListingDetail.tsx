@@ -176,6 +176,16 @@ export default function ListingDetail() {
   const displayImage = allImages.length > 0 ? allImages[activeImage] : null;
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
 
+  const extrasWithPrices = (listing.linkedExtraChargeables ?? []).map(e => ({
+    name: e.name,
+    price: typeof e.price === "number" ? e.price : parseFloat(String(e.price ?? 0)) || 0,
+  }));
+  const extrasTotal = selectedExtras.reduce((sum, name) => {
+    const found = extrasWithPrices.find(e => e.name === name);
+    return sum + (found?.price ?? 0);
+  }, 0);
+  const grandTotal = (listing.sellingPrice ?? 0) + extrasTotal;
+
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Top Nav inside page */}
@@ -415,7 +425,12 @@ export default function ListingDetail() {
                   className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
                 >
                   <ShoppingCart className="w-5 h-5" />
-                  {selectedExtras.length > 0 ? `Add to Cart (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : "Add to Cart"}
+                  <span className="flex-1 text-left">
+                    {selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}
+                  </span>
+                  <span className="bg-white/20 rounded-lg px-3 py-1 text-sm font-bold tabular-nums">
+                    {formatPrice(grandTotal)}
+                  </span>
                 </button>
 
                 <a 
