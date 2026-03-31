@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import { InquireModal } from "@/components/InquireModal";
 import { useCart } from "@/context/CartContext";
+import { toast } from "sonner";
 
 export function Navbar() {
   const { isAuthenticated, logout } = useAuth();
@@ -24,6 +25,7 @@ export function Navbar() {
   async function handleCopy() {
     await navigator.clipboard.writeText(window.location.origin);
     setCopied(true);
+    toast.success("Link copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   }
 

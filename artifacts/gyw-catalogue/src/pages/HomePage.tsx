@@ -1,6 +1,7 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
 import { Search, Share, Check, Phone } from "lucide-react";
+import { toast } from "sonner";
 import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -16,6 +17,7 @@ export default function HomePage() {
   async function handleCopy() {
     await navigator.clipboard.writeText(window.location.origin);
     setCopied(true);
+    toast.success("Link copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   }
 
