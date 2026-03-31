@@ -258,7 +258,7 @@ export default function ListingDetail() {
         )}
 
         {/* Per-hour rate pills */}
-        <div className="flex flex-nowrap gap-2 items-center">
+        <div className="flex flex-col gap-1.5 items-start">
           {listing.guestCapacity && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1 whitespace-nowrap">
               <Users className="w-3.5 h-3.5 flex-shrink-0" />
