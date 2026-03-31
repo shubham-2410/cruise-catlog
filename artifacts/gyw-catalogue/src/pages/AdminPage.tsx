@@ -909,7 +909,7 @@ function AdminDashboard({ token }: { token: string }) {
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-semibold text-base">{pkg.name}</h3>
                           {!pkg.isActive && <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full">Inactive</span>}
-                          <span className="ml-auto text-base font-bold text-primary">₹{Number(pkg.price).toLocaleString("en-IN")}</span>
+                          <span className="ml-auto text-base font-bold text-amber-600 dark:text-amber-400">₹{Number(pkg.price).toLocaleString("en-IN")}</span>
                         </div>
                         {pkg.description && <p className="text-sm text-muted-foreground mt-1">{pkg.description}</p>}
                         {pkg.includedItems.length > 0 && (
