@@ -53,13 +53,13 @@ export default function HomePage() {
           <div className="sm:hidden absolute top-6 left-0 right-0 z-20 flex items-center justify-center pl-4 pr-14 gap-3">
             <Phone className="w-5 h-5 text-white shrink-0" />
             {phones.phone1 && (
-              <a href={`tel:${phones.phone1}`} className="font-bold text-base text-white hover:text-white/80 transition-colors">
+              <a href={`tel:${phones.phone1}`} className="font-extrabold text-lg text-white hover:text-white/80 transition-colors">
                 {phones.phone1}
               </a>
             )}
-            {phones.phone1 && phones.phone2 && <span className="text-white/60 text-base">·</span>}
+            {phones.phone1 && phones.phone2 && <span className="text-white/60 text-lg">·</span>}
             {phones.phone2 && (
-              <a href={`tel:${phones.phone2}`} className="font-bold text-base text-white hover:text-white/80 transition-colors">
+              <a href={`tel:${phones.phone2}`} className="font-extrabold text-lg text-white hover:text-white/80 transition-colors">
                 {phones.phone2}
               </a>
             )}
