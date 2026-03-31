@@ -181,16 +181,6 @@ function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string)
               ))}
             </div>
           )}
-          <div className="border-t border-border pt-2 flex gap-2 items-center">
-            <input
-              type="text"
-              value={value}
-              onChange={e => onChange(e.target.value)}
-              placeholder="Paste custom emoji…"
-              className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-secondary border border-border outline-none focus:ring-2 focus:ring-primary"
-            />
-            <button type="button" onClick={() => setOpen(false)} className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-semibold">Done</button>
-          </div>
         </div>
       )}
     </div>
