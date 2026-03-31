@@ -568,7 +568,7 @@ export function AdminListingForm({
               {watchedHourly && (
                 <div className="space-y-3 pt-2 border-t border-border">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Price per 1-Hour Slot (₹)</label>
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sailing Price (₹)</label>
                     <input
                       type="number"
                       {...form.register("hourlyPrice")}
