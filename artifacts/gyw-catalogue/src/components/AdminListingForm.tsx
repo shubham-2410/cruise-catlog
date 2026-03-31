@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { InlineEmojiPicker } from "@/components/EmojiPicker";
+import { InlineEmojiPicker, InlineEmojiGrid } from "@/components/EmojiPicker";
 
 const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
   { label: "Photography", icon: Camera },
@@ -443,7 +443,7 @@ export function AdminListingForm({
                         type="button"
                         onClick={() => removePreset(label)}
                         title="Remove from list"
-                        className={`pr-2 py-1.5 pl-0 opacity-50 hover:opacity-100 transition-opacity`}
+                        className="pr-2 py-1.5 pl-0 opacity-50 hover:opacity-100 transition-opacity"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -472,39 +472,63 @@ export function AdminListingForm({
                     </div>
                   );
                 })}
-                {showCustomInput ? (
-                  <div className="flex items-center gap-1 bg-background border border-primary rounded-full px-2 py-1">
-                    <InlineEmojiPicker
-                      value={newInclusionEmoji}
-                      onChange={setNewInclusionEmoji}
-                    />
-                    <input
-                      ref={customInputRef}
-                      autoFocus
-                      value={newInclusionInput}
-                      onChange={e => setNewInclusionInput(e.target.value)}
-                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomInclusion(); } if (e.key === 'Escape') { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); } }}
-                      placeholder="e.g. Sunset Cruise"
-                      className="text-xs outline-none bg-transparent w-28"
-                    />
-                    <button type="button" onClick={addCustomInclusion} className="text-primary">
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                    <button type="button" onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); }} className="text-muted-foreground">
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ) : (
+                {!showCustomInput && (
                   <button
                     type="button"
                     onClick={() => setShowCustomInput(true)}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-primary border border-dashed border-primary hover:bg-primary/5 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Create new inclusion
+                    Create new
                   </button>
                 )}
               </div>
+
+              {/* New Inclusion card — appears below the chips */}
+              {showCustomInput && (
+                <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold">New Inclusion</h4>
+                    <button
+                      type="button"
+                      onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); }}
+                      className="p-1.5 rounded-lg hover:bg-muted transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <input
+                    ref={customInputRef}
+                    autoFocus
+                    value={newInclusionInput}
+                    onChange={e => setNewInclusionInput(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomInclusion(); } if (e.key === 'Escape') { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); } }}
+                    placeholder="e.g. Towel, First Aid Kit..."
+                    className="w-full px-4 py-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                  />
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium text-muted-foreground">Pick an icon:</p>
+                    <InlineEmojiGrid value={newInclusionEmoji} onChange={setNewInclusionEmoji} />
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); }}
+                      className="flex-1 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={addCustomInclusion}
+                      disabled={!newInclusionInput.trim()}
+                      className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40"
+                    >
+                      Create &amp; Select
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Packages note */}

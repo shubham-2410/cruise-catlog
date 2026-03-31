@@ -97,6 +97,41 @@ export function EmojiPicker({ value, onChange, label = "Icon" }: { value: string
   );
 }
 
+export function InlineEmojiGrid({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [search, setSearch] = useState("");
+  const filtered = search.trim()
+    ? EMOJI_PRESETS.filter(e => e.name.toLowerCase().includes(search.toLowerCase()) || e.emoji === search)
+    : EMOJI_PRESETS;
+
+  return (
+    <div className="space-y-2">
+      <input
+        type="text"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+        placeholder="Search icon (e.g. boat, camera…)"
+        className="w-full px-3 py-1.5 text-xs rounded-xl bg-secondary border border-border outline-none focus:ring-2 focus:ring-primary"
+      />
+      <div className="grid grid-cols-8 gap-1 max-h-32 overflow-y-auto pr-0.5">
+        {filtered.length === 0 ? (
+          <p className="col-span-8 text-center text-xs text-muted-foreground py-3">No match</p>
+        ) : filtered.map(({ emoji }) => (
+          <button
+            key={emoji}
+            type="button"
+            onClick={() => onChange(value === emoji ? "" : emoji)}
+            className={`text-xl rounded-lg p-1.5 transition-colors ${
+              value === emoji
+                ? "bg-primary text-primary-foreground ring-2 ring-primary"
+                : "hover:bg-primary/10"
+            }`}
+          >{emoji}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function InlineEmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");

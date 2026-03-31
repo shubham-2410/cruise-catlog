@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
 import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon, Bot } from "lucide-react";
-import { EmojiPicker } from "@/components/EmojiPicker";
+import { EmojiPicker, InlineEmojiGrid } from "@/components/EmojiPicker";
 import { ChatbotAdminPanel } from "@/components/ChatbotAdminPanel";
 import { FaWhatsapp } from "react-icons/fa";
 import { useLocation } from "wouter";
@@ -486,21 +486,22 @@ function AdminDashboard({ token }: { token: string }) {
                   <button onClick={() => setExtraForm(null)} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><X className="w-4 h-4" /></button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex gap-2 items-start sm:col-span-2">
-                    <EmojiPicker
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Name *</label>
+                    <input
+                      type="text"
+                      value={extraForm.name ?? ""}
+                      onChange={e => setExtraForm(f => f && { ...f, name: e.target.value })}
+                      placeholder="e.g. Drone Videography"
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Pick an icon:</label>
+                    <InlineEmojiGrid
                       value={extraForm.icon ?? ""}
                       onChange={icon => setExtraForm(f => f ? { ...f, icon } : f)}
                     />
-                    <div className="space-y-1 flex-1">
-                      <label className="text-xs font-medium text-muted-foreground uppercase">Name *</label>
-                      <input
-                        type="text"
-                        value={extraForm.name ?? ""}
-                        onChange={e => setExtraForm(f => f && { ...f, name: e.target.value })}
-                        placeholder="e.g. Drone Videography"
-                        className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
-                      />
-                    </div>
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-medium text-muted-foreground uppercase">Price (₹)</label>
@@ -700,23 +701,22 @@ function AdminDashboard({ token }: { token: string }) {
                     <button onClick={() => setPkgForm(null)} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="sm:col-span-2">
-                      <div className="flex gap-2 items-start">
-                        <EmojiPicker
-                          value={pkgForm.icon ?? ""}
-                          onChange={icon => setPkgForm(f => f ? { ...f, icon } : f)}
-                        />
-                        <div className="space-y-1 flex-1">
-                          <label className="text-xs font-medium text-muted-foreground uppercase">Package Name *</label>
-                          <input
-                            type="text"
-                            value={pkgForm.name}
-                            onChange={e => setPkgForm(f => f && { ...f, name: e.target.value })}
-                            placeholder="e.g. Birthday Celebration on Yacht"
-                            className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
-                          />
-                        </div>
-                      </div>
+                    <div className="sm:col-span-2 space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Package Name *</label>
+                      <input
+                        type="text"
+                        value={pkgForm.name}
+                        onChange={e => setPkgForm(f => f && { ...f, name: e.target.value })}
+                        placeholder="e.g. Birthday Celebration on Yacht"
+                        className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                      />
+                    </div>
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Pick an icon:</label>
+                      <InlineEmojiGrid
+                        value={pkgForm.icon ?? ""}
+                        onChange={icon => setPkgForm(f => f ? { ...f, icon } : f)}
+                      />
                     </div>
                     <div className="sm:col-span-2 space-y-1">
                       <label className="text-xs font-medium text-muted-foreground uppercase">Description</label>
