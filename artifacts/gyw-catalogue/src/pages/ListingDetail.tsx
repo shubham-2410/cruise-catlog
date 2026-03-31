@@ -127,6 +127,8 @@ export default function ListingDetail() {
   const [packages, setPackages] = useState<any[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<any | null>(null);
   const [extrasMode, setExtrasMode] = useState<"addons" | "package">("addons");
+  const [selectedDurationId, setSelectedDurationId] = useState<string | null>(null);
+  const [customHours, setCustomHours] = useState(4);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
@@ -193,7 +195,36 @@ export default function ListingDetail() {
     return sum + (found?.price ?? 0);
   }, 0);
   const packagePrice = selectedPackage ? (Number(selectedPackage.price) || 0) : 0;
-  const grandTotal = (listing.sellingPrice ?? 0) + (extrasMode === "addons" ? extrasTotal : packagePrice);
+
+  // --- Duration-based pricing ---
+  const sp = Number(listing.sailingPrice ?? 0);
+  const ap = Number(listing.anchoragePrice ?? 0);
+  const hasDurationPricing = sp > 0;
+
+  type DurOpt = { id: string; label: string; sub: string; hours: number; price: number };
+  const durationOptions: DurOpt[] = [
+    ...(listing.hourlyEnabled && sp > 0 ? [{ id: "1h", label: "1 Hour", sub: "Sailing only", hours: 1, price: sp }] : []),
+    ...(sp > 0 && ap > 0 ? [{ id: "2h-sa", label: "2 Hours", sub: "1 Sailing + 1 Anchorage", hours: 2, price: sp + ap }] : []),
+    ...(sp > 0 ? [{ id: "2h-ss", label: "2 Hours", sub: "Sailing only", hours: 2, price: sp * 2 }] : []),
+    ...(sp > 0 && ap > 0 ? [{ id: "3h-ssa", label: "3 Hours", sub: "2 Sailing + 1 Anchorage", hours: 3, price: sp * 2 + ap }] : []),
+    ...(sp > 0 && ap > 0 ? [{ id: "3h-1515", label: "3 Hours", sub: "1.5 Sailing + 1.5 Anchorage", hours: 3, price: sp * 1.5 + ap * 1.5 }] : []),
+    ...(sp > 0 ? [{ id: "custom", label: "Custom", sub: "4+ hours", hours: 0, price: 0 }] : []),
+  ];
+
+  const effectiveDurationId = selectedDurationId ?? (durationOptions[0]?.id ?? null);
+
+  const durationPrice = (() => {
+    if (!hasDurationPricing || !effectiveDurationId) return listing.sellingPrice ?? 0;
+    if (effectiveDurationId === "custom") {
+      const sailH = ap > 0 ? customHours / 2 : customHours;
+      const ancH = ap > 0 ? customHours / 2 : 0;
+      return sailH * sp + ancH * ap;
+    }
+    return durationOptions.find(d => d.id === effectiveDurationId)?.price ?? listing.sellingPrice ?? 0;
+  })();
+
+  const basePrice = hasDurationPricing ? durationPrice : (listing.sellingPrice ?? 0);
+  const grandTotal = basePrice + (extrasMode === "addons" ? extrasTotal : packagePrice);
 
   // Pre-compute extras data for reuse in both mobile and desktop panels
   const extrasData = (() => {
@@ -215,12 +246,17 @@ export default function ListingDetail() {
         </button>
       </div>
 
-      {/* Price */}
-      <div className="pb-4 border-b border-border/50">
-        <div className="flex items-end gap-3 mb-2">
-          <span className="text-3xl font-bold text-primary tracking-tight">{formatPrice(listing.sellingPrice)}</span>
-          {hasOffer && <span className="text-lg text-muted-foreground line-through mb-0.5">{formatPrice(listing.offerPrice!)}</span>}
-        </div>
+      {/* Price + Duration Picker */}
+      <div className="pb-4 border-b border-border/50 space-y-4">
+        {/* Static base price (shown only when no duration pricing) */}
+        {!hasDurationPricing && (
+          <div className="flex items-end gap-3">
+            <span className="text-3xl font-bold text-primary tracking-tight">{formatPrice(listing.sellingPrice)}</span>
+            {hasOffer && <span className="text-lg text-muted-foreground line-through mb-0.5">{formatPrice(listing.offerPrice!)}</span>}
+          </div>
+        )}
+
+        {/* Per-hour rate pills */}
         <div className="flex flex-wrap gap-2">
           {listing.guestCapacity && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
@@ -228,19 +264,95 @@ export default function ListingDetail() {
               <span>Up to {listing.guestCapacity} guests</span>
             </div>
           )}
-          {listing.sailingPrice ? (
+          {sp > 0 && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
               <Waves className="w-3.5 h-3.5 text-blue-400" />
-              <span>Sailing ₹{listing.sailingPrice.toLocaleString('en-IN')}</span>
+              <span>Sailing ₹{sp.toLocaleString('en-IN')}/hr</span>
             </div>
-          ) : null}
-          {listing.anchoragePrice ? (
+          )}
+          {ap > 0 && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
               <Anchor className="w-3.5 h-3.5 text-teal-400" />
-              <span>Anchorage ₹{listing.anchoragePrice.toLocaleString('en-IN')}</span>
+              <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
             </div>
-          ) : null}
+          )}
         </div>
+
+        {/* Duration Picker */}
+        {hasDurationPricing && durationOptions.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Choose Trip Duration</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {durationOptions.map(opt => {
+                const isSelected = effectiveDurationId === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedDurationId(opt.id)}
+                    className={`text-left p-3 rounded-xl border transition-all ${
+                      isSelected
+                        ? "border-primary bg-primary/5 shadow-sm shadow-primary/10"
+                        : "border-border bg-secondary hover:border-primary/40"
+                    }`}
+                  >
+                    <p className={`text-sm font-bold leading-tight ${isSelected ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{opt.sub}</p>
+                    {opt.id !== "custom" && (
+                      <p className={`text-sm font-extrabold mt-1.5 ${isSelected ? "text-primary" : "text-foreground/80"}`}>
+                        ₹{opt.price.toLocaleString("en-IN")}
+                      </p>
+                    )}
+                    {opt.id === "custom" && (
+                      <p className="text-[11px] text-muted-foreground mt-1 italic">You choose hours</p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custom hours stepper */}
+            {effectiveDurationId === "custom" && (
+              <div className="bg-secondary rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold">Select Hours</p>
+                    <p className="text-xs text-muted-foreground">Minimum 4 hours</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setCustomHours(h => Math.max(4, h - 1))}
+                      className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-lg font-bold hover:border-primary/60 transition-colors disabled:opacity-40"
+                      disabled={customHours <= 4}
+                    >−</button>
+                    <span className="text-xl font-bold w-8 text-center">{customHours}</span>
+                    <button
+                      onClick={() => setCustomHours(h => h + 1)}
+                      className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-lg font-bold hover:border-primary/60 transition-colors"
+                    >+</button>
+                  </div>
+                </div>
+                {ap > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Split: {customHours / 2}h sailing + {customHours / 2}h anchorage
+                  </p>
+                )}
+                <div className="pt-1 border-t border-border flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Estimated price</span>
+                  <span className="text-lg font-bold text-primary">₹{durationPrice.toLocaleString("en-IN")}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Selected price display */}
+            {effectiveDurationId !== "custom" && (
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs text-muted-foreground">Trip price</span>
+                <span className="text-2xl font-bold text-primary">₹{durationPrice.toLocaleString("en-IN")}</span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Extras / Packages */}
@@ -344,7 +456,10 @@ export default function ListingDetail() {
               const found = linkedExtras.find(e => e.name === name);
               return { icon: found?.icon ?? "", name, price: found?.price !== undefined ? String(found.price) : "", description: found?.description ?? "", raw: JSON.stringify(found ?? { name }) };
             });
-            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: listing.sellingPrice ?? 0, offerPrice: listing.offerPrice ?? null, guests: 0, date: "", selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
+            const durLabel = effectiveDurationId === "custom"
+              ? `Custom ${customHours}h`
+              : durationOptions.find(d => d.id === effectiveDurationId)?.label ?? "";
+            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: "", duration: hasDurationPricing ? durLabel : undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
             navigate("/cart");
           }}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"

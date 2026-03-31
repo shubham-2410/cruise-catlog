@@ -1,6 +1,6 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users, Tag, TrendingUp } from "lucide-react";
+import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users, Tag, TrendingUp, Clock } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
@@ -195,6 +195,12 @@ export default function CartPage() {
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Yacht</p>
               <h2 className="font-semibold text-lg leading-tight">{cart.listingName}</h2>
+              {cart.duration && (
+                <div className="flex items-center gap-1.5 mt-1">
+                  <Clock className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-sm font-medium text-blue-700 dark:text-blue-400">{cart.duration}</span>
+                </div>
+              )}
               {cart.date && <p className="text-sm text-muted-foreground mt-1">📅 {cart.date}</p>}
               {guestCapacity && (
                 <div className="flex items-center gap-1.5 mt-1">

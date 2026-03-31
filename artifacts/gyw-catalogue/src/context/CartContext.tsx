@@ -22,6 +22,7 @@ export interface CartItem {
   offerPrice: number | null;
   guests: number;
   date: string;
+  duration?: string;
   selectedExtras: CartExtra[];
   selectedPackage: CartPackage | null;
   whatsappNumber: string;
