@@ -105,28 +105,28 @@ export function InquireModal({ onClose }: InquireModalProps) {
               </div>
             </div>
 
-            {/* Row 2: Date + Time — always stacked on their own row */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Date of Booking</label>
-                <input
-                  type="date"
-                  name="dateOfBooking"
-                  value={form.dateOfBooking}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-                />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Time</label>
-                <input
-                  type="time"
-                  name="time"
-                  value={form.time}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-                />
-              </div>
+            {/* Row 2: Date */}
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Date of Booking</label>
+              <input
+                type="date"
+                name="dateOfBooking"
+                value={form.dateOfBooking}
+                onChange={handleChange}
+                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+            </div>
+
+            {/* Row 3: Time */}
+            <div className="space-y-1">
+              <label className="text-sm font-medium">Time</label>
+              <input
+                type="time"
+                name="time"
+                value={form.time}
+                onChange={handleChange}
+                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
             </div>
 
             {/* Row 3: People + Budget */}
