@@ -195,27 +195,206 @@ export default function ListingDetail() {
   const packagePrice = selectedPackage ? (Number(selectedPackage.price) || 0) : 0;
   const grandTotal = (listing.sellingPrice ?? 0) + (extrasMode === "addons" ? extrasTotal : packagePrice);
 
+  // Pre-compute extras data for reuse in both mobile and desktop panels
+  const extrasData = (() => {
+    const extras = (listing.linkedExtraChargeables && listing.linkedExtraChargeables.length > 0)
+      ? listing.linkedExtraChargeables.map(e => ({ id: String(e.id), icon: e.icon, name: e.name, price: e.price, description: e.description }))
+      : (listing.extraChargeable && listing.extraChargeable.length > 0)
+        ? listing.extraChargeable.map(raw => { const p = parseExtraItem(raw); return { id: p.name, ...p }; })
+        : [];
+    return { extras, hasExtras: extras.length > 0, hasPackages: packages.length > 0 };
+  })();
+
+  const BookingPanel = () => (
+    <div className="space-y-5">
+      {/* Name + share */}
+      <div className="flex items-start gap-3">
+        <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground leading-tight flex-1">{listing.name}</h1>
+        <button onClick={handleCopyLink} title="Copy link to share" className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0 mt-1">
+          {copiedLink ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Share2 className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Price */}
+      <div className="pb-4 border-b border-border/50">
+        <div className="flex items-end gap-3 mb-2">
+          <span className="text-3xl font-bold text-primary tracking-tight">{formatPrice(listing.sellingPrice)}</span>
+          {hasOffer && <span className="text-lg text-muted-foreground line-through mb-0.5">{formatPrice(listing.offerPrice!)}</span>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {listing.guestCapacity && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
+              <Users className="w-3.5 h-3.5" />
+              <span>Up to {listing.guestCapacity} guests</span>
+            </div>
+          )}
+          {listing.sailingPrice ? (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
+              <Waves className="w-3.5 h-3.5 text-blue-400" />
+              <span>Sailing ₹{listing.sailingPrice.toLocaleString('en-IN')}</span>
+            </div>
+          ) : null}
+          {listing.anchoragePrice ? (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
+              <Anchor className="w-3.5 h-3.5 text-teal-400" />
+              <span>Anchorage ₹{listing.anchoragePrice.toLocaleString('en-IN')}</span>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Extras / Packages */}
+      {(extrasData.hasExtras || extrasData.hasPackages) && (() => {
+        const { extras, hasExtras, hasPackages } = extrasData;
+        const showToggle = hasExtras && hasPackages;
+        return (
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Enhance Your Experience</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {showToggle ? "Choose individual add-ons or a package — not both." : hasPackages ? "Add a package to your booking." : "Select the add-ons you'd like."}
+              </p>
+            </div>
+            {showToggle && (
+              <div className="flex rounded-xl border border-border overflow-hidden text-sm font-semibold w-full">
+                <button type="button" onClick={() => { setExtrasMode("addons"); setSelectedPackage(null); }}
+                  className={`flex-1 py-2 transition-colors ${extrasMode === "addons" ? "bg-amber-500 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                  🛒 Individual Add-ons {selectedExtras.length > 0 && extrasMode === "addons" && <span className="ml-1 text-xs">({selectedExtras.length})</span>}
+                </button>
+                <button type="button" onClick={() => { setExtrasMode("package"); setSelectedExtras([]); }}
+                  className={`flex-1 py-2 transition-colors ${extrasMode === "package" ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                  🎁 Package Deal {selectedPackage && extrasMode === "package" && <span className="ml-1 text-xs">✓</span>}
+                </button>
+              </div>
+            )}
+            {(extrasMode === "addons" || !hasPackages) && hasExtras && (
+              <ul className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {extras.map((item) => {
+                  const checked = selectedExtras.includes(item.name);
+                  return (
+                    <li key={item.id}>
+                      <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl border transition-all ${checked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border bg-secondary hover:border-amber-300'}`}>
+                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-background'}`}>
+                          {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+                        </div>
+                        <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {item.icon && <span className="text-base leading-none">{item.icon}</span>}
+                            <span className="text-sm font-semibold">{item.name}</span>
+                            {item.price && (
+                              <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                +₹{item.price}
+                              </span>
+                            )}
+                          </div>
+                          {item.description && <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>}
+                        </div>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {(extrasMode === "package" || !hasExtras) && hasPackages && (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {packages.map(pkg => {
+                  const isSelected = selectedPackage?.id === pkg.id;
+                  return (
+                    <button key={pkg.id} type="button" onClick={() => setSelectedPackage(isSelected ? null : pkg)}
+                      className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'border-accent bg-accent/5' : 'border-border bg-secondary hover:border-accent/50'}`}>
+                      <div className="flex items-start gap-3">
+                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${isSelected ? 'bg-accent border-accent' : 'border-muted-foreground/30'}`}>
+                          {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-sm">{pkg.name}</p>
+                          {pkg.description && <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{pkg.description}</p>}
+                          {pkg.includedItems?.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {pkg.includedItems.map((item: string, i: number) => (
+                                <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary font-semibold rounded-full border border-primary/20">{item}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <p className="font-bold text-primary text-sm flex-shrink-0">+₹{Number(pkg.price).toLocaleString("en-IN")}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Grand Total */}
+      <div className="flex items-center justify-between py-3 border-t border-border">
+        <span className="text-sm font-semibold text-muted-foreground">Total</span>
+        <span className="text-2xl font-bold text-primary">{formatPrice(grandTotal)}</span>
+      </div>
+
+      {/* CTA Buttons */}
+      <div className="flex flex-col gap-3">
+        <button
+          onClick={() => {
+            const linkedExtras = listing.linkedExtraChargeables ?? [];
+            const parsedExtras = selectedExtras.map(name => {
+              const found = linkedExtras.find(e => e.name === name);
+              return { icon: found?.icon ?? "", name, price: found?.price !== undefined ? String(found.price) : "", description: found?.description ?? "", raw: JSON.stringify(found ?? { name }) };
+            });
+            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: listing.sellingPrice ?? 0, offerPrice: listing.offerPrice ?? null, guests: 0, date: "", selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
+            navigate("/cart");
+          }}
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+        >
+          <ShoppingCart className="w-5 h-5" />
+          {selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}
+          <span className="ml-2 font-extrabold">({formatPrice(grandTotal)})</span>
+        </button>
+        <a
+          href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.` + (selectedExtras.length > 0 ? `\n\nExtra add-ons:\n${selectedExtras.map(e => `- ${e}`).join('\n')}` : ''))}
+          target="_blank" rel="noreferrer"
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] transition-all"
+        >
+          <MessageCircle className="w-5 h-5" />
+          {selectedExtras.length > 0 ? `Chat on WhatsApp (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : 'Chat on WhatsApp'}
+        </a>
+        {listing.paymentLink && (
+          <a href={listing.paymentLink} target="_blank" rel="noreferrer"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-xl font-semibold hover:bg-secondary/80 transition-colors">
+            <ExternalLink className="w-4 h-4" /> Secure Booking Link
+          </a>
+        )}
+        {listing.paymentQrUrl && (
+          <button onClick={() => setShowQr(true)}
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-xl font-semibold hover:bg-secondary/80 transition-colors">
+            <QrCode className="w-4 h-4 text-primary" /> View Payment QR
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Top Nav inside page */}
-      <div className="container mx-auto px-4 py-6">
+    <div className="min-h-screen bg-background pb-24 md:pb-8">
+      {/* Back link */}
+      <div className="container mx-auto px-4 py-5">
         <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to Fleet
         </Link>
       </div>
 
-      <div className="container mx-auto px-4 max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
-          {/* Left Column: Gallery */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-card border border-border shadow-lg">
+      <div className="container mx-auto px-4 max-w-7xl">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
+
+          {/* LEFT: Gallery + Content */}
+          <div className="md:col-span-7 space-y-5">
+            {/* Gallery */}
+            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-card border border-border shadow-lg">
               {displayImage ? (
-                <img 
-                  src={displayImage} 
-                  alt={listing.name} 
-                  className="w-full h-full object-cover"
-                />
+                <img src={displayImage} alt={listing.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                   <ImageIcon className="w-16 h-16 opacity-20" />
@@ -228,205 +407,49 @@ export default function ListingDetail() {
               )}
             </div>
 
-            {/* Thumbnail Strip */}
+            {/* Thumbnails */}
             {allImages.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2 snap-x-mandatory hide-scrollbar">
+              <div className="flex gap-3 overflow-x-auto pb-1 hide-scrollbar">
                 {allImages.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImage(idx)}
-                    className={`relative flex-shrink-0 w-24 aspect-[4/3] rounded-xl overflow-hidden snap-center transition-all ${activeImage === idx ? 'ring-2 ring-primary ring-offset-2 scale-95' : 'opacity-70 hover:opacity-100'}`}
-                  >
+                  <button key={idx} onClick={() => setActiveImage(idx)}
+                    className={`relative flex-shrink-0 w-20 md:w-24 aspect-[4/3] rounded-xl overflow-hidden transition-all ${activeImage === idx ? 'ring-2 ring-primary ring-offset-2 scale-95' : 'opacity-60 hover:opacity-100'}`}>
                     <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
             )}
-          </div>
 
-          {/* Right Column: Details & Actions */}
-          <div className="lg:col-span-5 flex flex-col">
-            <div className="bg-card rounded-3xl p-8 border border-border shadow-xl shadow-black/5 flex-grow">
-              <div className="flex items-center gap-3 mb-4">
-                <h1 className="text-4xl font-display font-bold text-foreground">{listing.name}</h1>
-                <button
-                  onClick={handleCopyLink}
-                  title="Copy link to share"
-                  className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
-                >
-                  {copiedLink ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Share2 className="w-5 h-5" />}
-                </button>
+            {/* Mobile booking panel — hidden on md+ */}
+            <div className="md:hidden bg-card rounded-2xl border border-border p-5">
+              <BookingPanel />
+            </div>
+
+            {/* Description */}
+            {listing.description && (
+              <div className="bg-card rounded-2xl border border-border p-5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground mb-3">About This Yacht</h3>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">{listing.description}</p>
               </div>
-              
-              <div className="mb-8 pb-8 border-b border-border/50">
-                <div className="flex items-end gap-3 mb-3">
-                  <span className="text-4xl font-bold text-primary tracking-tight">
-                    {formatPrice(listing.sellingPrice)}
-                  </span>
-                  {hasOffer && (
-                    <span className="text-xl text-muted-foreground line-through decoration-destructive/50 mb-1">
-                      {formatPrice(listing.offerPrice!)}
-                    </span>
-                  )}
-                </div>
-                {(listing.sailingPrice || listing.anchoragePrice) && (
-                  <div className="flex flex-wrap gap-3">
-                    {listing.sailingPrice ? (
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
-                        <Waves className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Sailing ₹{listing.sailingPrice.toLocaleString('en-IN')}</span>
-                      </div>
-                    ) : null}
-                    {listing.anchoragePrice ? (
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
-                        <Anchor className="w-3.5 h-3.5 text-teal-400" />
-                        <span>Anchorage ₹{listing.anchoragePrice.toLocaleString('en-IN')}</span>
-                      </div>
-                    ) : null}
-                  </div>
-                )}
+            )}
+
+            {/* Inclusions */}
+            {listing.inclusions && listing.inclusions.length > 0 && (
+              <div className="rounded-2xl border border-green-100 bg-green-50 dark:bg-green-950/20 dark:border-green-900/40 p-5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-3">What's Included</h3>
+                <ul className="space-y-2">
+                  {listing.inclusions.map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-sm text-green-900 dark:text-green-300">
+                      <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
+            )}
 
-              {listing.description && (
-                <div className="prose prose-sm sm:prose-base dark:prose-invert mb-6 text-muted-foreground">
-                  <p className="whitespace-pre-wrap leading-relaxed">{listing.description}</p>
-                </div>
-              )}
-
-              {/* Inclusions */}
-              {listing.inclusions && listing.inclusions.length > 0 && (
-                <div className="mb-6 rounded-2xl border border-green-100 bg-green-50 dark:bg-green-950/20 dark:border-green-900/40 p-5">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-3">What's Included</h3>
-                  <ul className="space-y-2">
-                    {listing.inclusions.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-green-900 dark:text-green-300">
-                        <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Extra Addons / Packages — mutually exclusive selection */}
-              {(() => {
-                const extras = (listing.linkedExtraChargeables && listing.linkedExtraChargeables.length > 0)
-                  ? listing.linkedExtraChargeables.map(e => ({ id: String(e.id), icon: e.icon, name: e.name, price: e.price, description: e.description }))
-                  : (listing.extraChargeable && listing.extraChargeable.length > 0)
-                    ? listing.extraChargeable.map(raw => { const p = parseExtraItem(raw); return { id: p.name, ...p }; })
-                    : [];
-                const hasExtras = extras.length > 0;
-                const hasPackages = packages.length > 0;
-                if (!hasExtras && !hasPackages) return null;
-                const showToggle = hasExtras && hasPackages;
-                return (
-                  <div className="mb-6 rounded-2xl border border-border bg-card p-5 space-y-4">
-                    {/* Section header */}
-                    <div>
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Enhance Your Experience</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {showToggle ? "Choose individual add-ons or a ready-made package — not both." : hasPackages ? "Add a package to your booking." : "Select the add-ons you'd like."}
-                      </p>
-                    </div>
-
-                    {/* Toggle (only when both exist) */}
-                    {showToggle && (
-                      <div className="flex rounded-xl border border-border overflow-hidden text-sm font-semibold w-full">
-                        <button
-                          type="button"
-                          onClick={() => { setExtrasMode("addons"); setSelectedPackage(null); }}
-                          className={`flex-1 py-2 transition-colors ${extrasMode === "addons" ? "bg-amber-500 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
-                        >
-                          🛒 Individual Add-ons {selectedExtras.length > 0 && extrasMode === "addons" && <span className="ml-1 text-xs">({selectedExtras.length})</span>}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setExtrasMode("package"); setSelectedExtras([]); }}
-                          className={`flex-1 py-2 transition-colors ${extrasMode === "package" ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
-                        >
-                          🎁 Package Deal {selectedPackage && extrasMode === "package" && <span className="ml-1 text-xs">✓</span>}
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Individual add-ons */}
-                    {(extrasMode === "addons" || !hasPackages) && hasExtras && (
-                      <ul className="space-y-2">
-                        {extras.map((item) => {
-                          const checked = selectedExtras.includes(item.name);
-                          return (
-                            <li key={item.id}>
-                              <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl border transition-all ${checked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border bg-secondary hover:border-amber-300'}`}>
-                                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-background'}`}>
-                                  {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                                </div>
-                                <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    {item.icon && <span className="text-base leading-none">{item.icon}</span>}
-                                    <span className="text-sm font-semibold">{item.name}</span>
-                                    {item.price && (
-                                      <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                        +₹{item.price}
-                                      </span>
-                                    )}
-                                  </div>
-                                  {item.description && (
-                                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                                  )}
-                                </div>
-                              </label>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-
-                    {/* Packages */}
-                    {(extrasMode === "package" || !hasExtras) && hasPackages && (
-                      <div className="space-y-3">
-                        {packages.map(pkg => {
-                          const isSelected = selectedPackage?.id === pkg.id;
-                          return (
-                            <button
-                              key={pkg.id}
-                              type="button"
-                              onClick={() => setSelectedPackage(isSelected ? null : pkg)}
-                              className={`w-full text-left p-4 rounded-xl border transition-all ${isSelected ? 'bg-accent/15 border-accent shadow-sm' : 'bg-secondary border-border hover:border-accent/50'}`}
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${isSelected ? 'bg-accent border-accent' : 'border-muted-foreground/30'}`}>
-                                      {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
-                                    </div>
-                                    <p className="font-semibold text-sm">{pkg.name}</p>
-                                  </div>
-                                  {pkg.description && <p className="text-xs text-muted-foreground mt-1 ml-6 leading-tight">{pkg.description}</p>}
-                                  {pkg.includedItems?.length > 0 && (
-                                    <div className="flex flex-wrap gap-1.5 mt-2 ml-6">
-                                      {pkg.includedItems.map((item: string, i: number) => (
-                                        <span key={i} className="text-xs px-2.5 py-1 bg-primary/10 text-primary font-semibold rounded-full border border-primary/20">{item}</span>
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="text-right flex-shrink-0 ml-2">
-                                  <p className="font-bold text-primary text-sm">+₹{Number(pkg.price).toLocaleString("en-IN")}</p>
-                                  {isSelected && <span className="text-xs text-accent-foreground font-medium">✓ Selected</span>}
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
+              {/* Hourly Slots */}
               {listing.hourlyEnabled && listing.hourlySlots && listing.hourlySlots.length > 0 && (
-                <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-5">
+                <div className="rounded-2xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-5">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-blue-500" />
@@ -436,12 +459,10 @@ export default function ListingDetail() {
                       <span className="text-sm font-bold text-blue-700 dark:text-blue-400">₹{listing.sailingPrice.toLocaleString('en-IN')} / hr</span>
                     )}
                   </div>
-                  <p className="text-xs text-blue-600 dark:text-blue-400 mb-3">Book a 1-hour slot on this yacht:</p>
                   <div className="flex flex-wrap gap-2">
                     {listing.hourlySlots.map((slot, idx) => (
                       <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-xs font-medium text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                        <Clock className="w-3 h-3" />
-                        {slot}
+                        <Clock className="w-3 h-3" /> {slot}
                       </div>
                     ))}
                   </div>
@@ -449,113 +470,43 @@ export default function ListingDetail() {
               )}
 
               {/* Social & Media Links */}
-              <div className="flex flex-wrap gap-3 mb-10">
-                {listing.videoUrl && (
-                  <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary text-secondary-foreground text-sm font-medium hover:bg-secondary/80 transition-colors">
-                    <PlayCircle className="w-4 h-4 text-primary" /> Watch Video
-                  </a>
-                )}
-                {listing.reelUrls && listing.reelUrls.filter(Boolean).map((url, idx) => (
-                  <a key={idx} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
-                    <Instagram className="w-4 h-4" /> {listing.reelUrls!.filter(Boolean).length > 1 ? `Reel ${idx + 1}` : "Instagram Reel"}
-                  </a>
-                ))}
-                {listing.instagramUrl && (
-                  <a href={listing.instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
-                    <Instagram className="w-4 h-4" /> View Profile
-                  </a>
-                )}
-                {listing.youtubeUrl && (
-                  <a href={listing.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400 text-sm font-medium hover:opacity-80 transition-opacity">
-                    <Youtube className="w-4 h-4" /> YouTube
-                  </a>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col gap-4 mt-auto">
-                {/* Add to Cart */}
-                <button
-                  onClick={() => {
-                    const linkedExtras = listing.linkedExtraChargeables ?? [];
-                    const parsedExtras = selectedExtras.map(name => {
-                      const found = linkedExtras.find(e => e.name === name);
-                      const price = found?.price !== undefined && found?.price !== null ? String(found.price) : "";
-                      return {
-                        icon: found?.icon ?? "",
-                        name,
-                        price,
-                        description: found?.description ?? "",
-                        raw: JSON.stringify(found ?? { name }),
-                      };
-                    });
-                    addToCart({
-                      listingId: listing.id,
-                      listingName: listing.name,
-                      sellingPrice: listing.sellingPrice ?? 0,
-                      offerPrice: listing.offerPrice ?? null,
-                      guests: 0,
-                      date: "",
-                      selectedExtras: extrasMode === "addons" ? parsedExtras : [],
-                      selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null,
-                      whatsappNumber: listing.whatsappNumber ?? "",
-                      paymentQrUrl: listing.paymentQrUrl ?? "",
-                      paymentLink: listing.paymentLink ?? "",
-                    });
-                    navigate("/cart");
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
-                >
-                  <ShoppingCart className="w-5 h-5" />
-                  <span>
-                    {selectedExtras.length > 0
-                      ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}`
-                      : "Add to Cart"
-                    }
-                  </span>
-                  <span className="ml-3 font-extrabold">({formatPrice(grandTotal)})</span>
-                </button>
-
-                <a 
-                  href={getWhatsAppLink(
-                    listing.whatsappNumber,
-                    `Hi, I'm interested in booking the ${listing.name}.` +
-                    (selectedExtras.length > 0
-                      ? `\n\nExtra add-ons I'm interested in:\n${selectedExtras.map(e => `- ${e}`).join('\n')}`
-                      : '')
+              {(listing.videoUrl || listing.reelUrls?.length || listing.instagramUrl || listing.youtubeUrl) && (
+                <div className="flex flex-wrap gap-2">
+                  {listing.videoUrl && (
+                    <a href={listing.videoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary text-secondary-foreground text-sm font-medium hover:bg-secondary/80 transition-colors">
+                      <PlayCircle className="w-4 h-4 text-primary" /> Watch Video
+                    </a>
                   )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] hover:-translate-y-0.5 transition-all"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  {selectedExtras.length > 0 ? `Chat on WhatsApp (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : 'Chat on WhatsApp'}
-                </a>
+                  {listing.reelUrls?.filter(Boolean).map((url, idx) => (
+                    <a key={idx} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                      <Instagram className="w-4 h-4" /> {listing.reelUrls!.filter(Boolean).length > 1 ? `Reel ${idx + 1}` : "Instagram Reel"}
+                    </a>
+                  ))}
+                  {listing.instagramUrl && (
+                    <a href={listing.instagramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                      <Instagram className="w-4 h-4" /> View Profile
+                    </a>
+                  )}
+                  {listing.youtubeUrl && (
+                    <a href={listing.youtubeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400 text-sm font-medium hover:opacity-80 transition-opacity">
+                      <Youtube className="w-4 h-4" /> YouTube
+                    </a>
+                  )}
+                </div>
+              )}
+          </div>
+          {/* End left column */}
 
-                {listing.paymentLink && (
-                  <a 
-                    href={listing.paymentLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:-translate-y-0.5 transition-all"
-                  >
-                    <ExternalLink className="w-5 h-5" /> Secure Booking Link
-                  </a>
-                )}
-
-                {listing.paymentQrUrl && (
-                  <button 
-                    onClick={() => setShowQr(true)}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-secondary text-secondary-foreground rounded-xl font-bold hover:bg-secondary/80 transition-colors"
-                  >
-                    <QrCode className="w-5 h-5 text-primary" /> View Payment QR
-                  </button>
-                )}
-              </div>
+          {/* RIGHT: Sticky booking panel — desktop/tablet only */}
+          <div className="hidden md:block md:col-span-5">
+            <div className="md:sticky md:top-24 bg-card rounded-3xl border border-border shadow-xl p-6">
+              <BookingPanel />
             </div>
           </div>
+
         </div>
       </div>
+
 
       {/* QR Code Modal */}
       <AnimatePresence>
