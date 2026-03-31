@@ -3,9 +3,10 @@ import { useLocation } from "wouter";
 import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
-function ExtrasCarousel({ extras, selectedNames, onAdd }: {
+function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
   extras: CartExtra[];
   selectedNames: Set<string>;
+  pkgIncludedNames: Set<string>;
   onAdd: (e: CartExtra) => void;
 }) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -85,26 +86,30 @@ function ExtrasCarousel({ extras, selectedNames, onAdd }: {
       <div ref={trackRef} className="flex gap-3 w-max will-change-transform">
       {items.map((extra, i) => {
         const isAdded = selectedNames.has(extra.name);
+        const inPackage = pkgIncludedNames.has(extra.name);
+        const disabled = isAdded || inPackage;
         return (
           <div
             key={`${extra.name}-${i}`}
-            onClick={() => { if (!isAdded && dragDist.current < 8) onAdd(extra); }}
-            className={`flex-shrink-0 w-32 bg-secondary rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all ${!isAdded ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : ""}`}
+            onClick={() => { if (!disabled && dragDist.current < 8) onAdd(extra); }}
+            className={`flex-shrink-0 w-32 rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all ${inPackage ? "bg-primary/5 opacity-70" : "bg-secondary"} ${!disabled ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : ""}`}
           >
             {extra.icon
               ? <span className="text-3xl leading-none">{extra.icon}</span>
               : <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-4 h-4 text-primary" /></div>
             }
             <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
-            {extra.price && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
+            {extra.price && !inPackage && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
             <div
               className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold text-center pointer-events-none ${
-                isAdded
-                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                  : "bg-primary text-primary-foreground"
+                inPackage
+                  ? "bg-primary/15 text-primary"
+                  : isAdded
+                    ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                    : "bg-primary text-primary-foreground"
               }`}
             >
-              {isAdded ? "✓ Added" : "+ Add"}
+              {inPackage ? "🎁 In package" : isAdded ? "✓ Added" : "+ Add"}
             </div>
           </div>
         );
@@ -384,6 +389,13 @@ export default function CartPage() {
             <ExtrasCarousel
               extras={suggestedExtras}
               selectedNames={new Set(cart.selectedExtras.map(e => e.name))}
+              pkgIncludedNames={new Set(
+                cart.selectedPackage
+                  ? suggestedExtras
+                      .filter(e => cart.selectedPackage!.includedItems.some(item => item.toLowerCase().includes(e.name.toLowerCase())))
+                      .map(e => e.name)
+                  : []
+              )}
               onAdd={toggleExtra}
             />
           </div>
