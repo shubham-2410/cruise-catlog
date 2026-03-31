@@ -1,7 +1,6 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
 import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
 
 function ExtrasCarousel({ extras, selectedNames, onAdd }: {
@@ -124,18 +123,10 @@ function parseExtra(raw: string): CartExtra {
 }
 
 export default function CartPage() {
-  const { cart, updateCart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
+  const { cart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
   const [, navigate] = useLocation();
-  const [sending, setSending] = useState(false);
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
-  const [inquiryWhatsapp, setInquiryWhatsapp] = useState("");
-
-  useEffect(() => {
-    fetch("/api/payment-settings")
-      .then(r => r.json())
-      .then(s => { if (s?.inquiryWhatsapp) setInquiryWhatsapp(s.inquiryWhatsapp); })
-      .catch(() => {});
-  }, []);
+  const [guestCapacity, setGuestCapacity] = useState<number | null>(null);
 
   useEffect(() => {
     if (!cart) return;
@@ -143,6 +134,7 @@ export default function CartPage() {
       try {
         const res = await fetch(`/api/listings/${cart.listingId}`);
         const listing = await res.json();
+        if (listing?.guestCapacity) setGuestCapacity(listing.guestCapacity);
         const linked: any[] = listing?.linkedExtraChargeables ?? [];
         setSuggestedExtras(
           linked.map((e: any): CartExtra => ({
@@ -171,35 +163,6 @@ export default function CartPage() {
 
   const fmt = (n: number) => n.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
-  const handleWhatsApp = async () => {
-    // Build URL & open BEFORE async calls so popup blocker doesn't suppress it
-    const extrasText = cart.selectedExtras.length
-      ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
-      : "";
-    const discount = cart.offerPrice && cart.offerPrice > cart.sellingPrice
-      ? `\nOffer Price: ₹${cart.sellingPrice.toLocaleString("en-IN")} (was ₹${cart.offerPrice.toLocaleString("en-IN")})`
-      : `\nPrice: ₹${cart.sellingPrice.toLocaleString("en-IN")}`;
-    const msg = `Hi! I'd like to book the *${cart.listingName}*.${discount}${extrasText}${cart.selectedExtras.length ? `\n\nTotal (incl. add-ons): ₹${grandTotal.toLocaleString("en-IN")}` : ""}\n\nDate: ${cart.date || "TBD"}\nGuests: ${cart.guests || "TBD"}`;
-    const phone = (inquiryWhatsapp || cart.whatsappNumber || "").replace(/\D/g, "");
-    if (phone) window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
-
-    setSending(true);
-    try {
-      await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: "WhatsApp Cart Inquiry",
-          phone: phone || "N/A",
-          dateOfBooking: cart.date || "",
-          numberOfPeople: cart.guests || null,
-          extraNote: msg,
-        }),
-      });
-    } catch {}
-    setSending(false);
-  };
-
   return (
     <div className="min-h-screen bg-background pb-32">
       <div className="max-w-lg mx-auto px-4 pt-6">
@@ -216,22 +179,12 @@ export default function CartPage() {
               <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Yacht</p>
               <h2 className="font-semibold text-lg leading-tight">{cart.listingName}</h2>
               {cart.date && <p className="text-sm text-muted-foreground mt-1">📅 {cart.date}</p>}
-              <div className="flex items-center gap-2 mt-1">
-                <Users className="w-3.5 h-3.5 text-muted-foreground" />
-                <input
-                  type="number"
-                  min={1}
-                  max={200}
-                  value={cart.guests || ""}
-                  placeholder="Add guests"
-                  onChange={e => {
-                    const v = parseInt(e.target.value);
-                    updateCart({ guests: isNaN(v) || v < 1 ? 0 : v });
-                  }}
-                  className="w-20 text-sm px-2 py-0.5 rounded-lg border border-border bg-background focus:ring-1 focus:ring-primary outline-none"
-                />
-                <span className="text-sm text-muted-foreground">guests</span>
-              </div>
+              {guestCapacity && (
+                <div className="flex items-center gap-1.5 mt-1">
+                  <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Capacity: <span className="font-medium text-foreground">{guestCapacity} guests</span></span>
+                </div>
+              )}
             </div>
             <div className="text-right flex-shrink-0">
               {cart.offerPrice && cart.offerPrice > cart.sellingPrice && (
@@ -292,14 +245,6 @@ export default function CartPage() {
             className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors shadow-md"
           >
             Proceed to Booking <ArrowRight className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleWhatsApp}
-            disabled={sending}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors"
-          >
-            <FaWhatsapp className="w-4 h-4" />
-            {sending ? "Sending..." : "Send Enquiry via WhatsApp"}
           </button>
           <button onClick={clearCart} className="text-sm text-muted-foreground hover:text-destructive transition-colors text-center py-2">
             Clear cart
