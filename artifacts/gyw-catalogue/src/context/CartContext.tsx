@@ -23,6 +23,7 @@ export interface CartItem {
   guests: number;
   date: string;
   duration?: string;
+  tripTime?: string;
   selectedExtras: CartExtra[];
   selectedPackage: CartPackage | null;
   whatsappNumber: string;

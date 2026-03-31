@@ -41,7 +41,7 @@ export default function BookingPage() {
   const [visibleCoupons, setVisibleCoupons] = useState<Coupon[]>([]);
   const [paySettings, setPaySettings] = useState<PaymentSettings | null>(null);
   const [bookingDate, setBookingDate] = useState(cart?.date || "");
-  const [tripTime, setTripTime] = useState("");
+  const [tripTime, setTripTime] = useState(cart?.tripTime || "");
   const [guestCount, setGuestCount] = useState<string>(cart?.guests ? String(cart.guests) : "");
   const [guestError, setGuestError] = useState("");
   const [maxGuests, setMaxGuests] = useState<number | null>(null);
@@ -238,43 +238,28 @@ export default function BookingPage() {
               className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
             />
           </div>
-          {(() => {
-            const slots: string[] = (() => { try { return JSON.parse(paySettings?.timeSlots || "[]"); } catch { return []; } })();
-            const isOneHour = cart?.duration === "1h";
-            if (isOneHour && slots.length > 0) {
-              return (
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">⏰</span>
-                  <select
-                    value={tripTime}
-                    onChange={e => setTripTime(e.target.value)}
-                    className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
-                  >
-                    <option value="">Select trip start time</option>
-                    {slots.map(s => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-              );
-            }
-            return (
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">⏰</span>
-                <input
-                  type="time"
-                  value={tripTime}
-                  onChange={e => setTripTime(e.target.value)}
-                  className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
-                />
-                {!tripTime && (
-                  <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none select-none">
-                    Trip start time
-                  </span>
-                )}
-              </div>
-            );
-          })()}
+          {cart?.tripTime ? (
+            <div className="flex items-center gap-2 h-11 pl-3 pr-4 rounded-xl bg-secondary border border-transparent text-sm">
+              <span className="text-base">⏰</span>
+              <span className="font-medium">{cart.tripTime}</span>
+              <span className="text-xs text-muted-foreground ml-1">(pre-selected slot)</span>
+            </div>
+          ) : (
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">⏰</span>
+              <input
+                type="time"
+                value={tripTime}
+                onChange={e => setTripTime(e.target.value)}
+                className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
+              />
+              {!tripTime && (
+                <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none select-none">
+                  Trip start time
+                </span>
+              )}
+            </div>
+          )}
           <div>
             <div className="relative">
               <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />

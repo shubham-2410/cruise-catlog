@@ -131,6 +131,7 @@ export default function ListingDetail() {
   const [customHours, setCustomHours] = useState(4);
   const [tripDate, setTripDate] = useState("");
   const [dateFocused, setDateFocused] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
@@ -341,6 +342,35 @@ export default function ListingDetail() {
               })}
             </div>
 
+            {/* 1-Hour slot picker */}
+            {effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0 && (
+              <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Select Start Slot</p>
+                <div className="flex flex-wrap gap-2">
+                  {listing.hourlySlots.map((slot: string) => {
+                    const active = selectedSlot === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setSelectedSlot(active ? null : slot)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                          active
+                            ? "bg-accent text-accent-foreground border-accent shadow-sm"
+                            : "bg-background border-border text-foreground hover:border-accent/50"
+                        }`}
+                      >
+                        🕐 {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!selectedSlot && (
+                  <p className="text-xs text-amber-500 flex items-center gap-1">⚠ Please select a time slot to continue</p>
+                )}
+              </div>
+            )}
+
             {/* Custom hours stepper */}
             {effectiveDurationId === "custom" && (
               <div className="bg-secondary rounded-xl p-4 space-y-3">
@@ -523,7 +553,9 @@ export default function ListingDetail() {
             const durLabel = effectiveDurationId === "custom"
               ? `Custom ${customHours}h`
               : durationOptions.find(d => d.id === effectiveDurationId)?.label ?? "";
-            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: tripDate, duration: hasDurationPricing ? durLabel : undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
+            const needsSlot = effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0;
+            if (needsSlot && !selectedSlot) return;
+            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: tripDate, duration: hasDurationPricing ? durLabel : undefined, tripTime: selectedSlot ?? undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
             navigate("/cart");
           }}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
