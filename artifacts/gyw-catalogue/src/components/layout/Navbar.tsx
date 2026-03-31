@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone, LogOut, LayoutDashboard } from "lucide-react";
+import { Shield, Share2, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut, LayoutDashboard } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
@@ -95,7 +95,7 @@ export function Navbar() {
               className="text-muted-foreground hover:text-primary transition-colors"
               title="My Bookings"
             >
-              <BookMarked className="w-6 h-6 sm:w-6 sm:h-6" />
+              <Ticket className="w-6 h-6 sm:w-6 sm:h-6" />
             </button>
 
             <button
