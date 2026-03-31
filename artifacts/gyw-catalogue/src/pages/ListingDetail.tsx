@@ -239,12 +239,36 @@ export default function ListingDetail() {
 
   const BookingPanel = () => (
     <div className="space-y-5">
-      {/* Name + share */}
-      <div className="flex items-start gap-3">
-        <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground leading-tight flex-1">{listing.name}</h1>
-        <button onClick={handleCopyLink} title="Copy link to share" className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0 mt-1">
-          {copiedLink ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Share2 className="w-5 h-5" />}
-        </button>
+      {/* Name + share + labels */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-start gap-3">
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground leading-tight flex-1">{listing.name}</h1>
+          <button onClick={handleCopyLink} title="Copy link to share" className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0 mt-1">
+            {copiedLink ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : <Share2 className="w-5 h-5" />}
+          </button>
+        </div>
+        {listing.guestCapacity && (
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Users className="w-4 h-4 flex-shrink-0" />
+            <span>Up to {listing.guestCapacity} guests</span>
+          </div>
+        )}
+        {(sp > 0 || ap > 0) && (
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            {sp > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Waves className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <span>Sailing ₹{sp.toLocaleString('en-IN')}/hr</span>
+              </span>
+            )}
+            {ap > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Anchor className="w-4 h-4 text-teal-400 flex-shrink-0" />
+                <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Price + Duration Picker */}
@@ -256,32 +280,6 @@ export default function ListingDetail() {
             {hasOffer && <span className="text-lg text-muted-foreground line-through mb-0.5">{formatPrice(listing.offerPrice!)}</span>}
           </div>
         )}
-
-        {/* Per-hour rate pills */}
-        <div className="flex flex-col gap-1">
-          {listing.guestCapacity && (
-            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Users className="w-4 h-4 flex-shrink-0" />
-              <span>Up to {listing.guestCapacity} guests</span>
-            </div>
-          )}
-          {(sp > 0 || ap > 0) && (
-            <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              {sp > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <Waves className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                  <span>Sailing ₹{sp.toLocaleString('en-IN')}/hr</span>
-                </span>
-              )}
-              {ap > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <Anchor className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                  <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
-                </span>
-              )}
-            </div>
-          )}
-        </div>
 
         {/* Trip Date */}
         <div className="space-y-1.5">
