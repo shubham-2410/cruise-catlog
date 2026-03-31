@@ -129,6 +129,7 @@ export default function ListingDetail() {
   const [extrasMode, setExtrasMode] = useState<"addons" | "package">("addons");
   const [selectedDurationId, setSelectedDurationId] = useState<string | null>(null);
   const [customHours, setCustomHours] = useState(4);
+  const [tripDate, setTripDate] = useState("");
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
@@ -276,6 +277,18 @@ export default function ListingDetail() {
               <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
             </div>
           )}
+        </div>
+
+        {/* Trip Date */}
+        <div className="space-y-1.5">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
+          <input
+            type="date"
+            value={tripDate}
+            min={new Date().toISOString().split("T")[0]}
+            onChange={e => setTripDate(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+          />
         </div>
 
         {/* Duration Picker */}
@@ -460,7 +473,7 @@ export default function ListingDetail() {
             const durLabel = effectiveDurationId === "custom"
               ? `Custom ${customHours}h`
               : durationOptions.find(d => d.id === effectiveDurationId)?.label ?? "";
-            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: "", duration: hasDurationPricing ? durLabel : undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
+            addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: tripDate, duration: hasDurationPricing ? durLabel : undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
             navigate("/cart");
           }}
           className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
