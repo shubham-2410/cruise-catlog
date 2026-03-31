@@ -142,17 +142,15 @@ export function ListingCard({ listing }: ListingCardProps) {
                     <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
                     <span className="text-sm text-muted-foreground font-medium">/hr</span>
                   </div>
-                ) : hasSailing ? (
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-primary">{formatPrice(min2hPrice)}</span>
-                    <span className="text-sm text-muted-foreground font-medium">/2hrs</span>
-                  </div>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl font-bold text-primary">
-                      {formatPrice(listing.sellingPrice)}
-                    </span>
-                    {hasOffer && (
+                  <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-bold text-primary">
+                        {formatPrice(hasSailing ? min2hPrice : listing.sellingPrice)}
+                      </span>
+                      <span className="text-sm text-muted-foreground font-medium">/2hrs</span>
+                    </div>
+                    {hasOffer && !hasSailing && (
                       <span className="text-sm text-muted-foreground line-through decoration-destructive/50">
                         {formatPrice(listing.offerPrice!)}
                       </span>
