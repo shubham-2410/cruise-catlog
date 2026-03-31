@@ -38,7 +38,7 @@ async function sendUnlockEmail(settings: typeof paymentSettingsTable.$inferSelec
     from: adminEmail,
     to: adminEmail,
     subject: "GYB Catalogue — Admin Account Locked",
-    text: `Your admin account has been locked after ${MAX_FAILED_ATTEMPTS} failed login attempts.\n\nClick the link below to unlock and optionally reset your password:\n\n${unlockUrl}\n\nThis link is valid for 1 hour.`,
+    text: `Your admin account has been locked after ${MAX_FAILED_ATTEMPTS} failed login attempts.\n\nClick the link below to unlock and optionally reset your password:\n\n${unlockUrl}\n\nThis link is valid for 1 day.`,
     html: `
       <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px">
         <h2 style="color:#dc2626;margin-bottom:4px">⚠️ Admin Account Locked</h2>
@@ -46,7 +46,7 @@ async function sendUnlockEmail(settings: typeof paymentSettingsTable.$inferSelec
         <p>Click the button below to unlock your account and optionally set a new password:</p>
         <a href="${unlockUrl}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Unlock My Account</a>
         <p style="color:#64748b;font-size:13px">Or copy this link: <br/><code style="font-size:12px">${unlockUrl}</code></p>
-        <p style="color:#94a3b8;font-size:12px;margin-top:16px">This link expires in 1 hour.</p>
+        <p style="color:#94a3b8;font-size:12px;margin-top:16px">This link expires in 1 day.</p>
       </div>`,
   });
 }
@@ -239,7 +239,7 @@ router.post("/admin/verify", async (req, res) => {
 
     // Check if locked
     if (settings.adminLockedAt) {
-      const lockExpiry = new Date(settings.adminLockedAt.getTime() + 60 * 60 * 1000);
+      const lockExpiry = new Date(settings.adminLockedAt.getTime() + 24 * 60 * 60 * 1000);
       if (new Date() < lockExpiry) {
         res.status(423).json({ error: "locked", message: "Account locked. Check your admin email for the unlock link." });
         return;
@@ -305,8 +305,8 @@ router.post("/admin/unlock", async (req, res) => {
       res.status(400).json({ error: "Invalid or expired unlock token" });
       return;
     }
-    // Check token hasn't expired (1 hour)
-    if (settings.adminLockedAt && new Date() > new Date(settings.adminLockedAt.getTime() + 60 * 60 * 1000)) {
+    // Check token hasn't expired (1 day)
+    if (settings.adminLockedAt && new Date() > new Date(settings.adminLockedAt.getTime() + 24 * 60 * 60 * 1000)) {
       res.status(400).json({ error: "Unlock token has expired" });
       return;
     }
