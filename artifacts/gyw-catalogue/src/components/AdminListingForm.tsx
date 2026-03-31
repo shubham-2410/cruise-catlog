@@ -188,8 +188,8 @@ export function AdminListingForm({
       anchoragePrice: null,
       hourlyEnabled: false,
       hourlyPrice: null,
-      slotStartTime: "",
-      slotEndTime: "",
+      slotStartTime: "06:00",
+      slotEndTime: "16:00",
       slotsOnlineEnabled: false,
       videoUrl: "",
       whatsappNumber: "",
@@ -239,8 +239,8 @@ export function AdminListingForm({
         anchoragePrice: listing.anchoragePrice ?? null,
         hourlyEnabled: listing.hourlyEnabled ?? false,
         hourlyPrice: listing.hourlyPrice ?? null,
-        slotStartTime: listing.slotStartTime ?? "",
-        slotEndTime: listing.slotEndTime ?? "",
+        slotStartTime: listing.slotStartTime ?? "06:00",
+        slotEndTime: listing.slotEndTime ?? "16:00",
         slotsOnlineEnabled: listing.slotsOnlineEnabled ?? false,
       });
       const existingInclusions = listing.inclusions ?? [];
