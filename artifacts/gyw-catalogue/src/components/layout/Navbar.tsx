@@ -1,5 +1,5 @@
-import { useLocation } from "wouter";
-import { Shield, Share, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { Shield, Share, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut, LayoutDashboard } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect, useRef } from "react";
@@ -124,13 +124,18 @@ export function Navbar() {
             </button>
 
             {isAuthenticated ? (
-              <button
-                onClick={() => { logout(); navigate("/"); }}
-                className="text-muted-foreground hover:text-destructive transition-colors"
-                title="Logout"
-              >
-                <LogOut className="w-6 h-6" />
-              </button>
+              <div className="flex items-center gap-4">
+                <Link href="/admin" className="text-accent hover:text-accent/80 transition-colors" title="Dashboard">
+                  <LayoutDashboard className="w-6 h-6" />
+                </Link>
+                <button
+                  onClick={() => { logout(); navigate("/"); }}
+                  className="text-muted-foreground hover:text-destructive transition-colors"
+                  title="Logout"
+                >
+                  <LogOut className="w-6 h-6" />
+                </button>
+              </div>
             ) : (
               <button onClick={handleAdminClick} className="text-muted-foreground hover:text-primary transition-colors">
                 <Shield className="w-6 h-6 sm:w-6 sm:h-6" />
