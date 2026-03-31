@@ -240,7 +240,7 @@ export default function CartPage() {
                   {savings > 0 && (
                     <p className="mt-2.5 text-xs font-bold text-green-700 dark:text-green-400 flex items-center gap-1">
                       <span>🏷️</span>
-                      <span>You save {fmt(savings)} vs buying individually</span>
+                      <span>You save {fmt(savings)}</span>
                     </p>
                   )}
                 </div>
