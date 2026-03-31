@@ -1,6 +1,6 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Search, Share2, Check, Phone } from "lucide-react";
+import { Search, Share, Check, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -46,7 +46,7 @@ export default function HomePage() {
           className="sm:hidden absolute top-3 right-3 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30 transition-colors"
           title="Share"
         >
-          {copied ? <Check className="w-5 h-5 text-green-400" /> : <Share2 className="w-5 h-5" />}
+          {copied ? <Check className="w-5 h-5 text-green-400" /> : <Share className="w-5 h-5" />}
         </button>
 
         {/* Mobile phone numbers — centred in the top row (share btn is top-right) */}

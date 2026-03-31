@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Shield, Share2, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut, LayoutDashboard } from "lucide-react";
+import { Shield, Share, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut, LayoutDashboard } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
@@ -103,7 +103,7 @@ export function Navbar() {
               className="hidden sm:block text-muted-foreground hover:text-primary transition-colors"
               title="Copy catalog URL"
             >
-              {copied ? <Check className="w-6 h-6 text-green-500" /> : <Share2 className="w-6 h-6" />}
+              {copied ? <Check className="w-6 h-6 text-green-500" /> : <Share className="w-6 h-6" />}
             </button>
             {isAuthenticated ? (
               <div className="flex items-center gap-5">
