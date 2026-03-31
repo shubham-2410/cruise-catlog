@@ -258,29 +258,27 @@ export default function ListingDetail() {
         )}
 
         {/* Per-hour rate pills */}
-        <div className="flex flex-col gap-1.5 items-start">
+        <div className="flex flex-col gap-1">
           {listing.guestCapacity && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1 whitespace-nowrap">
-              <Users className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>{listing.guestCapacity} guests</span>
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Users className="w-4 h-4 flex-shrink-0" />
+              <span>Up to {listing.guestCapacity} guests</span>
             </div>
           )}
           {(sp > 0 || ap > 0) && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1 whitespace-nowrap">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
               {sp > 0 && (
-                <>
-                  <Waves className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
-                  <span>₹{sp.toLocaleString('en-IN')}</span>
-                </>
+                <span className="flex items-center gap-1.5">
+                  <Waves className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                  <span>Sailing ₹{sp.toLocaleString('en-IN')}/hr</span>
+                </span>
               )}
-              {sp > 0 && ap > 0 && <span className="text-muted-foreground/40">·</span>}
               {ap > 0 && (
-                <>
-                  <Anchor className="w-3.5 h-3.5 text-teal-400 flex-shrink-0" />
-                  <span>₹{ap.toLocaleString('en-IN')}</span>
-                </>
+                <span className="flex items-center gap-1.5">
+                  <Anchor className="w-4 h-4 text-teal-400 flex-shrink-0" />
+                  <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
+                </span>
               )}
-              <span className="text-muted-foreground/60">/hr</span>
             </div>
           )}
         </div>
