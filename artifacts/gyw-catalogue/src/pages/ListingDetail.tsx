@@ -327,8 +327,9 @@ export default function ListingDetail() {
                     >−</button>
                     <span className="text-xl font-bold w-8 text-center">{customHours}</span>
                     <button
-                      onClick={() => setCustomHours(h => h + 1)}
-                      className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-lg font-bold hover:border-primary/60 transition-colors"
+                      onClick={() => setCustomHours(h => Math.min(12, h + 1))}
+                      className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-lg font-bold hover:border-primary/60 transition-colors disabled:opacity-40"
+                      disabled={customHours >= 12}
                     >+</button>
                   </div>
                 </div>
