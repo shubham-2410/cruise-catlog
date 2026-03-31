@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Shield, Share, Check, MessageSquare, ShoppingCart, Ticket, Phone, LogOut, LayoutDashboard } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useAuth } from "@/hooks/use-auth";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { InquireModal } from "@/components/InquireModal";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
@@ -14,6 +14,21 @@ export function Navbar() {
   const [showInquire, setShowInquire] = useState(false);
   const [phones, setPhones] = useState<{ phone1?: string; phone2?: string }>({});
   const [, navigate] = useLocation();
+  const adminClickCount = useRef(0);
+  const adminClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleAdminClick = () => {
+    adminClickCount.current += 1;
+    if (adminClickTimer.current) clearTimeout(adminClickTimer.current);
+    if (adminClickCount.current >= 3) {
+      adminClickCount.current = 0;
+      navigate("/admin");
+    } else {
+      adminClickTimer.current = setTimeout(() => {
+        adminClickCount.current = 0;
+      }, 1500);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/payment-settings")
@@ -118,9 +133,9 @@ export function Navbar() {
                 </button>
               </div>
             ) : (
-              <Link href="/admin" className="text-muted-foreground hover:text-primary transition-colors">
+              <button onClick={handleAdminClick} className="text-muted-foreground hover:text-primary transition-colors">
                 <Shield className="w-6 h-6 sm:w-6 sm:h-6" />
-              </Link>
+              </button>
             )}
           </nav>
         </div>
