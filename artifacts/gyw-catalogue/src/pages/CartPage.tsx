@@ -348,13 +348,11 @@ export default function CartPage() {
         {/* Next higher package upgrade suggestion — shown when a package is already selected */}
         {cart.selectedPackage && (() => {
           const currentPrice = Number(cart.selectedPackage!.price);
-          const currentItemCount = cart.selectedPackage!.includedItems.length;
 
           const nextPkg = allPackages
             .filter(p =>
               p.id !== cart.selectedPackage!.id &&
-              Number(p.price) > currentPrice &&
-              (p.includedItems as string[]).length > currentItemCount
+              Number(p.price) > currentPrice
             )
             .sort((a, b) => Number(a.price) - Number(b.price))[0];
 
