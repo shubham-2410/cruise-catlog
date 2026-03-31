@@ -485,7 +485,7 @@ function AdminDashboard({ token }: { token: string }) {
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "extras" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Package className="w-4 h-4" />
-            Extras Library
+            Extra Addons
           </button>
           <button
             onClick={() => setActiveTab("settings")}
@@ -563,12 +563,12 @@ function AdminDashboard({ token }: { token: string }) {
           </div>
         )}
 
-        {/* Extras Library Tab */}
+        {/* Extra Addons Tab */}
         {activeTab === "extras" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Extras Library</h2>
+                <h2 className="text-lg font-bold">Extra Addons</h2>
                 <p className="text-sm text-muted-foreground">Define add-ons once, then link them to any yacht listing.</p>
               </div>
               <button
