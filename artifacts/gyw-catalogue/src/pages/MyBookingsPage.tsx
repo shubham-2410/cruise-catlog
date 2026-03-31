@@ -136,7 +136,7 @@ export default function MyBookingsPage() {
 
   const openEdit = (bk: any) => {
     setEditingId(bk.id);
-    setEditForm({ bookingDate: bk.bookingDate || "", guests: bk.guests || "", notes: bk.notes || "" });
+    setEditForm({ bookingDate: bk.bookingDate || "", bookingTime: bk.bookingTime || "", guests: bk.guests || "", notes: bk.notes || "" });
     setSaveMsg("");
   };
 
@@ -417,6 +417,16 @@ export default function MyBookingsPage() {
                 value={editForm.bookingDate}
                 min={new Date().toISOString().split("T")[0]}
                 onChange={e => setEditForm((p: any) => ({ ...p, bookingDate: e.target.value }))}
+                className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Time Slot</label>
+              <input
+                type="time"
+                step={1800}
+                value={editForm.bookingTime}
+                onChange={e => setEditForm((p: any) => ({ ...p, bookingTime: e.target.value }))}
                 className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
               />
             </div>

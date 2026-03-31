@@ -24,6 +24,7 @@ router.get("/user/bookings", requireUser, async (req: any, res) => {
 
 const updateSchema = z.object({
   bookingDate: z.string().optional(),
+  bookingTime: z.string().nullable().optional(),
   guests: z.number().int().min(1).optional(),
   notes: z.string().optional(),
 });
