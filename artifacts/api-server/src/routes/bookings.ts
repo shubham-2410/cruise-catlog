@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { bookingsTable, couponsTable, inquiriesTable } from "@workspace/db/schema";
+import { bookingsTable, couponsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "./listings";
 import { z } from "zod";
@@ -60,27 +60,6 @@ router.post("/bookings", async (req, res) => {
         amountDue: String(data.amountDue),
       })
       .returning();
-
-    // Auto-create inquiry record
-    const extrasNames = data.selectedExtras.map(raw => {
-      try { const p = JSON.parse(raw); return p.name || raw; } catch { return raw; }
-    });
-
-    await db.insert(inquiriesTable).values({
-      name: data.customerName,
-      phone: data.customerPhone,
-      dateOfBooking: data.bookingDate || "",
-      numberOfPeople: data.guests || null,
-      extraNote: [
-        `🚢 Yacht: ${data.listingName}`,
-        extrasNames.length ? `🎁 Add-ons: ${extrasNames.join(", ")}` : "",
-        data.extrasTotal && parseFloat(String(data.extrasTotal)) > 0 ? `➕ Extras Total: ₹${parseFloat(String(data.extrasTotal)).toLocaleString("en-IN")}` : "",
-        `💰 Grand Total: ₹${parseFloat(String(data.totalPrice)).toLocaleString("en-IN")}`,
-        data.discountAmount && parseFloat(String(data.discountAmount)) > 0 ? `🏷️ Discount${data.couponCode ? ` (${data.couponCode})` : ""}: -₹${parseFloat(String(data.discountAmount)).toLocaleString("en-IN")}` : "",
-        data.paymentType ? `💳 Payment: ${data.paymentType.toUpperCase()} · ${data.paymentMode === "part" ? `Part — ₹${parseFloat(String(data.amountDue)).toLocaleString("en-IN")} due now` : "Full payment"}` : "",
-      ].filter(Boolean).join("\n"),
-      status: "new",
-    });
 
     res.status(201).json(booking);
   } catch (e) {
