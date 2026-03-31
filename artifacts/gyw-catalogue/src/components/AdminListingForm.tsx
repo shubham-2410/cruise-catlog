@@ -299,11 +299,6 @@ export function AdminListingForm({
               {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">WhatsApp Number</label>
-              <input {...form.register("whatsappNumber")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
-            </div>
-
             {/* Pricing: Sailing + Anchorage = Selling */}
             <div className="space-y-3 md:col-span-2 p-4 rounded-2xl bg-secondary/40 border border-border">
               <p className="text-sm font-semibold text-foreground flex items-center gap-2">💰 Pricing Breakdown</p>
