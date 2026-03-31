@@ -224,12 +224,12 @@ export default function CartPage() {
           return (
             <div className="rounded-2xl overflow-hidden mb-4 border border-accent/30 shadow-md shadow-accent/5">
               {/* Header strip */}
-              <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 px-4 py-3 flex items-center justify-between">
+              <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">🎁</span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-accent-foreground/70">Selected Package</span>
+                  <span className="text-sm">🎁</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-white">Selected Package</span>
                 </div>
-                <button onClick={() => selectPackage(null)} className="text-destructive/60 hover:text-destructive transition-colors p-1 rounded-lg hover:bg-destructive/10">
+                <button onClick={() => selectPackage(null)} className="text-white/70 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/10">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
