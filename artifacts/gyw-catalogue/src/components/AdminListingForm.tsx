@@ -513,13 +513,13 @@ export function AdminListingForm({
 
               <div className="space-y-3 pt-2 border-t border-border">
                 <p className="text-xs text-muted-foreground">Define the operating window. Slots are generated automatically for each duration.</p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-wrap gap-3">
                   <div>
                     <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1 block">Start Time</label>
                     <input
                       type="time"
                       {...form.register("slotStartTime")}
-                      className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      className="w-32 px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                     />
                   </div>
                   <div>
@@ -527,7 +527,7 @@ export function AdminListingForm({
                     <input
                       type="time"
                       {...form.register("slotEndTime")}
-                      className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      className="w-32 px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                     />
                   </div>
                 </div>
