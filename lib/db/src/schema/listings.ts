@@ -28,6 +28,7 @@ export const listingsTable = pgTable("listings", {
   hourlySlots: text("hourly_slots").array().notNull().default([]),
   slotStartTime: text("slot_start_time"),
   slotEndTime: text("slot_end_time"),
+  hourlySlotEndTime: text("hourly_slot_end_time"),
   slotsOnlineEnabled: boolean("slots_online_enabled").notNull().default(false),
   seoKeywords: text("seo_keywords").array().notNull().default([]),
   seoDescription: text("seo_description"),

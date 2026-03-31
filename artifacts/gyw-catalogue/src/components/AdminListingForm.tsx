@@ -72,6 +72,7 @@ const formSchema = z.object({
   hourlyPrice: z.coerce.number().nullable().optional(),
   slotStartTime: z.string().nullable().optional(),
   slotEndTime: z.string().nullable().optional(),
+  hourlySlotEndTime: z.string().nullable().optional(),
   slotsOnlineEnabled: z.boolean().default(false),
   videoUrl: z.string().nullable().optional(),
   whatsappNumber: z.string().nullable().optional(),
@@ -191,6 +192,7 @@ export function AdminListingForm({
       hourlyPrice: null,
       slotStartTime: "06:00",
       slotEndTime: "16:00",
+      hourlySlotEndTime: "15:00",
       slotsOnlineEnabled: false,
       videoUrl: "",
       whatsappNumber: "",
@@ -216,6 +218,7 @@ export function AdminListingForm({
   const watchedHourly = useWatch({ control: form.control, name: "hourlyEnabled" });
   const watchedSlotStart = useWatch({ control: form.control, name: "slotStartTime" });
   const watchedSlotEnd = useWatch({ control: form.control, name: "slotEndTime" });
+  const watchedHourlySlotEnd = useWatch({ control: form.control, name: "hourlySlotEndTime" });
   useEffect(() => {
     const s = Number(watchedSailing) || 0;
     const a = Number(watchedAnchorage) || 0;
@@ -242,6 +245,7 @@ export function AdminListingForm({
         hourlyPrice: listing.hourlyPrice ?? null,
         slotStartTime: listing.slotStartTime ?? "06:00",
         slotEndTime: listing.slotEndTime ?? "16:00",
+        hourlySlotEndTime: listing.hourlySlotEndTime ?? "15:00",
         slotsOnlineEnabled: listing.slotsOnlineEnabled ?? false,
       });
       const existingInclusions = listing.inclusions ?? [];
@@ -531,6 +535,18 @@ export function AdminListingForm({
                       className="w-32 px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                     />
                   </div>
+                  {watchedHourly && (
+                    <div>
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1 block">
+                        1-Hr Cutoff <span className="normal-case text-muted-foreground/70">(no prime slots)</span>
+                      </label>
+                      <input
+                        type="time"
+                        {...form.register("hourlySlotEndTime")}
+                        className="w-32 px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                    </div>
+                  )}
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
@@ -541,18 +557,34 @@ export function AdminListingForm({
                   <span className="text-sm font-medium">Allow customers to choose time slot online</span>
                 </label>
                 {watchedSlotStart && watchedSlotEnd && (
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-                      Sample slots (1-hour duration) — {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 1).length} slots
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 1).map(slot => (
-                        <span key={slot} className="px-2.5 py-1 rounded-full text-xs bg-secondary border border-border text-foreground">
-                          🕐 {slot}
-                        </span>
-                      ))}
+                  <div className="space-y-3">
+                    {watchedHourly && watchedHourlySlotEnd && (
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+                          1-Hour slots (cutoff {watchedHourlySlotEnd}) — {generateSlots(watchedSlotStart as string, watchedHourlySlotEnd as string, 1).length} slots
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {generateSlots(watchedSlotStart as string, watchedHourlySlotEnd as string, 1).map(slot => (
+                            <span key={slot} className="px-2.5 py-1 rounded-full text-xs bg-secondary border border-border text-foreground">
+                              🕐 {slot}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+                        Other durations (full window) — {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 2).length}× 2-hr sample
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 2).map(slot => (
+                          <span key={slot} className="px-2.5 py-1 rounded-full text-xs bg-secondary/60 border border-border/60 text-muted-foreground">
+                            🕐 {slot}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2 italic">Slot width adapts to the customer's chosen duration (2h, 4h, custom, etc.).</p>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2 italic">Slot width automatically adapts to the customer's selected duration (1h, 2h, 4h, custom, etc.).</p>
                   </div>
                 )}
               </div>

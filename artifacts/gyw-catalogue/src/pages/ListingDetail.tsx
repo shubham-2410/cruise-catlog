@@ -267,8 +267,12 @@ export default function ListingDetail() {
   const slotDurationHours = effectiveDurationId === "custom"
     ? customHours
     : (durationOptions.find(d => d.id === effectiveDurationId)?.hours ?? 1);
+  // For 1-hour slots: use the 1-hr cutoff time if set (blocks prime-time sale)
+  const effectiveSlotEndTime = (effectiveDurationId === "1h" && listing.hourlySlotEndTime)
+    ? listing.hourlySlotEndTime
+    : listing.slotEndTime;
   const generatedSlots = slotsEnabled
-    ? generateSlots(listing.slotStartTime!, listing.slotEndTime!, slotDurationHours)
+    ? generateSlots(listing.slotStartTime!, effectiveSlotEndTime!, slotDurationHours)
     : [];
 
   // Pre-compute extras data for reuse in both mobile and desktop panels
