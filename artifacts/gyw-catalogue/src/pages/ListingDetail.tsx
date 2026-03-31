@@ -284,20 +284,20 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <div className={`w-full overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-primary transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
+          <div className={`relative w-full overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-primary transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
+            {!tripDate && (
+              <span className="absolute inset-0 flex items-center px-4 text-sm text-muted-foreground pointer-events-none select-none gap-2">
+                <span>📅</span> Select your trip date
+              </span>
+            )}
             <input
               type="date"
               value={tripDate}
               min={new Date().toISOString().split("T")[0]}
               onChange={e => setTripDate(e.target.value)}
-              className="w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border"
+              className={`w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border ${!tripDate ? "text-transparent" : ""}`}
             />
           </div>
-          {!tripDate && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <span>📅</span> Tap above to pick your trip date
-            </p>
-          )}
         </div>
 
         {/* Duration Picker */}
