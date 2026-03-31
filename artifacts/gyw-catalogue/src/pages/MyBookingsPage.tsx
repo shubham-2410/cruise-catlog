@@ -35,6 +35,8 @@ export default function MyBookingsPage() {
   const [bkLoading, setBkLoading] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<any>({});
+  const [editListingSlots, setEditListingSlots] = useState<string[]>([]);
+  const [editSlotsLoading, setEditSlotsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
 
@@ -134,10 +136,67 @@ export default function MyBookingsPage() {
     setSavingProfile(false);
   };
 
-  const openEdit = (bk: any) => {
+  function genSlots(startTime: string, endTime: string, durationHours: number): string[] {
+    if (!startTime || !endTime) return [];
+    const [sh, sm] = startTime.split(":").map(Number);
+    const [eh, em] = endTime.split(":").map(Number);
+    const startMins = sh * 60 + (sm || 0);
+    let endMins = eh * 60 + (em || 0);
+    if (endMins <= startMins) endMins += 24 * 60;
+    const durMins = durationHours * 60;
+    if (endMins <= startMins || durMins <= 0) return [];
+    const fmt = (m: number) => {
+      const h24 = Math.floor(m / 60) % 24;
+      const mn = m % 60;
+      const ap = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${String(mn).padStart(2, "0")} ${ap}`;
+    };
+    const slots: string[] = [];
+    for (let t = startMins; t + durMins <= endMins; t += 60)
+      slots.push(`${fmt(t)} - ${fmt(t + durMins)}`);
+    return slots;
+  }
+
+  function detectDuration(bookingTime: string): number {
+    if (!bookingTime?.includes(" - ")) return 1;
+    const parseAP = (t: string) => {
+      const [time, ap] = t.trim().split(" ");
+      const [h, m] = time.split(":").map(Number);
+      let hrs = h % 12;
+      if (ap === "PM") hrs += 12;
+      return hrs * 60 + (m || 0);
+    };
+    const parts = bookingTime.split(" - ");
+    const s = parseAP(parts[0]);
+    let e = parseAP(parts[1]);
+    if (e <= s) e += 24 * 60;
+    return Math.max(1, Math.round((e - s) / 60));
+  }
+
+  const openEdit = async (bk: any) => {
     setEditingId(bk.id);
     setEditForm({ bookingDate: bk.bookingDate || "", bookingTime: bk.bookingTime || "", guests: bk.guests || "", notes: bk.notes || "" });
     setSaveMsg("");
+    setEditListingSlots([]);
+    if (bk.listingId) {
+      setEditSlotsLoading(true);
+      try {
+        const r = await fetch(`/api/listings/${bk.listingId}`);
+        if (r.ok) {
+          const listing = await r.json();
+          const slots = new Set<string>();
+          const dur = detectDuration(bk.bookingTime || "");
+          if (listing.hourlyEnabled && listing.hourlySlots?.length > 0)
+            listing.hourlySlots.forEach((s: string) => slots.add(s));
+          if (listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime)
+            genSlots(listing.slotStartTime, listing.slotEndTime, dur).forEach(s => slots.add(s));
+          if (bk.bookingTime) slots.add(bk.bookingTime);
+          setEditListingSlots(Array.from(slots));
+        }
+      } catch {}
+      setEditSlotsLoading(false);
+    }
   };
 
   const saveEdit = async () => {
@@ -422,13 +481,30 @@ export default function MyBookingsPage() {
             </div>
             <div>
               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Time Slot</label>
-              <input
-                type="time"
-                step={1800}
-                value={editForm.bookingTime}
-                onChange={e => setEditForm((p: any) => ({ ...p, bookingTime: e.target.value }))}
-                className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
-              />
+              {editSlotsLoading ? (
+                <div className="w-full h-11 px-4 rounded-xl bg-secondary flex items-center">
+                  <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                </div>
+              ) : editListingSlots.length > 0 ? (
+                <select
+                  value={editForm.bookingTime}
+                  onChange={e => setEditForm((p: any) => ({ ...p, bookingTime: e.target.value }))}
+                  className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                >
+                  <option value="">— Select time slot —</option>
+                  {editListingSlots.map(s => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="time"
+                  step={1800}
+                  value={editForm.bookingTime}
+                  onChange={e => setEditForm((p: any) => ({ ...p, bookingTime: e.target.value }))}
+                  className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              )}
             </div>
             <div>
               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1.5"><Users className="w-3 h-3" /> Guests</label>
