@@ -282,13 +282,15 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <input
-            type="date"
-            value={tripDate}
-            min={new Date().toISOString().split("T")[0]}
-            onChange={e => setTripDate(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-          />
+          <div className="w-full overflow-hidden rounded-xl border border-border bg-background focus-within:ring-2 focus-within:ring-primary">
+            <input
+              type="date"
+              value={tripDate}
+              min={new Date().toISOString().split("T")[0]}
+              onChange={e => setTripDate(e.target.value)}
+              className="w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border"
+            />
+          </div>
         </div>
 
         {/* Duration Picker */}
