@@ -128,6 +128,7 @@ export default function CartPage() {
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
   const [guestCapacity, setGuestCapacity] = useState<number | null>(null);
   const [allPackages, setAllPackages] = useState<any[]>([]);
+  const [allExtras, setAllExtras] = useState<any[]>([]);
   const [dismissedPkgId, setDismissedPkgId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -154,6 +155,9 @@ export default function CartPage() {
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setAllPackages(data);
+    }).catch(() => {});
+    fetch("/api/extra-chargeables").then(r => r.json()).then(data => {
+      if (Array.isArray(data)) setAllExtras(data);
     }).catch(() => {});
   }, []);
 
@@ -204,27 +208,53 @@ export default function CartPage() {
         </div>
 
         {/* Selected Package */}
-        {cart.selectedPackage && (
-          <div className="bg-accent/10 border border-accent/40 rounded-2xl p-4 mb-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-accent-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
-                <p className="font-semibold text-base leading-tight">{cart.selectedPackage.name}</p>
-                {cart.selectedPackage.includedItems.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {cart.selectedPackage.includedItems.map((item, i) => (
-                      <span key={i} className="text-xs px-2 py-0.5 bg-accent/20 text-accent-foreground rounded-full">{item}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className="text-right flex-shrink-0">
-                <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
-                <button onClick={() => selectPackage(null)} className="text-xs text-muted-foreground hover:text-destructive mt-1 underline">Remove</button>
+        {cart.selectedPackage && (() => {
+          const matchExtra = (itemStr: string) =>
+            allExtras.find(e => itemStr.toLowerCase().includes(e.name.toLowerCase()));
+          const totalIndividual = cart.selectedPackage.includedItems.reduce((sum, item) => {
+            const matched = matchExtra(item);
+            return sum + (matched ? Number(matched.price ?? 0) : 0);
+          }, 0);
+          const savings = totalIndividual - cart.selectedPackage.price;
+          return (
+            <div className="bg-accent/10 border border-accent/40 rounded-2xl p-4 mb-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-accent-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
+                  <p className="font-semibold text-base leading-tight">{cart.selectedPackage.name}</p>
+                  {cart.selectedPackage.includedItems.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {cart.selectedPackage.includedItems.map((item, i) => {
+                        const matched = matchExtra(item);
+                        return (
+                          <span key={i} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full">
+                            {item}
+                            {matched?.price && (
+                              <span className="text-[10px] font-bold text-primary/70">₹{Number(matched.price).toLocaleString("en-IN")}</span>
+                            )}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {savings > 0 && (
+                    <p className="mt-2.5 text-xs font-bold text-green-700 dark:text-green-400 flex items-center gap-1">
+                      <span>🏷️</span>
+                      <span>You save {fmt(savings)} vs buying individually</span>
+                    </p>
+                  )}
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
+                  {savings > 0 && (
+                    <p className="text-[11px] text-muted-foreground line-through">{fmt(totalIndividual)}</p>
+                  )}
+                  <button onClick={() => selectPackage(null)} className="text-xs text-muted-foreground hover:text-destructive mt-1 underline">Remove</button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Extra Add-ons */}
         {cart.selectedExtras.length > 0 && (
