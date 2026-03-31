@@ -286,33 +286,23 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <button
-            type="button"
-            onClick={() => {
-              const el = dateInputRef.current;
-              if (!el) return;
-              if (typeof (el as any).showPicker === "function") {
-                (el as any).showPicker();
-              } else {
-                el.focus();
-              }
-            }}
-            className={`w-full flex items-center gap-2 px-4 py-3 rounded-xl border bg-background text-sm text-left transition-colors ${!tripDate ? "border-amber-400/60 text-muted-foreground" : "border-border text-foreground"}`}
-          >
-            <span>📅</span>
-            {tripDate
-              ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-              : "Select your trip date"}
-          </button>
-          <input
-            ref={dateInputRef}
-            type="date"
-            value={tripDate}
-            onChange={e => { if (e.target.value) setTripDate(e.target.value); }}
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden="true"
-          />
+          <div className={`relative w-full rounded-xl border bg-background transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
+            {/* Visible label */}
+            <div className={`flex items-center gap-2 px-4 py-3 text-sm pointer-events-none select-none ${!tripDate ? "text-muted-foreground" : "text-foreground"}`}>
+              <span>📅</span>
+              {tripDate
+                ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+                : "Select your trip date"}
+            </div>
+            {/* Transparent native date input overlaid on top — clicking anywhere opens the picker */}
+            <input
+              ref={dateInputRef}
+              type="date"
+              value={tripDate}
+              onChange={e => { if (e.target.value) setTripDate(e.target.value); }}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+          </div>
         </div>
 
         {/* Duration Picker */}
