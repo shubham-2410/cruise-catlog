@@ -44,43 +44,23 @@ export function Navbar() {
             </span>
           </a>
 
-          {/* Phone numbers — sits right after logo, pushes icons to the far right */}
-          {hasPhones && (
-            <div className="flex-1 flex items-center pl-5">
-              {/* Desktop */}
-              <div className="hidden sm:flex items-center gap-3">
-                {phones.phone1 && (
-                  <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
-                    <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                    <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone1}</span>
-                  </a>
-                )}
-                {phones.phone2 && (
-                  <a href={`tel:${phones.phone2}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
-                    <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                    <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone2}</span>
-                  </a>
-                )}
-              </div>
-              {/* Mobile */}
-              <div className="flex sm:hidden items-center gap-2">
-                <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-                <div className="flex flex-col leading-tight items-center">
-                  {phones.phone1 && (
-                    <a href={`tel:${phones.phone1}`} className="font-bold text-xs text-foreground hover:text-primary transition-colors">
-                      {phones.phone1}
-                    </a>
-                  )}
-                  {phones.phone2 && (
-                    <a href={`tel:${phones.phone2}`} className="font-bold text-xs text-foreground hover:text-primary transition-colors">
-                      {phones.phone2}
-                    </a>
-                  )}
-                </div>
-              </div>
+          {/* Phone numbers — desktop only (mobile is shown on banner) */}
+          <div className="flex-1 flex items-center pl-5">
+            <div className="hidden sm:flex items-center gap-3">
+              {phones.phone1 && (
+                <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
+                  <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                  <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone1}</span>
+                </a>
+              )}
+              {phones.phone2 && (
+                <a href={`tel:${phones.phone2}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
+                  <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                  <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone2}</span>
+                </a>
+              )}
             </div>
-          )}
-          {!hasPhones && <div className="flex-1" />}
+          </div>
 
           <nav className="flex items-center gap-6 sm:gap-4">
 

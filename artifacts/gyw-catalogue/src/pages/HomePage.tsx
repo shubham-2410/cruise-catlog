@@ -1,6 +1,6 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Search, Share2, Check } from "lucide-react";
+import { Search, Share2, Check, Phone } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
@@ -9,16 +9,18 @@ export default function HomePage() {
   const { data: listings, isLoading, error } = useGetListings();
   const [searchTerm, setSearchTerm] = useState("");
   const [copied, setCopied] = useState(false);
+  const [phones, setPhones] = useState<{ phone1?: string; phone2?: string }>({});
+  const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(window.location.origin);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
-  const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
 
   useEffect(() => {
     fetch("/api/seo-settings").then(r => r.json()).then(setSeoSettings).catch(() => {});
+    fetch("/api/payment-settings").then(r => r.json()).then(d => setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" })).catch(() => {});
   }, []);
 
   useSEO({
@@ -45,6 +47,25 @@ export default function HomePage() {
         >
           {copied ? <Check className="w-5 h-5 text-green-400" /> : <Share2 className="w-5 h-5" />}
         </button>
+
+        {/* Mobile phone numbers — top-left of banner, same row as share button */}
+        {(phones.phone1 || phones.phone2) && (
+          <div className="sm:hidden absolute top-3 left-3 z-20 flex items-center gap-2">
+            <Phone className="w-4 h-4 text-white shrink-0" />
+            <div className="flex flex-col leading-tight">
+              {phones.phone1 && (
+                <a href={`tel:${phones.phone1}`} className="font-bold text-xs text-white hover:text-white/80 transition-colors">
+                  {phones.phone1}
+                </a>
+              )}
+              {phones.phone2 && (
+                <a href={`tel:${phones.phone2}`} className="font-bold text-xs text-white hover:text-white/80 transition-colors">
+                  {phones.phone2}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60"></div>
         
         <div className="relative z-10 text-center px-4 w-full max-w-4xl mx-auto">
