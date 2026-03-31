@@ -64,7 +64,7 @@ export function Navbar() {
             </div>
           </div>
 
-          <nav className="flex items-center gap-6 sm:gap-4">
+          <nav className="flex items-center gap-6 sm:gap-6">
 
             {/* Inquire Icon */}
             <button
@@ -72,7 +72,7 @@ export function Navbar() {
               className="text-muted-foreground hover:text-primary transition-colors"
               title="Inquire"
             >
-              <MessageSquare className="w-6 h-6 sm:w-5 sm:h-5" />
+              <MessageSquare className="w-6 h-6 sm:w-6 sm:h-6" />
             </button>
 
             {/* Cart Icon */}
@@ -81,7 +81,7 @@ export function Navbar() {
               className="relative text-muted-foreground hover:text-primary transition-colors"
               title="View cart"
             >
-              <ShoppingCart className="w-6 h-6 sm:w-5 sm:h-5" />
+              <ShoppingCart className="w-6 h-6 sm:w-6 sm:h-6" />
               {cart && (
                 <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
                   1
@@ -95,7 +95,7 @@ export function Navbar() {
               className="text-muted-foreground hover:text-primary transition-colors"
               title="My Bookings"
             >
-              <BookMarked className="w-6 h-6 sm:w-5 sm:h-5" />
+              <BookMarked className="w-6 h-6 sm:w-6 sm:h-6" />
             </button>
 
             <button
@@ -103,10 +103,10 @@ export function Navbar() {
               className="hidden sm:block text-muted-foreground hover:text-primary transition-colors"
               title="Copy catalog URL"
             >
-              {copied ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
+              {copied ? <Check className="w-6 h-6 text-green-500" /> : <Share2 className="w-6 h-6" />}
             </button>
             {isAuthenticated ? (
-              <div className="flex items-center gap-5 sm:gap-3">
+              <div className="flex items-center gap-5 sm:gap-5">
                 {/* Mobile: icon only */}
                 <Link href="/admin" className="sm:hidden text-accent hover:text-accent/80 transition-colors" title="Dashboard">
                   <LayoutDashboard className="w-6 h-6" />
@@ -124,7 +124,7 @@ export function Navbar() {
               </div>
             ) : (
               <Link href="/admin" className="text-muted-foreground hover:text-primary transition-colors">
-                <Shield className="w-6 h-6 sm:w-4 sm:h-4" />
+                <Shield className="w-6 h-6 sm:w-6 sm:h-6" />
               </Link>
             )}
           </nav>
