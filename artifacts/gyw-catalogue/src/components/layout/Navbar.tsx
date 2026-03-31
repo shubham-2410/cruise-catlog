@@ -67,18 +67,9 @@ export function Navbar() {
 
           <nav className="flex items-center gap-4 sm:gap-5">
 
-            {/* Inquire Icon */}
-            <button
-              onClick={() => setShowInquire(true)}
-              className="text-muted-foreground hover:text-primary transition-colors"
-              title="Inquire"
-            >
-              <MessageSquare className="w-6 h-6" />
-            </button>
-
-            {/* Phone numbers — tablet/desktop, after inquiry */}
+            {/* Phone numbers — tablet/desktop, before inquiry */}
             {hasPhones && (
-              <div className="hidden md:flex items-center gap-5 pl-3 border-l border-border">
+              <div className="hidden md:flex items-center gap-5 pr-3 border-r border-border">
                 {phones.phone1 && (
                   <a href={`tel:${phones.phone1}`} className="flex items-center gap-2 hover:text-primary transition-colors group">
                     <Phone className="w-5 h-5 text-muted-foreground group-hover:text-primary shrink-0" />
@@ -94,6 +85,15 @@ export function Navbar() {
                 )}
               </div>
             )}
+
+            {/* Inquire Icon */}
+            <button
+              onClick={() => setShowInquire(true)}
+              className="text-muted-foreground hover:text-primary transition-colors"
+              title="Inquire"
+            >
+              <MessageSquare className="w-6 h-6" />
+            </button>
 
             {/* My Bookings */}
             <button
