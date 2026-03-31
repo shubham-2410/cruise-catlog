@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Shield, Share2, Check, MessageSquare, ShoppingCart, BookMarked, Phone, LogOut, LayoutDashboard } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useEffect } from "react";
 import { InquireModal } from "@/components/InquireModal";
@@ -46,17 +47,18 @@ export function Navbar() {
 
           {/* Phone numbers — desktop only (mobile is shown on banner) */}
           <div className="flex-1 flex items-center justify-center">
-            <div className="hidden sm:flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-4">
               {phones.phone1 && (
                 <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
-                  <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                  <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone1}</span>
+                  <Phone className="w-5 h-5 text-muted-foreground group-hover:text-primary shrink-0" />
+                  <span className="font-bold text-base text-foreground group-hover:text-primary">{phones.phone1}</span>
                 </a>
               )}
               {phones.phone2 && (
-                <a href={`tel:${phones.phone2}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
-                  <Phone className="w-4 h-4 text-muted-foreground group-hover:text-primary shrink-0" />
-                  <span className="font-bold text-sm text-foreground group-hover:text-primary">{phones.phone2}</span>
+                <a href={`https://wa.me/${phones.phone2.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"
+                  className="flex items-center gap-1.5 hover:text-green-600 transition-colors group">
+                  <FaWhatsapp className="w-5 h-5 text-green-500 group-hover:text-green-600 shrink-0" />
+                  <span className="font-bold text-base text-foreground group-hover:text-green-600">{phones.phone2}</span>
                 </a>
               )}
             </div>
