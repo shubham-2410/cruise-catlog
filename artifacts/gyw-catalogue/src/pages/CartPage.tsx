@@ -244,16 +244,14 @@ export default function CartPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex-shrink-0 text-right">
-                  <div className="flex items-center gap-2 justify-end">
-                    <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
-                    <button onClick={() => selectPackage(null)} className="text-destructive hover:text-destructive/80 p-0.5">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
                   {savings > 0 && (
                     <p className="text-[11px] text-muted-foreground line-through">{fmt(totalIndividual)}</p>
                   )}
+                  <button onClick={() => selectPackage(null)} className="text-destructive hover:text-destructive/80 p-0.5 mt-1">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
