@@ -249,7 +249,9 @@ export default function CartPage() {
                   {savings > 0 && (
                     <p className="text-[11px] text-muted-foreground line-through">{fmt(totalIndividual)}</p>
                   )}
-                  <button onClick={() => selectPackage(null)} className="text-xs text-muted-foreground hover:text-destructive mt-1 underline">Remove</button>
+                  <button onClick={() => selectPackage(null)} className="text-destructive hover:text-destructive/80 p-0.5 mt-1">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             </div>
