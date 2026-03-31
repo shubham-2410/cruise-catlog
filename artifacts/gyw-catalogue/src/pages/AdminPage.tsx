@@ -915,7 +915,7 @@ function AdminDashboard({ token }: { token: string }) {
                         {pkg.includedItems.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mt-2">
                             {pkg.includedItems.map((item, i) => (
-                              <span key={i} className="text-xs px-2 py-0.5 bg-accent/15 text-accent-foreground rounded-full">{item}</span>
+                              <span key={i} className="text-xs font-semibold px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/20 rounded-full">{item}</span>
                             ))}
                           </div>
                         )}
