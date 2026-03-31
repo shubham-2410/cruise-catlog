@@ -45,7 +45,7 @@ export function Navbar() {
           </a>
 
           {/* Phone numbers — desktop only (mobile is shown on banner) */}
-          <div className="flex-1 flex items-center pl-5">
+          <div className="flex-1 flex items-center justify-center">
             <div className="hidden sm:flex items-center gap-3">
               {phones.phone1 && (
                 <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
