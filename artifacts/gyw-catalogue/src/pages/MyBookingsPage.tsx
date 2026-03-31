@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ChevronLeft, CheckCircle2, Loader2, LogOut, Edit2, X, CalendarDays, Users, FileText, Clock, Ban, Check } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { useUserAuth, UserProfile } from "@/hooks/use-user-auth";
 import { useSEO } from "@/hooks/use-seo";
 
@@ -9,6 +10,13 @@ export default function MyBookingsPage() {
 
   const [, navigate] = useLocation();
   const { token, user, loading: authLoading, setToken, setUser, logout } = useUserAuth();
+
+  // Post-booking WhatsApp banner
+  const [waUrl, setWaUrl] = useState<string | null>(() => {
+    const url = sessionStorage.getItem("gyw_whatsapp_url") || null;
+    if (url) sessionStorage.removeItem("gyw_whatsapp_url");
+    return url;
+  });
 
   // OTP flow state
   const [step, setStep] = useState<"email" | "otp" | "profile" | "ready">("email");
@@ -159,6 +167,33 @@ export default function MyBookingsPage() {
             </button>
           )}
         </div>
+
+        {/* ── Post-booking success banner ── */}
+        {waUrl && (
+          <div className="mb-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-2xl p-4 flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm">Booking Submitted!</p>
+                  <p className="text-xs text-green-600 dark:text-green-500 mt-0.5">Verify your email below to track your booking status.</p>
+                </div>
+              </div>
+              <button onClick={() => setWaUrl(null)} className="text-green-600 dark:text-green-500 hover:text-green-800 dark:hover:text-green-300 shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-2 py-2.5 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors"
+            >
+              <FaWhatsapp className="w-4 h-4" />
+              Send Booking via WhatsApp
+            </a>
+          </div>
+        )}
 
         {/* ── STEP: Email ── */}
         {step === "email" && (

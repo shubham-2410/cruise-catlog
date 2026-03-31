@@ -46,8 +46,6 @@ export default function BookingPage() {
   const [guestError, setGuestError] = useState("");
   const [maxGuests, setMaxGuests] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -166,45 +164,15 @@ export default function BookingPage() {
       });
       if (!r.ok) throw new Error("Booking failed");
 
-      setWhatsappUrl(waUrl);
-      setSuccess(true);
       clearCart();
       if (email) sessionStorage.setItem("gyw_claim_email", email);
+      if (waUrl) sessionStorage.setItem("gyw_whatsapp_url", waUrl);
+      navigate("/my-bookings");
     } catch (e) {
       setError("Something went wrong. Please try again.");
     }
     setSubmitting(false);
   };
-
-  if (success) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-8 text-center">
-        <CheckCircle2 className="w-20 h-20 text-green-500" />
-        <h2 className="text-2xl font-display font-bold">Booking Submitted!</h2>
-        <p className="text-muted-foreground max-w-sm">Your booking request has been received. We'll confirm shortly.</p>
-        {whatsappUrl && (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors shadow-md"
-          >
-            <FaWhatsapp className="w-5 h-5" />
-            Send Booking via WhatsApp
-          </a>
-        )}
-        <button
-          onClick={() => navigate("/my-bookings")}
-          className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors"
-        >
-          Track My Booking
-        </button>
-        <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-          Back to Fleet
-        </button>
-      </div>
-    );
-  }
 
   const onlineEnabled = !paySettings || paySettings.onlinePaymentEnabled;
 
