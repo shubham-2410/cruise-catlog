@@ -305,32 +305,95 @@ export default function CartPage() {
 
           if (!best) return null;
           return (
-            <div className="mb-4 p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
-              <div className="flex items-start gap-3">
-                <span className="text-2xl flex-shrink-0">💡</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
-                    Save with the <span className="underline">{best.pkg.name}</span> package!
-                  </p>
-                  <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
-                    {best.matchCount} of your add-ons are included. Switch to get everything bundled
-                    {best.saved > 0 && <> and <span className="font-bold">save ₹{best.saved.toLocaleString("en-IN")}</span></>}.
-                  </p>
-                  <div className="flex gap-2 mt-2.5">
+            <div className="mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 overflow-hidden">
+              <div className="p-4">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl flex-shrink-0">💡</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
+                      Save with the <span className="underline">{best.pkg.name}</span> package!
+                    </p>
+                    <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
+                      {best.matchCount} of your add-ons are included. Switch to get everything bundled.
+                    </p>
+                    {best.saved > 0 && (
+                      <div className="mt-2 inline-flex items-center gap-1.5 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-xs font-bold">
+                        💰 You save {fmt(best.saved)} vs buying individually
+                      </div>
+                    )}
+                    <div className="flex gap-2 mt-2.5">
+                      <button
+                        onClick={() => {
+                          selectPackage({ id: best.pkg.id, name: best.pkg.name, price: Number(best.pkg.price), includedItems: best.pkg.includedItems ?? [] });
+                          updateCart({ selectedExtras: [] });
+                        }}
+                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                      >
+                        🎁 Switch to Package — {fmt(Number(best.pkg.price))}
+                      </button>
+                      <button
+                        onClick={() => setDismissedPkgId(best.pkg.id)}
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:opacity-70 underline"
+                      >
+                        No thanks
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Next higher package upgrade suggestion — shown when a package is already selected */}
+        {cart.selectedPackage && (() => {
+          const currentPrice = Number(cart.selectedPackage!.price);
+          const currentItemCount = cart.selectedPackage!.includedItems.length;
+
+          const nextPkg = allPackages
+            .filter(p =>
+              p.id !== cart.selectedPackage!.id &&
+              Number(p.price) > currentPrice &&
+              (p.includedItems as string[]).length > currentItemCount
+            )
+            .sort((a, b) => Number(a.price) - Number(b.price))[0];
+
+          if (!nextPkg) return null;
+
+          const upgradeCost = Number(nextPkg.price) - currentPrice;
+          const extraItems = (nextPkg.includedItems as string[]).filter(item =>
+            !cart.selectedPackage!.includedItems.some(cur =>
+              cur.toLowerCase().includes(item.toLowerCase()) || item.toLowerCase().includes(cur.toLowerCase())
+            )
+          );
+
+          return (
+            <div className="mb-4 rounded-2xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 overflow-hidden">
+              <div className="p-4">
+                <div className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0">⬆️</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-violet-800 dark:text-violet-300">
+                      Level up to <span className="underline">{nextPkg.name}</span>!
+                    </p>
+                    <p className="text-xs text-violet-700 dark:text-violet-400 mt-0.5">
+                      Get {extraItems.length > 0 ? `${extraItems.length} more item${extraItems.length > 1 ? "s" : ""}` : "everything more"} for just <span className="font-bold">{fmt(upgradeCost)} extra</span>.
+                    </p>
+                    {extraItems.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {extraItems.slice(0, 4).map((item, i) => (
+                          <span key={i} className="text-[11px] px-2 py-0.5 bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 rounded-full font-medium">{item}</span>
+                        ))}
+                        {extraItems.length > 4 && (
+                          <span className="text-[11px] px-2 py-0.5 bg-violet-100 dark:bg-violet-900/40 text-violet-500 rounded-full">+{extraItems.length - 4} more</span>
+                        )}
+                      </div>
+                    )}
                     <button
-                      onClick={() => {
-                        selectPackage({ id: best.pkg.id, name: best.pkg.name, price: Number(best.pkg.price), includedItems: best.pkg.includedItems ?? [] });
-                        updateCart({ selectedExtras: [] });
-                      }}
-                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                      onClick={() => selectPackage({ id: nextPkg.id, name: nextPkg.name, price: Number(nextPkg.price), includedItems: nextPkg.includedItems ?? [] })}
+                      className="mt-2.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 transition-colors"
                     >
-                      🎁 Switch to Package — {fmt(Number(best.pkg.price))}
-                    </button>
-                    <button
-                      onClick={() => setDismissedPkgId(best.pkg.id)}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:opacity-70 underline"
-                    >
-                      No thanks
+                      ⬆️ Upgrade — {fmt(Number(nextPkg.price))}
                     </button>
                   </div>
                 </div>
