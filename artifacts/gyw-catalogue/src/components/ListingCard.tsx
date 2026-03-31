@@ -120,12 +120,16 @@ export function ListingCard({ listing }: ListingCardProps) {
         {/* Pricing */}
         {(() => {
           const sp = Number(listing.sailingPrice ?? 0);
+          const ap = Number(listing.anchoragePrice ?? 0);
           const isHourly = listing.hourlyEnabled && sp > 0;
+          const hasSailing = sp > 0;
+          // Minimum 2-hour price: cheaper of (sail+anchor) vs (sail×2)
+          const min2hPrice = ap > 0 ? Math.min(sp + ap, sp * 2) : sp * 2;
           return (
             <div className="mt-auto pt-4 flex items-end justify-between">
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">
-                  {isHourly ? "Per Hour from" : "Starting from"}
+                  Starting from
                 </p>
                 {listing.guestCapacity != null && (
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
@@ -134,11 +138,14 @@ export function ListingCard({ listing }: ListingCardProps) {
                   </div>
                 )}
                 {isHourly ? (
-                  <div className="flex flex-col gap-0.5">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
-                      <span className="text-sm text-muted-foreground font-medium">/hr</span>
-                    </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
+                    <span className="text-sm text-muted-foreground font-medium">/hr</span>
+                  </div>
+                ) : hasSailing ? (
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-2xl font-bold text-primary">{formatPrice(min2hPrice)}</span>
+                    <span className="text-sm text-muted-foreground font-medium">/2hrs</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
