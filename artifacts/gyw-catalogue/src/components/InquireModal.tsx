@@ -81,8 +81,9 @@ export function InquireModal({ onClose }: InquireModalProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Row 1: Name + Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Your Name *</label>
                 <input
                   name="name"
@@ -92,7 +93,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
                   className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Phone Number *</label>
                 <input
                   name="phone"
@@ -102,27 +103,35 @@ export function InquireModal({ onClose }: InquireModalProps) {
                   className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1">
+            </div>
+
+            {/* Row 2: Date + Time — always stacked on their own row */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Date of Booking</label>
                 <input
                   type="date"
                   name="dateOfBooking"
                   value={form.dateOfBooking}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Time</label>
                 <input
                   type="time"
                   name="time"
                   value={form.time}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  className="w-full px-3 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1">
+            </div>
+
+            {/* Row 3: People + Budget */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Number of People</label>
                 <input
                   type="number"
@@ -134,7 +143,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
                   className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <label className="text-sm font-medium">Budget</label>
                 <input
                   name="budget"
