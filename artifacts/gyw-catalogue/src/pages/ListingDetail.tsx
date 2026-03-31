@@ -263,20 +263,18 @@ export default function ListingDetail() {
   const grandTotal = basePrice + (extrasMode === "addons" ? extrasTotal : packagePrice);
 
   // --- Slot picker (dynamic, based on yacht start/end time + selected duration) ---
-  // Slot picker: 1-hour uses its own toggle; all other durations use slotsOnlineEnabled
+  // Slot picker:
+  // 1-hour → use admin-curated listing.hourlySlots (explicit list); no generation needed
+  // 2h/4h/custom → generate dynamically from start/end time when slotsOnlineEnabled
   const is1h = effectiveDurationId === "1h";
-  const slotsEnabled = is1h
-    ? (listing.hourlyOnlineSlotsEnabled && listing.slotStartTime && listing.hourlySlotEndTime)
-    : (listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime);
   const slotDurationHours = effectiveDurationId === "custom"
     ? customHours
     : (durationOptions.find(d => d.id === effectiveDurationId)?.hours ?? 1);
-  const effectiveSlotEndTime = is1h
-    ? listing.hourlySlotEndTime
-    : listing.slotEndTime;
-  const generatedSlots = slotsEnabled
-    ? generateSlots(listing.slotStartTime!, effectiveSlotEndTime!, slotDurationHours)
-    : [];
+  const generatedSlots: string[] = is1h
+    ? (listing.hourlyEnabled && listing.hourlySlots?.length > 0 ? listing.hourlySlots : [])
+    : (listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime
+        ? generateSlots(listing.slotStartTime, listing.slotEndTime, slotDurationHours)
+        : []);
 
   // Pre-compute extras data for reuse in both mobile and desktop panels
   const extrasData = (() => {
@@ -389,7 +387,7 @@ export default function ListingDetail() {
             </div>
 
             {/* Time Slot Picker — shown for all durations when slots are enabled */}
-            {slotsEnabled && effectiveDurationId && generatedSlots.length > 0 && (
+            {effectiveDurationId && generatedSlots.length > 0 && (
               <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Select Start Time ({slotDurationHours}h slot)
@@ -592,7 +590,7 @@ export default function ListingDetail() {
       {/* CTA Buttons */}
       <div className="flex flex-col gap-3">
         {(() => {
-          const needsSlot = !!slotsEnabled && generatedSlots.length > 0;
+          const needsSlot = generatedSlots.length > 0;
           const cartDisabled = !tripDate || (hasDurationPricing && selectedDurationId === null) || (needsSlot && !selectedSlot);
           return (
         <button
