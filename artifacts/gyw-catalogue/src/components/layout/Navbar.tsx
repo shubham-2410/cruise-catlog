@@ -62,26 +62,10 @@ export function Navbar() {
             </span>
           </a>
 
-          {/* Phone numbers — desktop only (mobile is shown on banner) */}
-          <div className="flex-1 flex items-center justify-center">
-            <div className="hidden sm:flex items-center gap-4">
-              {phones.phone1 && (
-                <a href={`tel:${phones.phone1}`} className="flex items-center gap-1.5 hover:text-primary transition-colors group">
-                  <Phone className="w-5 h-5 text-muted-foreground group-hover:text-primary shrink-0" />
-                  <span className="font-bold text-base text-foreground group-hover:text-primary">{phones.phone1}</span>
-                </a>
-              )}
-              {phones.phone2 && (
-                <a href={`https://wa.me/${phones.phone2.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1.5 hover:text-green-600 transition-colors group">
-                  <FaWhatsapp className="w-5 h-5 text-green-500 group-hover:text-green-600 shrink-0" />
-                  <span className="font-bold text-base text-foreground group-hover:text-green-600">{phones.phone2}</span>
-                </a>
-              )}
-            </div>
-          </div>
+          {/* Spacer */}
+          <div className="flex-1" />
 
-          <nav className="flex items-center gap-6 sm:gap-6">
+          <nav className="flex items-center gap-4 sm:gap-5">
 
             {/* Inquire Icon */}
             <button
@@ -89,8 +73,27 @@ export function Navbar() {
               className="text-muted-foreground hover:text-primary transition-colors"
               title="Inquire"
             >
-              <MessageSquare className="w-6 h-6 sm:w-6 sm:h-6" />
+              <MessageSquare className="w-6 h-6" />
             </button>
+
+            {/* Phone numbers — tablet/desktop, after inquiry */}
+            {hasPhones && (
+              <div className="hidden md:flex items-center gap-5 pl-3 border-l border-border">
+                {phones.phone1 && (
+                  <a href={`tel:${phones.phone1}`} className="flex items-center gap-2 hover:text-primary transition-colors group">
+                    <Phone className="w-5 h-5 text-muted-foreground group-hover:text-primary shrink-0" />
+                    <span className="font-extrabold text-lg tracking-wide text-foreground group-hover:text-primary">{phones.phone1}</span>
+                  </a>
+                )}
+                {phones.phone2 && (
+                  <a href={`https://wa.me/${phones.phone2.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"
+                    className="flex items-center gap-2 hover:text-green-600 transition-colors group">
+                    <FaWhatsapp className="w-5 h-5 text-green-500 group-hover:text-green-600 shrink-0" />
+                    <span className="font-extrabold text-lg tracking-wide text-foreground group-hover:text-green-600">{phones.phone2}</span>
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* My Bookings */}
             <button
