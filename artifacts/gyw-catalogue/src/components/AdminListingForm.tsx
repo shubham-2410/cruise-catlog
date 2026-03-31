@@ -567,15 +567,7 @@ export function AdminListingForm({
 
               {watchedHourly && (
                 <div className="space-y-3 pt-2 border-t border-border">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sailing Price (₹)</label>
-                    <input
-                      type="number"
-                      {...form.register("hourlyPrice")}
-                      placeholder="e.g. 5000"
-                      className="w-40 px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none"
-                    />
-                  </div>
+                  <p className="text-xs text-muted-foreground">Price per slot uses the <span className="font-semibold text-foreground">Sailing Price</span> from the pricing breakdown above.</p>
                   <div>
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Available Time Slots — tap to toggle</p>
                     <div className="flex flex-wrap gap-2">

@@ -359,8 +359,8 @@ export default function ListingDetail() {
                       <Clock className="w-4 h-4 text-blue-500" />
                       <h3 className="text-sm font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">1-Hour Slots Available</h3>
                     </div>
-                    {listing.hourlyPrice && (
-                      <span className="text-sm font-bold text-blue-700 dark:text-blue-400">₹{listing.hourlyPrice.toLocaleString('en-IN')} / hr</span>
+                    {listing.sailingPrice && (
+                      <span className="text-sm font-bold text-blue-700 dark:text-blue-400">₹{listing.sailingPrice.toLocaleString('en-IN')} / hr</span>
                     )}
                   </div>
                   <p className="text-xs text-blue-600 dark:text-blue-400 mb-3">Book a 1-hour slot on this yacht:</p>
