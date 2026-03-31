@@ -1,4 +1,4 @@
-import { pgTable, serial, boolean, text, numeric } from "drizzle-orm/pg-core";
+import { pgTable, serial, boolean, text, numeric, integer, timestamp } from "drizzle-orm/pg-core";
 
 export const paymentSettingsTable = pgTable("payment_settings", {
   id: serial("id").primaryKey(),
@@ -18,6 +18,11 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   smtpUser: text("smtp_user"),
   smtpPass: text("smtp_pass"),
   smtpFrom: text("smtp_from"),
+  // Admin lockout
+  adminFailedAttempts: integer("admin_failed_attempts").notNull().default(0),
+  adminLockedAt: timestamp("admin_locked_at"),
+  adminUnlockToken: text("admin_unlock_token"),
+  adminPassword: text("admin_password"),
 });
 
 export type PaymentSettings = typeof paymentSettingsTable.$inferSelect;

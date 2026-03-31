@@ -11,15 +11,31 @@ import { useQueryClient } from "@tanstack/react-query";
 export default function AdminPage() {
   const { isAuthenticated, setToken, token } = useAuth();
   const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [isLocked, setIsLocked] = useState(false);
   const verifyMut = useAdminVerify();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoginError(null);
+    setRemaining(null);
     try {
       const res = await verifyMut.mutateAsync({ data: { password } });
       if (res.success) setToken(res.token);
-    } catch {
-      alert("Invalid password");
+    } catch (err: any) {
+      const status = err?.status;
+      const data = err?.data as any;
+      if (status === 423) {
+        setIsLocked(true);
+        setLoginError(data?.message || "Account is locked. Check your admin email for the unlock link.");
+      } else if (status === 401) {
+        const rem = typeof data?.remaining === "number" ? data.remaining : null;
+        setRemaining(rem);
+        setLoginError(rem !== null ? `Wrong password. ${rem} attempt${rem === 1 ? "" : "s"} remaining before lockout.` : "Invalid password");
+      } else {
+        setLoginError("An error occurred. Please try again.");
+      }
     }
   };
 
@@ -27,27 +43,48 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
         <div className="bg-card p-8 rounded-3xl shadow-xl border border-border max-w-sm w-full text-center">
-          <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-6">
+          <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 ${isLocked ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>
             <Shield className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">Admin Access</h1>
-          <p className="text-muted-foreground mb-6">Enter password to manage catalog</p>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none"
-            />
-            <button
-              type="submit"
-              disabled={verifyMut.isPending}
-              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
-            >
-              {verifyMut.isPending ? "Verifying..." : "Login"}
-            </button>
-          </form>
+          <h1 className="text-2xl font-bold mb-2">{isLocked ? "Account Locked" : "Admin Access"}</h1>
+          {isLocked ? (
+            <div className="space-y-4">
+              <p className="text-muted-foreground text-sm">{loginError}</p>
+              <p className="text-xs text-muted-foreground">If you have access to the unlock link from your email, open it to unlock your account.</p>
+              <button
+                onClick={() => { setIsLocked(false); setLoginError(null); setPassword(""); }}
+                className="w-full py-3 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors"
+              >
+                Try Again
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-muted-foreground mb-6">Enter password to manage catalog</p>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <input
+                  type="password"
+                  value={password}
+                  onChange={e => { setPassword(e.target.value); setLoginError(null); }}
+                  placeholder="Password"
+                  className={`w-full px-4 py-3 rounded-xl bg-background border focus:ring-2 outline-none transition-colors ${loginError ? "border-destructive focus:ring-destructive/30" : "border-border focus:ring-primary"}`}
+                />
+                {loginError && (
+                  <p className="text-destructive text-sm text-left flex items-center gap-1.5">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-destructive flex-shrink-0" />
+                    {loginError}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={verifyMut.isPending}
+                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
+                >
+                  {verifyMut.isPending ? "Verifying..." : "Login"}
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     );

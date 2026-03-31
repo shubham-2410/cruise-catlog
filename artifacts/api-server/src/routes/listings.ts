@@ -1,12 +1,56 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, listingsTable, extraChargeablesTable } from "@workspace/db";
+import { paymentSettingsTable } from "@workspace/db/schema";
 import { eq, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import crypto from "crypto";
+import nodemailer from "nodemailer";
 
 const router: IRouter = Router();
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+const ADMIN_PASSWORD_ENV = process.env.ADMIN_PASSWORD || "admin123";
+const MAX_FAILED_ATTEMPTS = 3;
+
+async function getSettings() {
+  const [row] = await db.select().from(paymentSettingsTable).limit(1);
+  if (!row) {
+    const [created] = await db.insert(paymentSettingsTable).values({}).returning();
+    return created;
+  }
+  return row;
+}
+
+function effectiveAdminPassword(settings: typeof paymentSettingsTable.$inferSelect): string {
+  return settings.adminPassword || ADMIN_PASSWORD_ENV;
+}
+
+async function sendUnlockEmail(settings: typeof paymentSettingsTable.$inferSelect, token: string, appUrl: string) {
+  if (!settings.smtpEnabled || !settings.smtpHost || !settings.smtpUser || !settings.smtpPass) return;
+  const transporter = nodemailer.createTransport({
+    host: settings.smtpHost,
+    port: parseInt(settings.smtpPort || "587"),
+    secure: parseInt(settings.smtpPort || "587") === 465,
+    auth: { user: settings.smtpUser, pass: settings.smtpPass },
+  });
+  const adminEmail = settings.smtpFrom || settings.smtpUser;
+  const unlockUrl = `${appUrl}/admin/unlock?token=${token}`;
+  await transporter.sendMail({
+    from: adminEmail,
+    to: adminEmail,
+    subject: "GYB Catalogue — Admin Account Locked",
+    text: `Your admin account has been locked after ${MAX_FAILED_ATTEMPTS} failed login attempts.\n\nClick the link below to unlock and optionally reset your password:\n\n${unlockUrl}\n\nThis link is valid for 1 hour.`,
+    html: `
+      <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px">
+        <h2 style="color:#dc2626;margin-bottom:4px">⚠️ Admin Account Locked</h2>
+        <p style="color:#64748b">Your GYB Catalogue admin account has been locked after <strong>${MAX_FAILED_ATTEMPTS} failed login attempts</strong>.</p>
+        <p>Click the button below to unlock your account and optionally set a new password:</p>
+        <a href="${unlockUrl}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Unlock My Account</a>
+        <p style="color:#64748b;font-size:13px">Or copy this link: <br/><code style="font-size:12px">${unlockUrl}</code></p>
+        <p style="color:#94a3b8;font-size:12px;margin-top:16px">This link expires in 1 hour.</p>
+      </div>`,
+  });
+}
+
 
 function formatExtraChargeable(row: typeof extraChargeablesTable.$inferSelect) {
   return {
@@ -108,22 +152,28 @@ function formatListingSync(row: typeof listingsTable.$inferSelect) {
   };
 }
 
-function verifyAdminToken(req: Parameters<typeof router.use>[0] & { headers: Record<string, string | string[] | undefined> }): boolean {
+function verifyAdminToken(req: any, password: string): boolean {
   const token = req.headers["x-admin-token"] as string | undefined;
   if (!token) return false;
   const expectedToken = crypto
-    .createHmac("sha256", ADMIN_PASSWORD)
+    .createHmac("sha256", password)
     .update("gyw-admin")
     .digest("hex");
   return token === expectedToken;
 }
 
-export function requireAdmin(req: Request, res: Response, next: NextFunction) {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
+export async function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  try {
+    const settings = await getSettings();
+    const pwd = effectiveAdminPassword(settings);
+    if (!verifyAdminToken(req, pwd)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    next();
+  } catch {
+    res.status(500).json({ error: "Internal server error" });
   }
-  next();
 }
 
 // ── Public listing routes ──────────────────────────────────────────────────────
@@ -180,28 +230,105 @@ router.get("/extra-chargeables", async (req, res) => {
   }
 });
 
-// ── Admin verify ──────────────────────────────────────────────────────────────
+// ── Admin verify (with lockout) ────────────────────────────────────────────────
 
 router.post("/admin/verify", async (req, res) => {
-  const { password } = req.body as { password?: string };
-  if (!password || password !== ADMIN_PASSWORD) {
-    res.status(401).json({ error: "Invalid password" });
-    return;
+  try {
+    const { password } = req.body as { password?: string };
+    const settings = await getSettings();
+
+    // Check if locked
+    if (settings.adminLockedAt) {
+      const lockExpiry = new Date(settings.adminLockedAt.getTime() + 60 * 60 * 1000);
+      if (new Date() < lockExpiry) {
+        res.status(423).json({ error: "locked", message: "Account locked. Check your admin email for the unlock link." });
+        return;
+      }
+      // Lock expired — auto-unlock
+      await db.update(paymentSettingsTable).set({ adminLockedAt: null, adminUnlockToken: null, adminFailedAttempts: 0 });
+    }
+
+    const pwd = effectiveAdminPassword(settings);
+    if (!password || password !== pwd) {
+      const newAttempts = (settings.adminFailedAttempts || 0) + 1;
+      if (newAttempts >= MAX_FAILED_ATTEMPTS) {
+        const unlockToken = crypto.randomBytes(32).toString("hex");
+        await db.update(paymentSettingsTable).set({
+          adminFailedAttempts: newAttempts,
+          adminLockedAt: new Date(),
+          adminUnlockToken: unlockToken,
+        });
+        const appUrl = `${req.protocol}://${req.headers.host || ""}`.replace(/\/+$/, "");
+        sendUnlockEmail(settings, unlockToken, appUrl).catch(console.error);
+        res.status(423).json({ error: "locked", message: "Account locked after too many failed attempts. An unlock link has been sent to your admin email." });
+      } else {
+        await db.update(paymentSettingsTable).set({ adminFailedAttempts: newAttempts });
+        const remaining = MAX_FAILED_ATTEMPTS - newAttempts;
+        res.status(401).json({ error: "Invalid password", remaining });
+      }
+      return;
+    }
+
+    // Success — reset attempts and issue token
+    await db.update(paymentSettingsTable).set({ adminFailedAttempts: 0, adminLockedAt: null, adminUnlockToken: null });
+    const token = crypto.createHmac("sha256", pwd).update("gyw-admin").digest("hex");
+    res.json({ success: true, token });
+  } catch (err) {
+    req.log.error({ err }, "Failed admin verify");
+    res.status(500).json({ error: "Internal server error" });
   }
-  const token = crypto
-    .createHmac("sha256", ADMIN_PASSWORD)
-    .update("gyw-admin")
-    .digest("hex");
-  res.json({ success: true, token });
+});
+
+// ── Admin unlock ───────────────────────────────────────────────────────────────
+
+// GET /api/admin/unlock/status — check if account is locked (public)
+router.get("/admin/unlock/status", async (req, res) => {
+  try {
+    const settings = await getSettings();
+    const isLocked = !!(settings.adminLockedAt && new Date() < new Date(settings.adminLockedAt.getTime() + 60 * 60 * 1000));
+    res.json({ locked: isLocked });
+  } catch {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// POST /api/admin/unlock — unlock account with token, optionally reset password
+router.post("/admin/unlock", async (req, res) => {
+  try {
+    const { token, newPassword } = req.body as { token?: string; newPassword?: string };
+    if (!token) {
+      res.status(400).json({ error: "Token required" });
+      return;
+    }
+    const settings = await getSettings();
+    if (!settings.adminUnlockToken || settings.adminUnlockToken !== token) {
+      res.status(400).json({ error: "Invalid or expired unlock token" });
+      return;
+    }
+    // Check token hasn't expired (1 hour)
+    if (settings.adminLockedAt && new Date() > new Date(settings.adminLockedAt.getTime() + 60 * 60 * 1000)) {
+      res.status(400).json({ error: "Unlock token has expired" });
+      return;
+    }
+    const updates: Partial<typeof paymentSettingsTable.$inferInsert> = {
+      adminLockedAt: null,
+      adminUnlockToken: null,
+      adminFailedAttempts: 0,
+    };
+    if (newPassword && newPassword.trim().length >= 6) {
+      updates.adminPassword = newPassword.trim();
+    }
+    await db.update(paymentSettingsTable).set(updates);
+    res.json({ success: true, passwordReset: !!(newPassword && newPassword.trim().length >= 6) });
+  } catch (err) {
+    req.log.error({ err }, "Failed admin unlock");
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 // ── Admin listing routes ───────────────────────────────────────────────────────
 
-router.get("/admin/listings", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.get("/admin/listings", requireAdmin, async (req, res) => {
   try {
     const rows = await db
       .select()
@@ -243,11 +370,7 @@ const listingBodySchema = z.object({
   sortOrder: z.coerce.number().optional(),
 });
 
-router.post("/admin/listings", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.post("/admin/listings", requireAdmin, async (req, res) => {
   try {
     const parsed = listingBodySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -293,11 +416,7 @@ router.post("/admin/listings", async (req, res) => {
   }
 });
 
-router.put("/admin/listings/:id", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.put("/admin/listings/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
@@ -354,11 +473,7 @@ router.put("/admin/listings/:id", async (req, res) => {
   }
 });
 
-router.delete("/admin/listings/:id", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.delete("/admin/listings/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
@@ -391,11 +506,7 @@ const extraChargeableBodySchema = z.object({
   sortOrder: z.coerce.number().optional(),
 });
 
-router.get("/admin/extra-chargeables", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.get("/admin/extra-chargeables", requireAdmin, async (req, res) => {
   try {
     const rows = await db
       .select()
@@ -408,11 +519,7 @@ router.get("/admin/extra-chargeables", async (req, res) => {
   }
 });
 
-router.post("/admin/extra-chargeables", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.post("/admin/extra-chargeables", requireAdmin, async (req, res) => {
   try {
     const parsed = extraChargeableBodySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -438,11 +545,7 @@ router.post("/admin/extra-chargeables", async (req, res) => {
   }
 });
 
-router.put("/admin/extra-chargeables/:id", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.put("/admin/extra-chargeables/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {
@@ -479,11 +582,7 @@ router.put("/admin/extra-chargeables/:id", async (req, res) => {
   }
 });
 
-router.delete("/admin/extra-chargeables/:id", async (req, res) => {
-  if (!verifyAdminToken(req as any)) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
+router.delete("/admin/extra-chargeables/:id", requireAdmin, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) {

@@ -13,6 +13,7 @@ import AdminPage from "@/pages/AdminPage";
 import CartPage from "@/pages/CartPage";
 import BookingPage from "@/pages/BookingPage";
 import MyBookingsPage from "@/pages/MyBookingsPage";
+import AdminUnlockPage from "@/pages/AdminUnlockPage";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ function Router() {
           <Route path="/booking" component={BookingPage} />
           <Route path="/my-bookings" component={MyBookingsPage} />
           <Route path="/admin" component={AdminPage} />
+          <Route path="/admin/unlock" component={AdminUnlockPage} />
           <Route component={NotFound} />
         </Switch>
       </main>
