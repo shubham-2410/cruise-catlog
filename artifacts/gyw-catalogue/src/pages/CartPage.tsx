@@ -1,6 +1,6 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles } from "lucide-react";
+import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect, useRef } from "react";
 
@@ -124,7 +124,7 @@ function parseExtra(raw: string): CartExtra {
 }
 
 export default function CartPage() {
-  const { cart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
+  const { cart, updateCart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
   const [, navigate] = useLocation();
   const [sending, setSending] = useState(false);
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
@@ -203,7 +203,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-background pb-32">
       <div className="max-w-lg mx-auto px-4 pt-6">
-        <button onClick={() => navigate(-1 as any)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
+        <button onClick={() => navigate(`/listing/${cart.listingId}`)} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
           <ChevronLeft className="w-4 h-4" /> Back
         </button>
 
@@ -216,7 +216,22 @@ export default function CartPage() {
               <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Yacht</p>
               <h2 className="font-semibold text-lg leading-tight">{cart.listingName}</h2>
               {cart.date && <p className="text-sm text-muted-foreground mt-1">📅 {cart.date}</p>}
-              {cart.guests ? <p className="text-sm text-muted-foreground">👥 {cart.guests} guests</p> : null}
+              <div className="flex items-center gap-2 mt-1">
+                <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                <input
+                  type="number"
+                  min={1}
+                  max={200}
+                  value={cart.guests || ""}
+                  placeholder="Add guests"
+                  onChange={e => {
+                    const v = parseInt(e.target.value);
+                    updateCart({ guests: isNaN(v) || v < 1 ? 0 : v });
+                  }}
+                  className="w-20 text-sm px-2 py-0.5 rounded-lg border border-border bg-background focus:ring-1 focus:ring-primary outline-none"
+                />
+                <span className="text-sm text-muted-foreground">guests</span>
+              </div>
             </div>
             <div className="text-right flex-shrink-0">
               {cart.offerPrice && cart.offerPrice > cart.sellingPrice && (
