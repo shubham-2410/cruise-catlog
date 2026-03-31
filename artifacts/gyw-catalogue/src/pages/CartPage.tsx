@@ -255,7 +255,6 @@ export default function CartPage() {
                   <span className="text-base">🏷️</span>
                   <div>
                     <p className="text-sm font-bold text-white">You're saving {fmt(savings)} with this package!</p>
-                    <p className="text-xs text-green-100">Bundled price instead of {fmt(totalIndividual)} à la carte</p>
                   </div>
                 </div>
               )}
