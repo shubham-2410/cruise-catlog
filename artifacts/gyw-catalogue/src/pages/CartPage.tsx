@@ -198,7 +198,7 @@ export default function CartPage() {
               {cart.duration && (
                 <div className="flex items-center gap-1.5 mt-1">
                   <Clock className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="text-sm font-medium text-blue-700 dark:text-blue-400">{cart.duration}</span>
+                  <span className="text-sm font-medium text-blue-700 dark:text-blue-400">{cart.duration}{cart.tripTime ? ` (${cart.tripTime})` : ""}</span>
                 </div>
               )}
               {cart.date && <p className="text-sm text-muted-foreground mt-1">📅 {cart.date}</p>}
