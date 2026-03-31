@@ -11,6 +11,16 @@ const router: IRouter = Router();
 const ADMIN_PASSWORD_ENV = process.env.ADMIN_PASSWORD || "admin123";
 const MAX_FAILED_ATTEMPTS = 3;
 
+function getFrontendUrl(req: Request): string {
+  // Explicit override (set this in production to your custom domain)
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, "");
+  // Replit provides the public domain — works in both dev and deployed envs
+  const replitDomain = process.env.REPLIT_DOMAINS || process.env.REPLIT_DEV_DOMAIN;
+  if (replitDomain) return `https://${replitDomain.split(",")[0].trim()}`;
+  // Last resort: use request host (may be localhost in local dev)
+  return `${req.protocol}://${req.headers.host || "localhost"}`.replace(/\/+$/, "");
+}
+
 async function getSettings() {
   const [row] = await db.select().from(paymentSettingsTable).limit(1);
   if (!row) {
@@ -258,8 +268,7 @@ router.post("/admin/verify", async (req, res) => {
           adminLockedAt: new Date(),
           adminUnlockToken: unlockToken,
         });
-        const appUrl = `${req.protocol}://${req.headers.host || ""}`.replace(/\/+$/, "");
-        sendUnlockEmail(settings, unlockToken, appUrl).catch(console.error);
+        sendUnlockEmail(settings, unlockToken, getFrontendUrl(req)).catch(console.error);
         res.status(423).json({ error: "locked", message: "Account locked after too many failed attempts. An unlock link has been sent to your admin email." });
       } else {
         await db.update(paymentSettingsTable).set({ adminFailedAttempts: newAttempts });
