@@ -364,9 +364,10 @@ function AdminDashboard({ token }: { token: string }) {
           {activeTab === "listings" && (
             <button
               onClick={() => setFormState({ isOpen: true, listing: null })}
-              className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-all shadow-md hover:shadow-lg"
+              className="w-11 h-11 flex items-center justify-center bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-all shadow-md hover:shadow-lg"
+              title="Add Listing"
             >
-              <Plus className="w-5 h-5" /> Add Listing
+              <Plus className="w-6 h-6" />
             </button>
           )}
         </div>
