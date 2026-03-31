@@ -405,9 +405,9 @@ export default function ListingDetail() {
                                   </div>
                                   {pkg.description && <p className="text-xs text-muted-foreground mt-1 ml-6 leading-tight">{pkg.description}</p>}
                                   {pkg.includedItems?.length > 0 && (
-                                    <div className="flex flex-wrap gap-1 mt-2 ml-6">
+                                    <div className="flex flex-wrap gap-1.5 mt-2 ml-6">
                                       {pkg.includedItems.map((item: string, i: number) => (
-                                        <span key={i} className="text-xs px-2 py-0.5 bg-accent/15 text-accent-foreground rounded-full">{item}</span>
+                                        <span key={i} className="text-xs px-2.5 py-1 bg-primary/10 text-primary font-semibold rounded-full border border-primary/20">{item}</span>
                                       ))}
                                     </div>
                                   )}
