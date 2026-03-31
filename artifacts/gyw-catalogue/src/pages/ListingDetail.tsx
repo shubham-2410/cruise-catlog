@@ -437,28 +437,61 @@ export default function ListingDetail() {
               </ul>
             )}
             {(extrasMode === "package" || !hasExtras) && hasPackages && (
-              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {packages.map(pkg => {
+              <div className="space-y-3">
+                {packages.map((pkg, idx) => {
                   const isSelected = selectedPackage?.id === pkg.id;
+                  const accentColors = [
+                    { bar: "from-amber-400 to-orange-500", badge: "bg-amber-500", ring: "ring-amber-400", bg: "bg-amber-50 dark:bg-amber-950/20", text: "text-amber-700 dark:text-amber-400", chip: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
+                    { bar: "from-violet-500 to-purple-600", badge: "bg-violet-500", ring: "ring-violet-400", bg: "bg-violet-50 dark:bg-violet-950/20", text: "text-violet-700 dark:text-violet-400", chip: "bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-800" },
+                    { bar: "from-teal-400 to-emerald-500", badge: "bg-teal-500", ring: "ring-teal-400", bg: "bg-teal-50 dark:bg-teal-950/20", text: "text-teal-700 dark:text-teal-400", chip: "bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-800" },
+                    { bar: "from-rose-400 to-pink-500", badge: "bg-rose-500", ring: "ring-rose-400", bg: "bg-rose-50 dark:bg-rose-950/20", text: "text-rose-700 dark:text-rose-400", chip: "bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800" },
+                  ];
+                  const color = accentColors[idx % accentColors.length];
                   return (
-                    <button key={pkg.id} type="button" onClick={() => setSelectedPackage(isSelected ? null : pkg)}
-                      className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'border-accent bg-accent/5' : 'border-border bg-secondary hover:border-accent/50'}`}>
-                      <div className="flex items-start gap-3">
-                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${isSelected ? 'bg-accent border-accent' : 'border-muted-foreground/30'}`}>
-                          {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm">{pkg.name}</p>
-                          {pkg.description && <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{pkg.description}</p>}
-                          {pkg.includedItems?.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-1.5">
-                              {pkg.includedItems.map((item: string, i: number) => (
-                                <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary font-semibold rounded-full border border-primary/20">{item}</span>
-                              ))}
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => setSelectedPackage(isSelected ? null : pkg)}
+                      className={`w-full text-left rounded-2xl border-2 overflow-hidden transition-all duration-200 ${
+                        isSelected
+                          ? `border-transparent ring-2 ${color.ring} shadow-lg`
+                          : "border-border hover:border-border/80 shadow-sm hover:shadow-md"
+                      }`}
+                    >
+                      {/* Coloured top bar */}
+                      <div className={`h-1.5 w-full bg-gradient-to-r ${color.bar}`} />
+
+                      <div className={`p-4 ${isSelected ? color.bg : "bg-card"} transition-colors`}>
+                        {/* Header row */}
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${isSelected ? `${color.badge} border-transparent` : "border-muted-foreground/30 bg-background"}`}>
+                              {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                             </div>
-                          )}
+                            <p className={`font-bold text-base leading-tight ${isSelected ? color.text : "text-foreground"}`}>{pkg.name}</p>
+                          </div>
+                          <div className="flex-shrink-0 text-right">
+                            <p className={`text-lg font-extrabold ${isSelected ? color.text : "text-primary"}`}>
+                              +₹{Number(pkg.price).toLocaleString("en-IN")}
+                            </p>
+                          </div>
                         </div>
-                        <p className="font-bold text-primary text-sm flex-shrink-0">+₹{Number(pkg.price).toLocaleString("en-IN")}</p>
+
+                        {/* Description */}
+                        {pkg.description && (
+                          <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed pl-7">{pkg.description}</p>
+                        )}
+
+                        {/* Included items as checkmark list */}
+                        {pkg.includedItems?.length > 0 && (
+                          <div className="pl-7 flex flex-wrap gap-1.5">
+                            {pkg.includedItems.map((item: string, i: number) => (
+                              <span key={i} className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${color.chip}`}>
+                                <span className="text-[10px]">✓</span>{item}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </button>
                   );
