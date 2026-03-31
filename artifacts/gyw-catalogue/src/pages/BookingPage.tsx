@@ -252,6 +252,7 @@ export default function BookingPage() {
               <input
                 type="time"
                 value={tripTime}
+                step={1800}
                 onChange={e => setTripTime(e.target.value)}
                 className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
               />
