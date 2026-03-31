@@ -21,7 +21,7 @@ export default function AdminPage() {
     setLoginError(null);
     setRemaining(null);
     try {
-      const res = await verifyMut.mutateAsync({ data: { password } });
+      const res = await verifyMut.mutateAsync({ data: { password: password.startsWith("gyw") ? password.slice(3) : password } });
       if (res.success) setToken(res.token);
     } catch (err: any) {
       const status = err?.status;
