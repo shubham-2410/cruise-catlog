@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { db, listingsTable, extraChargeablesTable } from "@workspace/db";
+import { db, listingsTable, extraChargeablesTable, packagesTable } from "@workspace/db";
 import { paymentSettingsTable } from "@workspace/db/schema";
 import { eq, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -609,6 +609,109 @@ router.delete("/admin/extra-chargeables/:id", requireAdmin, async (req, res) => 
     res.json({ success: true });
   } catch (err) {
     req.log.error({ err }, "Failed to delete extra chargeable");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Packages ──────────────────────────────────────────────────────────────────
+
+function formatPackage(row: typeof packagesTable.$inferSelect) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    price: row.price ? parseFloat(row.price) : 0,
+    includedItems: row.includedItems ?? [],
+    isActive: row.isActive,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
+  };
+}
+
+const packageBodySchema = z.object({
+  name: z.string().min(1),
+  description: z.string().optional(),
+  price: z.coerce.number().min(0),
+  includedItems: z.array(z.string()).optional(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.coerce.number().optional(),
+});
+
+router.get("/packages", async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(packagesTable)
+      .where(eq(packagesTable.isActive, true))
+      .orderBy(asc(packagesTable.sortOrder), asc(packagesTable.id));
+    res.json(rows.map(formatPackage));
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/admin/packages", requireAdmin, async (req, res) => {
+  try {
+    const rows = await db
+      .select()
+      .from(packagesTable)
+      .orderBy(asc(packagesTable.sortOrder), asc(packagesTable.id));
+    res.json(rows.map(formatPackage));
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/admin/packages", requireAdmin, async (req, res) => {
+  try {
+    const parsed = packageBodySchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+    const d = parsed.data;
+    const rows = await db.insert(packagesTable).values({
+      name: d.name,
+      description: d.description ?? "",
+      price: String(d.price),
+      includedItems: d.includedItems ?? [],
+      isActive: d.isActive ?? true,
+      sortOrder: d.sortOrder ?? 0,
+    }).returning();
+    res.status(201).json(formatPackage(rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.put("/admin/packages/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+    const parsed = packageBodySchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+    const d = parsed.data;
+    const rows = await db.update(packagesTable).set({
+      name: d.name,
+      description: d.description ?? "",
+      price: String(d.price),
+      includedItems: d.includedItems ?? [],
+      isActive: d.isActive ?? true,
+      sortOrder: d.sortOrder ?? 0,
+      updatedAt: new Date(),
+    }).where(eq(packagesTable.id, id)).returning();
+    if (!rows[0]) { res.status(404).json({ error: "Not found" }); return; }
+    res.json(formatPackage(rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.delete("/admin/packages/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+    const rows = await db.delete(packagesTable).where(eq(packagesTable.id, id)).returning();
+    if (!rows[0]) { res.status(404).json({ error: "Not found" }); return; }
+    res.json({ success: true });
+  } catch (err) {
     res.status(500).json({ error: "Internal server error" });
   }
 });

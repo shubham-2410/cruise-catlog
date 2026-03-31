@@ -54,6 +54,22 @@ export const insertExtraChargeableSchema = createInsertSchema(extraChargeablesTa
 export type InsertExtraChargeable = z.infer<typeof insertExtraChargeableSchema>;
 export type ExtraChargeable = typeof extraChargeablesTable.$inferSelect;
 
+export const packagesTable = pgTable("packages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+  includedItems: text("included_items").array().notNull().default([]),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertPackageSchema = createInsertSchema(packagesTable).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertPackage = z.infer<typeof insertPackageSchema>;
+export type Package = typeof packagesTable.$inferSelect;
+
 export const seoSettingsTable = pgTable("seo_settings", {
   id: serial("id").primaryKey(),
   siteTitle: text("site_title").notNull().default("GYW Catalogues | Goa Yacht World"),

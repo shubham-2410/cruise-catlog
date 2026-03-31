@@ -124,6 +124,14 @@ export default function ListingDetail() {
   const [showQr, setShowQr] = useState(false);
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [packages, setPackages] = useState<any[]>([]);
+  const [selectedPackage, setSelectedPackage] = useState<any | null>(null);
+
+  useEffect(() => {
+    fetch("/api/packages").then(r => r.json()).then(data => {
+      if (Array.isArray(data)) setPackages(data);
+    }).catch(() => {});
+  }, []);
 
   async function handleCopyLink() {
     await navigator.clipboard.writeText(window.location.href);
@@ -351,7 +359,51 @@ export default function ListingDetail() {
                 );
               })()}
 
-              {/* Hourly Slots */}
+              {/* Packages */}
+              {packages.length > 0 && (
+                <div className="mb-6 rounded-2xl border border-accent/30 bg-accent/5 p-5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-base">🎁</span>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Add a Package</h3>
+                    <span className="text-xs text-muted-foreground">(optional)</span>
+                  </div>
+                  <div className="space-y-2">
+                    {packages.map(pkg => {
+                      const isSelected = selectedPackage?.id === pkg.id;
+                      return (
+                        <button
+                          key={pkg.id}
+                          type="button"
+                          onClick={() => setSelectedPackage(isSelected ? null : pkg)}
+                          className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'bg-accent/20 border-accent shadow-sm' : 'bg-background border-border hover:border-accent/50'}`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-sm">{pkg.name}</p>
+                              {pkg.description && <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{pkg.description}</p>}
+                              {pkg.includedItems?.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-1.5">
+                                  {pkg.includedItems.map((item: string, i: number) => (
+                                    <span key={i} className="text-xs px-2 py-0.5 bg-accent/15 text-accent-foreground rounded-full">{item}</span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-right flex-shrink-0">
+                              <p className="font-bold text-primary">+₹{pkg.price.toLocaleString("en-IN")}</p>
+                              {isSelected && <span className="text-xs text-accent-foreground font-medium">✓ Selected</span>}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedPackage && (
+                    <button onClick={() => setSelectedPackage(null)} className="mt-2 text-xs text-muted-foreground hover:text-destructive underline">Remove package</button>
+                  )}
+                </div>
+              )}
+
               {listing.hourlyEnabled && listing.hourlySlots && listing.hourlySlots.length > 0 && (
                 <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-5">
                   <div className="flex items-center justify-between mb-3">
@@ -424,6 +476,7 @@ export default function ListingDetail() {
                       guests: 0,
                       date: "",
                       selectedExtras: parsedExtras,
+                      selectedPackage: selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null,
                       whatsappNumber: listing.whatsappNumber ?? "",
                       paymentQrUrl: listing.paymentQrUrl ?? "",
                       paymentLink: listing.paymentLink ?? "",

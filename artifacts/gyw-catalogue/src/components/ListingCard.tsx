@@ -159,6 +159,7 @@ export function ListingCard({ listing }: ListingCardProps) {
                 guests: 1,
                 date: "",
                 selectedExtras: [],
+                selectedPackage: null,
                 whatsappNumber: listing.whatsappNumber ?? "",
                 paymentQrUrl: listing.paymentQrUrl ?? "",
                 paymentLink: listing.paymentLink ?? "",

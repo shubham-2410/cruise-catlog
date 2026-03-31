@@ -260,7 +260,7 @@ function AdminDashboard({ token }: { token: string }) {
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
-  const [activeTab, setActiveTab] = useState<"listings" | "extras" | "inquiries" | "bookings" | "coupons" | "settings" | "chatbot">("listings");
+  const [activeTab, setActiveTab] = useState<"listings" | "extras" | "inquiries" | "bookings" | "coupons" | "settings" | "chatbot" | "packages">("listings");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
   const [lostModal, setLostModal] = useState<{ id: number } | null>(null);
@@ -294,6 +294,40 @@ function AdminDashboard({ token }: { token: string }) {
   const [extraForm, setExtraForm] = useState<any | null>(null);
   const [extraSaving, setExtraSaving] = useState(false);
   const [lightbox, setLightbox] = useState<{ photos: string[]; idx: number } | null>(null);
+
+  // Packages state
+  type PackageRow = { id: number; name: string; description: string; price: number; includedItems: string[]; isActive: boolean; sortOrder: number };
+  const emptyPkgForm = () => ({ name: "", description: "", price: 0, includedItems: [] as string[], isActive: true, sortOrder: 0, itemInput: "" });
+  const [packages, setPackages] = useState<PackageRow[]>([]);
+  const [packagesLoading, setPackagesLoading] = useState(false);
+  const [pkgForm, setPkgForm] = useState<(ReturnType<typeof emptyPkgForm> & { id?: number }) | null>(null);
+  const [pkgSaving, setPkgSaving] = useState(false);
+
+  const fetchPackages = async () => {
+    setPackagesLoading(true);
+    try {
+      const res = await fetch("/api/admin/packages", { headers: { "X-Admin-Token": token } });
+      setPackages(await res.json());
+    } catch {} finally { setPackagesLoading(false); }
+  };
+
+  const savePkg = async () => {
+    if (!pkgForm || !pkgForm.name.trim()) return;
+    setPkgSaving(true);
+    try {
+      const body = { name: pkgForm.name, description: pkgForm.description, price: pkgForm.price, includedItems: pkgForm.includedItems, isActive: pkgForm.isActive, sortOrder: pkgForm.sortOrder };
+      const url = pkgForm.id ? `/api/admin/packages/${pkgForm.id}` : "/api/admin/packages";
+      const method = pkgForm.id ? "PUT" : "POST";
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify(body) });
+      if (res.ok) { setPkgForm(null); fetchPackages(); }
+    } catch {} finally { setPkgSaving(false); }
+  };
+
+  const deletePkg = async (id: number) => {
+    if (!confirm("Delete this package?")) return;
+    await fetch(`/api/admin/packages/${id}`, { method: "DELETE", headers: { "X-Admin-Token": token } });
+    fetchPackages();
+  };
 
   const fetchInquiries = async () => {
     setInquiriesLoading(true);
@@ -346,6 +380,7 @@ function AdminDashboard({ token }: { token: string }) {
     if (activeTab === "settings") fetchSeoSettings();
     if (activeTab === "coupons") fetchCoupons();
     if (activeTab === "settings") fetchPaySettings();
+    if (activeTab === "packages") fetchPackages();
   }, [activeTab]);
 
   const updateBookingStatus = async (id: number, status: string) => {
@@ -444,6 +479,12 @@ function AdminDashboard({ token }: { token: string }) {
             Coupons
           </button>
           <button
+            onClick={() => setActiveTab("packages")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "packages" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            🎁 Packages
+          </button>
+          <button
             onClick={() => setActiveTab("extras")}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "extras" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
@@ -523,6 +564,154 @@ function AdminDashboard({ token }: { token: string }) {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* Packages Tab */}
+        {activeTab === "packages" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold">Packages</h2>
+                <p className="text-sm text-muted-foreground">Create bundles shown on all yacht listings. Customers can add a package to their booking.</p>
+              </div>
+              <button
+                onClick={() => setPkgForm(emptyPkgForm())}
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-all shadow text-sm"
+              >
+                <Plus className="w-4 h-4" /> New Package
+              </button>
+            </div>
+
+            {/* Create / Edit form */}
+            {pkgForm !== null && (
+              <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{pkgForm.id ? "Edit Package" : "New Package"}</h3>
+                  <button onClick={() => setPkgForm(null)} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Package Name *</label>
+                    <input
+                      type="text"
+                      value={pkgForm.name}
+                      onChange={e => setPkgForm(f => f && { ...f, name: e.target.value })}
+                      placeholder="e.g. Birthday Celebration on Yacht"
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Description</label>
+                    <textarea
+                      value={pkgForm.description}
+                      onChange={e => setPkgForm(f => f && { ...f, description: e.target.value })}
+                      rows={2}
+                      placeholder="What's included in this package..."
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Total Package Price (₹) *</label>
+                    <input
+                      type="number"
+                      value={pkgForm.price || ""}
+                      onChange={e => setPkgForm(f => f && { ...f, price: parseFloat(e.target.value) || 0 })}
+                      placeholder="e.g. 5000"
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Sort Order</label>
+                    <input
+                      type="number"
+                      value={pkgForm.sortOrder}
+                      onChange={e => setPkgForm(f => f && { ...f, sortOrder: parseInt(e.target.value) || 0 })}
+                      className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase">What's Included (Add items)</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={pkgForm.itemInput}
+                        onChange={e => setPkgForm(f => f && { ...f, itemInput: e.target.value })}
+                        onKeyDown={e => {
+                          if (e.key === "Enter" && pkgForm.itemInput.trim()) {
+                            e.preventDefault();
+                            setPkgForm(f => f && { ...f, includedItems: [...f.includedItems, f.itemInput.trim()], itemInput: "" });
+                          }
+                        }}
+                        placeholder="e.g. Cake, Decorations — press Enter to add"
+                        className="flex-1 px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { if (pkgForm.itemInput.trim()) setPkgForm(f => f && { ...f, includedItems: [...f.includedItems, f.itemInput.trim()], itemInput: "" }); }}
+                        className="px-3 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90"
+                      >Add</button>
+                    </div>
+                    {pkgForm.includedItems.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {pkgForm.includedItems.map((item, i) => (
+                          <span key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-accent/20 text-accent-foreground rounded-full text-xs font-medium">
+                            {item}
+                            <button onClick={() => setPkgForm(f => f && { ...f, includedItems: f.includedItems.filter((_, idx) => idx !== i) })} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="sm:col-span-2 flex items-center gap-2">
+                    <input type="checkbox" id="pkgActive" checked={pkgForm.isActive} onChange={e => setPkgForm(f => f && { ...f, isActive: e.target.checked })} className="w-4 h-4 accent-primary" />
+                    <label htmlFor="pkgActive" className="text-sm font-medium cursor-pointer">Active (visible to customers)</label>
+                  </div>
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button onClick={savePkg} disabled={pkgSaving || !pkgForm.name.trim() || pkgForm.price <= 0} className="flex-1 py-2.5 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 disabled:opacity-50 transition-all text-sm">
+                    {pkgSaving ? "Saving..." : pkgForm.id ? "Update Package" : "Create Package"}
+                  </button>
+                  <button onClick={() => setPkgForm(null)} className="px-6 py-2.5 rounded-xl bg-secondary text-sm font-medium hover:bg-muted">Cancel</button>
+                </div>
+              </div>
+            )}
+
+            {/* Packages list */}
+            {packagesLoading ? (
+              <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+            ) : packages.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                <p className="text-base">No packages yet.</p>
+                <p className="text-sm mt-1">Create your first package to show on all yacht listings.</p>
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {packages.map(pkg => (
+                  <div key={pkg.id} className="bg-card border border-border rounded-2xl p-5 flex items-start gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold text-base">{pkg.name}</h3>
+                        {!pkg.isActive && <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full">Inactive</span>}
+                        <span className="ml-auto text-base font-bold text-primary">₹{pkg.price.toLocaleString("en-IN")}</span>
+                      </div>
+                      {pkg.description && <p className="text-sm text-muted-foreground mt-1">{pkg.description}</p>}
+                      {pkg.includedItems.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {pkg.includedItems.map((item, i) => (
+                            <span key={i} className="text-xs px-2 py-0.5 bg-accent/15 text-accent-foreground rounded-full">{item}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-2 flex-shrink-0">
+                      <button onClick={() => setPkgForm({ ...pkg, itemInput: "" })} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"><Edit2 className="w-4 h-4" /></button>
+                      <button onClick={() => deletePkg(pkg.id)} className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

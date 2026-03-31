@@ -123,7 +123,7 @@ function parseExtra(raw: string): CartExtra {
 }
 
 export default function CartPage() {
-  const { cart, toggleExtra, clearCart, extrasTotal, grandTotal } = useCart();
+  const { cart, toggleExtra, selectPackage, clearCart, extrasTotal, grandTotal } = useCart();
   const [, navigate] = useLocation();
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
   const [guestCapacity, setGuestCapacity] = useState<number | null>(null);
@@ -195,6 +195,29 @@ export default function CartPage() {
           </div>
         </div>
 
+        {/* Selected Package */}
+        {cart.selectedPackage && (
+          <div className="bg-accent/10 border border-accent/40 rounded-2xl p-4 mb-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-accent-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
+                <p className="font-semibold text-base leading-tight">{cart.selectedPackage.name}</p>
+                {cart.selectedPackage.includedItems.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {cart.selectedPackage.includedItems.map((item, i) => (
+                      <span key={i} className="text-xs px-2 py-0.5 bg-accent/20 text-accent-foreground rounded-full">{item}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="text-right flex-shrink-0">
+                <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
+                <button onClick={() => selectPackage(null)} className="text-xs text-muted-foreground hover:text-destructive mt-1 underline">Remove</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Extra Add-ons */}
         {cart.selectedExtras.length > 0 && (
           <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 rounded-2xl p-4 mb-4">
@@ -225,6 +248,12 @@ export default function CartPage() {
               <span>Yacht booking</span>
               <span className="font-medium">{fmt(cart.sellingPrice)}</span>
             </div>
+            {cart.selectedPackage && (
+              <div className="flex justify-between text-sm">
+                <span>🎁 {cart.selectedPackage.name}</span>
+                <span className="font-medium text-accent">+{fmt(cart.selectedPackage.price)}</span>
+              </div>
+            )}
             {extrasTotal > 0 && (
               <div className="flex justify-between text-sm">
                 <span>Add-ons ({cart.selectedExtras.length})</span>

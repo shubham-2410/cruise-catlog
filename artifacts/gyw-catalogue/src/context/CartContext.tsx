@@ -8,6 +8,13 @@ export interface CartExtra {
   raw: string;
 }
 
+export interface CartPackage {
+  id: number;
+  name: string;
+  price: number;
+  includedItems: string[];
+}
+
 export interface CartItem {
   listingId: number;
   listingName: string;
@@ -16,6 +23,7 @@ export interface CartItem {
   guests: number;
   date: string;
   selectedExtras: CartExtra[];
+  selectedPackage: CartPackage | null;
   whatsappNumber: string;
   paymentQrUrl: string;
   paymentLink: string;
@@ -26,6 +34,7 @@ interface CartContextType {
   addToCart: (item: CartItem) => void;
   updateCart: (updates: Partial<CartItem>) => void;
   toggleExtra: (extra: CartExtra) => void;
+  selectPackage: (pkg: CartPackage | null) => void;
   clearCart: () => void;
   extrasTotal: number;
   grandTotal: number;
@@ -71,6 +80,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const selectPackage = (pkg: CartPackage | null) => {
+    setCart(prev => prev ? { ...prev, selectedPackage: pkg } : prev);
+  };
+
   const clearCart = () => setCart(null);
 
   const extrasTotal = cart
@@ -80,10 +93,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }, 0)
     : 0;
 
-  const grandTotal = cart ? cart.sellingPrice + extrasTotal : 0;
+  const grandTotal = cart ? cart.sellingPrice + extrasTotal + (cart.selectedPackage?.price ?? 0) : 0;
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, updateCart, toggleExtra, clearCart, extrasTotal, grandTotal }}>
+    <CartContext.Provider value={{ cart, addToCart, updateCart, toggleExtra, selectPackage, clearCart, extrasTotal, grandTotal }}>
       {children}
     </CartContext.Provider>
   );

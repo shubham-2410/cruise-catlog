@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useAdminCreateListing, useAdminUpdateListing, useGetExtraChargeables, type Listing } from "@workspace/api-client-react";
+import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
@@ -128,7 +128,6 @@ export function AdminListingForm({
   const [linkedExtraIds, setLinkedExtraIds] = useState<number[]>([]);
   const [seoKeywordsState, setSeoKeywordsState] = useState<string[]>([]);
   const [seoKeywordInput, setSeoKeywordInput] = useState("");
-  const { data: globalExtras = [] } = useGetExtraChargeables();
   const toggleHourlySlot = (slot: string) =>
     setHourlySlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
 
@@ -485,66 +484,9 @@ export function AdminListingForm({
               </div>
             </div>
 
-            {/* Linked Extra Chargeables — pick from global library */}
-            <div className="space-y-3 md:col-span-2">
-              <div className="flex items-center gap-2">
-                <label className="text-sm font-medium">💰 Extra Chargeable Add-ons</label>
-                <span className="text-xs text-muted-foreground">(defined in Extras Library — select which apply to this yacht)</span>
-              </div>
-              {globalExtras.length === 0 ? (
-                <p className="text-sm text-muted-foreground italic py-3 px-4 rounded-xl bg-secondary/40 border border-dashed border-border">
-                  No extras in the library yet. Go to the <strong>Extras Library</strong> tab to create some, then come back here to link them.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {globalExtras.map((extra) => {
-                    const checked = linkedExtraIds.includes(extra.id);
-                    return (
-                      <label
-                        key={extra.id}
-                        className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none ${
-                          checked
-                            ? 'bg-amber-50 border-amber-300 dark:bg-amber-950/30 dark:border-amber-700'
-                            : 'bg-background border-border hover:border-amber-200 dark:hover:border-amber-800'
-                        }`}
-                      >
-                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                          checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-transparent'
-                        }`}>
-                          {checked && <CheckSquare2 className="w-3.5 h-3.5 text-white" />}
-                        </div>
-                        <input
-                          type="checkbox"
-                          className="sr-only"
-                          checked={checked}
-                          onChange={() =>
-                            setLinkedExtraIds(prev =>
-                              prev.includes(extra.id)
-                                ? prev.filter(id => id !== extra.id)
-                                : [...prev, extra.id]
-                            )
-                          }
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {extra.icon && <span className="text-base leading-none">{extra.icon}</span>}
-                            <span className="text-sm font-medium">{extra.name}</span>
-                            {extra.price && (
-                              <span className="ml-auto text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full">₹{extra.price}</span>
-                            )}
-                          </div>
-                          {extra.description && (
-                            <p className="text-xs text-muted-foreground mt-0.5 leading-tight truncate">{extra.description}</p>
-                          )}
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-              {linkedExtraIds.length > 0 && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">{linkedExtraIds.length} add-on{linkedExtraIds.length !== 1 ? 's' : ''} linked to this yacht</p>
-              )}
+            {/* Packages note */}
+            <div className="md:col-span-2 py-3 px-4 rounded-xl bg-accent/10 border border-accent/30 text-sm text-muted-foreground">
+              🎁 <strong className="text-foreground">Packages</strong> are global and shown on all yacht listings. Manage them from the <strong>Packages</strong> tab in the admin dashboard.
             </div>
 
             {/* 1-Hour Slots Section */}
