@@ -74,6 +74,7 @@ const formSchema = z.object({
   slotEndTime: z.string().nullable().optional(),
   hourlySlotEndTime: z.string().nullable().optional(),
   slotsOnlineEnabled: z.boolean().default(false),
+  hourlyOnlineSlotsEnabled: z.boolean().default(false),
   videoUrl: z.string().nullable().optional(),
   whatsappNumber: z.string().nullable().optional(),
   reelUrl1: z.string().optional(),
@@ -194,6 +195,7 @@ export function AdminListingForm({
       slotEndTime: "16:00",
       hourlySlotEndTime: "15:00",
       slotsOnlineEnabled: false,
+      hourlyOnlineSlotsEnabled: false,
       videoUrl: "",
       whatsappNumber: "",
       reelUrl1: "",
@@ -247,6 +249,7 @@ export function AdminListingForm({
         slotEndTime: listing.slotEndTime ?? "16:00",
         hourlySlotEndTime: listing.hourlySlotEndTime ?? "15:00",
         slotsOnlineEnabled: listing.slotsOnlineEnabled ?? false,
+        hourlyOnlineSlotsEnabled: listing.hourlyOnlineSlotsEnabled ?? false,
       });
       const existingInclusions = listing.inclusions ?? [];
       setSelectedInclusions(existingInclusions);
@@ -559,10 +562,20 @@ export function AdminListingForm({
                 {watchedSlotStart && watchedSlotEnd && (
                   <div className="space-y-3">
                     {watchedHourly && watchedHourlySlotEnd && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
-                          1-Hour slots (cutoff {watchedHourlySlotEnd}) — {generateSlots(watchedSlotStart as string, watchedHourlySlotEnd as string, 1).length} slots
-                        </p>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            1-Hour slots (cutoff {watchedHourlySlotEnd}) — {generateSlots(watchedSlotStart as string, watchedHourlySlotEnd as string, 1).length} slots
+                          </p>
+                          <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              {...form.register("hourlyOnlineSlotsEnabled")}
+                              className="w-4 h-4 accent-primary rounded"
+                            />
+                            <span className="text-xs font-semibold text-primary">Activate for booking</span>
+                          </label>
+                        </div>
                         <div className="flex flex-wrap gap-1.5">
                           {generateSlots(watchedSlotStart as string, watchedHourlySlotEnd as string, 1).map(slot => (
                             <span key={slot} className="px-2.5 py-1 rounded-full text-xs bg-secondary border border-border text-foreground">

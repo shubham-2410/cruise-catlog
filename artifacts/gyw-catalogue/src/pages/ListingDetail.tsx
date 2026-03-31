@@ -263,12 +263,15 @@ export default function ListingDetail() {
   const grandTotal = basePrice + (extrasMode === "addons" ? extrasTotal : packagePrice);
 
   // --- Slot picker (dynamic, based on yacht start/end time + selected duration) ---
-  const slotsEnabled = listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime;
+  // Slot picker: 1-hour uses its own toggle; all other durations use slotsOnlineEnabled
+  const is1h = effectiveDurationId === "1h";
+  const slotsEnabled = is1h
+    ? (listing.hourlyOnlineSlotsEnabled && listing.slotStartTime && listing.hourlySlotEndTime)
+    : (listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime);
   const slotDurationHours = effectiveDurationId === "custom"
     ? customHours
     : (durationOptions.find(d => d.id === effectiveDurationId)?.hours ?? 1);
-  // For 1-hour slots: use the 1-hr cutoff time if set (blocks prime-time sale)
-  const effectiveSlotEndTime = (effectiveDurationId === "1h" && listing.hourlySlotEndTime)
+  const effectiveSlotEndTime = is1h
     ? listing.hourlySlotEndTime
     : listing.slotEndTime;
   const generatedSlots = slotsEnabled

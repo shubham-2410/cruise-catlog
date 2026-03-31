@@ -65,6 +65,7 @@ export interface Listing {
   /** @nullable */
   hourlySlotEndTime?: string | null;
   slotsOnlineEnabled: boolean;
+  hourlyOnlineSlotsEnabled: boolean;
   isPublished: boolean;
   sortOrder: number;
   createdAt: string;
@@ -116,6 +117,7 @@ export interface CreateListingInput {
   /** @nullable */
   hourlySlotEndTime?: string | null;
   slotsOnlineEnabled?: boolean;
+  hourlyOnlineSlotsEnabled?: boolean;
   isPublished: boolean;
   sortOrder?: number;
 }
