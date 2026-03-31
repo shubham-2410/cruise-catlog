@@ -284,7 +284,7 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <div className="w-full overflow-hidden rounded-xl border border-border bg-background focus-within:ring-2 focus-within:ring-primary">
+          <div className={`w-full overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-primary transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
             <input
               type="date"
               value={tripDate}
@@ -293,6 +293,11 @@ export default function ListingDetail() {
               className="w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border"
             />
           </div>
+          {!tripDate && (
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <span>📅</span> Tap above to pick your trip date
+            </p>
+          )}
         </div>
 
         {/* Duration Picker */}
