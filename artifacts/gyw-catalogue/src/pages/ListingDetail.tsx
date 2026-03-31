@@ -550,8 +550,14 @@ export default function ListingDetail() {
 
       {/* CTA Buttons */}
       <div className="flex flex-col gap-3">
+        {(() => {
+          const needsSlot = effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0;
+          const cartDisabled = !tripDate || (hasDurationPricing && selectedDurationId === null) || (needsSlot && !selectedSlot);
+          return (
         <button
+          disabled={cartDisabled}
           onClick={() => {
+            if (cartDisabled) return;
             const linkedExtras = listing.linkedExtraChargeables ?? [];
             const parsedExtras = selectedExtras.map(name => {
               const found = linkedExtras.find(e => e.name === name);
@@ -560,17 +566,17 @@ export default function ListingDetail() {
             const durLabel = effectiveDurationId === "custom"
               ? `Custom ${customHours}h`
               : durationOptions.find(d => d.id === effectiveDurationId)?.label ?? "";
-            const needsSlot = effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0;
-            if (needsSlot && !selectedSlot) return;
             addToCart({ listingId: listing.id, listingName: listing.name, sellingPrice: basePrice, offerPrice: listing.offerPrice ?? null, guests: 0, date: tripDate, duration: hasDurationPricing ? durLabel : undefined, tripTime: selectedSlot ?? undefined, selectedExtras: extrasMode === "addons" ? parsedExtras : [], selectedPackage: extrasMode === "package" && selectedPackage ? { id: selectedPackage.id, name: selectedPackage.name, price: selectedPackage.price, includedItems: selectedPackage.includedItems ?? [] } : null, whatsappNumber: listing.whatsappNumber ?? "", paymentQrUrl: listing.paymentQrUrl ?? "", paymentLink: listing.paymentLink ?? "" });
             navigate("/cart");
           }}
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary text-primary-foreground rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+          className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all ${cartDisabled ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90"}`}
         >
           <ShoppingCart className="w-5 h-5" />
           {selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}
           <span className="ml-2 font-extrabold">({formatPrice(grandTotal)})</span>
         </button>
+          );
+        })()}
         <a
           href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.` + (selectedExtras.length > 0 ? `\n\nExtra add-ons:\n${selectedExtras.map(e => `- ${e}`).join('\n')}` : ''))}
           target="_blank" rel="noreferrer"
