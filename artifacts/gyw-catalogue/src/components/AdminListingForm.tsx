@@ -381,16 +381,6 @@ export function AdminListingForm({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Payment Link</label>
-              <input {...form.register("paymentLink")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Payment QR Code URL</label>
-              <input {...form.register("paymentQrUrl")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
-            </div>
-            
-            <div className="space-y-2">
               <label className="text-sm font-medium">Guest Capacity</label>
               <input type="number" {...form.register("guestCapacity")} placeholder="e.g. 10" className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
