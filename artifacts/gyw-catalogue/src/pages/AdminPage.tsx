@@ -877,6 +877,15 @@ function AdminDashboard({ token }: { token: string }) {
                         {bk.status}
                       </span>
                       <span className="text-xs text-muted-foreground">{new Date(bk.createdAt).toLocaleDateString("en-IN")}</span>
+                      {bk.status === "cancelled" && (
+                        <button
+                          onClick={() => deleteBooking(bk.id)}
+                          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                          title="Delete cancelled booking"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
@@ -900,15 +909,6 @@ function AdminDashboard({ token }: { token: string }) {
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80">
                         <FaWhatsapp className="w-3.5 h-3.5" /> WhatsApp
                       </a>
-                    )}
-                    {bk.status === "cancelled" && (
-                      <button
-                        onClick={() => deleteBooking(bk.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive hover:text-destructive-foreground transition-colors"
-                        title="Delete this cancelled booking"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
-                      </button>
                     )}
                   </div>
                 </div>
