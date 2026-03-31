@@ -324,9 +324,14 @@ export default function ListingDetail() {
       <div className="pb-4 border-b border-border/50 space-y-4">
         {/* Static base price (shown only when no duration pricing) */}
         {!hasDurationPricing && (
-          <div className="flex items-end gap-3">
-            <span className="text-3xl font-bold text-primary tracking-tight">{formatPrice(listing.sellingPrice)}</span>
-            {hasOffer && <span className="text-lg text-muted-foreground line-through mb-0.5">{formatPrice(listing.offerPrice!)}</span>}
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-bold text-primary tracking-tight">{formatPrice(listing.sellingPrice)}</span>
+              <span className="text-base text-muted-foreground font-medium">
+                {listing.hourlyEnabled ? "/hr" : "/2hrs"}
+              </span>
+            </div>
+            {hasOffer && <span className="text-lg text-muted-foreground line-through">{formatPrice(listing.offerPrice!)}</span>}
           </div>
         )}
 
