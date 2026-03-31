@@ -6,3 +6,4 @@ export * from "./paymentSettings";
 export * from "./users";
 export * from "./otpCodes";
 export * from "./userSessions";
+export * from "./chatbot";

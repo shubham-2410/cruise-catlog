@@ -8,6 +8,7 @@ import paymentSettingsRouter from "./paymentSettings";
 import seoSettingsRouter from "./seoSettings";
 import authRouter from "./auth";
 import userBookingsRouter from "./userBookings";
+import chatbotRouter from "./chatbot";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(paymentSettingsRouter);
 router.use(seoSettingsRouter);
 router.use(authRouter);
 router.use(userBookingsRouter);
+router.use(chatbotRouter);
 
 export default router;

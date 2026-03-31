@@ -14,6 +14,7 @@ import CartPage from "@/pages/CartPage";
 import BookingPage from "@/pages/BookingPage";
 import MyBookingsPage from "@/pages/MyBookingsPage";
 import AdminUnlockPage from "@/pages/AdminUnlockPage";
+import { ChatbotWidget } from "@/components/ChatbotWidget";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ function App() {
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />
           </WouterRouter>
+          <ChatbotWidget />
           <Toaster />
           <SonnerToaster position="top-center" richColors />
         </CartProvider>

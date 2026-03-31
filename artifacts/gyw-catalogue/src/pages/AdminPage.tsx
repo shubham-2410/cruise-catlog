@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon, Bot } from "lucide-react";
+import { ChatbotAdminPanel } from "@/components/ChatbotAdminPanel";
 import { FaWhatsapp } from "react-icons/fa";
 import { useLocation } from "wouter";
 import { formatPrice } from "@/lib/utils";
@@ -259,7 +260,7 @@ function AdminDashboard({ token }: { token: string }) {
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
-  const [activeTab, setActiveTab] = useState<"listings" | "extras" | "inquiries" | "bookings" | "coupons" | "settings">("listings");
+  const [activeTab, setActiveTab] = useState<"listings" | "extras" | "inquiries" | "bookings" | "coupons" | "settings" | "chatbot">("listings");
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inquiriesLoading, setInquiriesLoading] = useState(false);
   const [lostModal, setLostModal] = useState<{ id: number } | null>(null);
@@ -456,6 +457,13 @@ function AdminDashboard({ token }: { token: string }) {
           >
             <Settings className="w-4 h-4" />
             Settings
+          </button>
+          <button
+            onClick={() => setActiveTab("chatbot")}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${activeTab === "chatbot" ? "bg-card shadow text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            <Bot className="w-4 h-4" />
+            Chatbot
           </button>
         </div>
 
@@ -1285,6 +1293,12 @@ function AdminDashboard({ token }: { token: string }) {
           </div>
         )}
       </div>
+
+      {activeTab === "chatbot" && (
+        <div className="max-w-2xl">
+          <ChatbotAdminPanel />
+        </div>
+      )}
 
       {formState.isOpen && (
         <AdminListingForm listing={formState.listing} onClose={() => setFormState({ isOpen: false })} />
