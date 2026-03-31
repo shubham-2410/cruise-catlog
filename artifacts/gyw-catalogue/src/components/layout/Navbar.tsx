@@ -75,20 +75,6 @@ export function Navbar() {
               <MessageSquare className="w-6 h-6 sm:w-6 sm:h-6" />
             </button>
 
-            {/* Cart Icon */}
-            <button
-              onClick={() => navigate("/cart")}
-              className="relative text-muted-foreground hover:text-primary transition-colors"
-              title="View cart"
-            >
-              <ShoppingCart className="w-6 h-6 sm:w-6 sm:h-6" />
-              {cart && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
-                  1
-                </span>
-              )}
-            </button>
-
             {/* My Bookings */}
             <button
               onClick={() => navigate("/my-bookings")}
@@ -105,6 +91,21 @@ export function Navbar() {
             >
               {copied ? <Check className="w-6 h-6 text-green-500" /> : <Share className="w-6 h-6" />}
             </button>
+
+            {/* Cart Icon */}
+            <button
+              onClick={() => navigate("/cart")}
+              className="relative text-muted-foreground hover:text-primary transition-colors"
+              title="View cart"
+            >
+              <ShoppingCart className="w-6 h-6 sm:w-6 sm:h-6" />
+              {cart && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[10px] font-bold flex items-center justify-center leading-none">
+                  1
+                </span>
+              )}
+            </button>
+
             {isAuthenticated ? (
               <div className="flex items-center gap-5">
                 <Link href="/admin" className="text-accent hover:text-accent/80 transition-colors" title="Dashboard">
