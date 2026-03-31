@@ -225,12 +225,15 @@ export default function BookingPage() {
         {/* Trip Details */}
         <div className="bg-card border border-border rounded-2xl p-4 mb-4 space-y-3">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Trip Details</p>
-          <div className="flex items-center gap-2.5 h-11 px-3 rounded-xl bg-secondary border border-transparent text-sm">
-            <span className="text-base">📅</span>
-            {bookingDate
-              ? <span className="font-medium">{new Date(bookingDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
-              : <span className="text-muted-foreground italic">No date selected — please go back and choose a date</span>
-            }
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">📅</span>
+            <input
+              type="date"
+              value={bookingDate}
+              min={new Date().toISOString().split("T")[0]}
+              onChange={e => setBookingDate(e.target.value)}
+              className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
+            />
           </div>
           <div>
             <div className="relative">
