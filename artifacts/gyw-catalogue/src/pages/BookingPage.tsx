@@ -109,6 +109,8 @@ export default function BookingPage() {
 
   const handleSubmit = async () => {
     if (!name.trim() || !phone.trim()) { setError("Name and phone are required."); return; }
+    if (!email.trim()) { setError("Email address is required to receive booking details."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError("Please enter a valid email address."); return; }
     if (bookingDate) {
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const selected = new Date(bookingDate);
@@ -287,7 +289,7 @@ export default function BookingPage() {
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Your Details</p>
           <input value={name} onChange={e => setName(e.target.value)} placeholder="Full Name *" className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm" />
           <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone Number *" type="tel" className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm" />
-          <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email (optional)" type="email" className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm" />
+          <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email address * (for booking details)" type="email" className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm" />
         </div>
 
         {/* Coupon */}
