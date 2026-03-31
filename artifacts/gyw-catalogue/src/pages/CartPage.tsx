@@ -123,10 +123,12 @@ function parseExtra(raw: string): CartExtra {
 }
 
 export default function CartPage() {
-  const { cart, toggleExtra, selectPackage, clearCart, extrasTotal, grandTotal } = useCart();
+  const { cart, toggleExtra, selectPackage, updateCart, clearCart, extrasTotal, grandTotal } = useCart();
   const [, navigate] = useLocation();
   const [suggestedExtras, setSuggestedExtras] = useState<CartExtra[]>([]);
   const [guestCapacity, setGuestCapacity] = useState<number | null>(null);
+  const [allPackages, setAllPackages] = useState<any[]>([]);
+  const [dismissedPkgId, setDismissedPkgId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!cart) return;
@@ -148,6 +150,12 @@ export default function CartPage() {
       } catch {}
     })();
   }, [cart?.listingId]);
+
+  useEffect(() => {
+    fetch("/api/packages").then(r => r.json()).then(data => {
+      if (Array.isArray(data)) setAllPackages(data);
+    }).catch(() => {});
+  }, []);
 
   if (!cart) {
     return (
@@ -239,6 +247,58 @@ export default function CartPage() {
             </ul>
           </div>
         )}
+
+        {/* Package recommendation — shown when 2+ cart add-ons match a package */}
+        {!cart.selectedPackage && cart.selectedExtras.length >= 2 && (() => {
+          const extraMatchesPkg = (name: string, item: string) =>
+            item.toLowerCase().includes(name.toLowerCase());
+          const best = allPackages
+            .map(pkg => {
+              const matched = cart.selectedExtras.filter(e =>
+                (pkg.includedItems as string[]).some(item => extraMatchesPkg(e.name, item))
+              );
+              const individCost = matched.reduce((sum, e) => sum + (parseFloat(e.price) || 0), 0);
+              const saved = individCost - Number(pkg.price);
+              return { pkg, matchCount: matched.length, saved };
+            })
+            .filter(m => m.matchCount >= 2 && m.pkg.id !== dismissedPkgId)
+            .sort((a, b) => b.matchCount - a.matchCount)[0];
+
+          if (!best) return null;
+          return (
+            <div className="mb-4 p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl flex-shrink-0">💡</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
+                    Save with the <span className="underline">{best.pkg.name}</span> package!
+                  </p>
+                  <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
+                    {best.matchCount} of your add-ons are included. Switch to get everything bundled
+                    {best.saved > 0 && <> and <span className="font-bold">save ₹{best.saved.toLocaleString("en-IN")}</span></>}.
+                  </p>
+                  <div className="flex gap-2 mt-2.5">
+                    <button
+                      onClick={() => {
+                        selectPackage({ id: best.pkg.id, name: best.pkg.name, price: Number(best.pkg.price), includedItems: best.pkg.includedItems ?? [] });
+                        updateCart({ selectedExtras: [] });
+                      }}
+                      className="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                    >
+                      🎁 Switch to Package — {fmt(Number(best.pkg.price))}
+                    </button>
+                    <button
+                      onClick={() => setDismissedPkgId(best.pkg.id)}
+                      className="text-xs text-blue-600 dark:text-blue-400 hover:opacity-70 underline"
+                    >
+                      No thanks
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Price Breakdown */}
         <div className="bg-card border border-border rounded-2xl p-4 mb-6">

@@ -127,39 +127,11 @@ export default function ListingDetail() {
   const [packages, setPackages] = useState<any[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<any | null>(null);
   const [extrasMode, setExtrasMode] = useState<"addons" | "package">("addons");
-  const [savedBanner, setSavedBanner] = useState<{ pkgName: string; saved: number } | null>(null);
-
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
     }).catch(() => {});
   }, []);
-
-  // Smart package suggestion: check when extras change in addons mode
-  useEffect(() => {
-    if (extrasMode !== "addons" || selectedExtras.length < 2 || packages.length === 0) return;
-    const extraMatchesPkg = (name: string, item: string) =>
-      item.toLowerCase().includes(name.toLowerCase());
-    for (const pkg of packages) {
-      const matchCount = selectedExtras.filter(name =>
-        (pkg.includedItems as string[]).some(item => extraMatchesPkg(name, item))
-      ).length;
-      if (matchCount === selectedExtras.length && matchCount >= 2) {
-        // Full match — auto-convert to package
-        const individTotal = selectedExtras.reduce((sum, name) => {
-          const found = extrasWithPrices.find(e => e.name === name);
-          return sum + (found?.price ?? 0);
-        }, 0);
-        const saved = individTotal - Number(pkg.price);
-        setExtrasMode("package");
-        setSelectedPackage(pkg);
-        setSelectedExtras([]);
-        setSavedBanner({ pkgName: pkg.name, saved });
-        return;
-      }
-    }
-    setSavedBanner(null);
-  }, [selectedExtras, packages, extrasMode]);
 
   async function handleCopyLink() {
     await navigator.clipboard.writeText(window.location.href);
@@ -378,111 +350,41 @@ export default function ListingDetail() {
                     )}
 
                     {/* Individual add-ons */}
-                    {(extrasMode === "addons" || !hasPackages) && hasExtras && (() => {
-                      // Compute partial-match recommendation (2+ extras match a package but not all)
-                      const extraMatchesPkg = (name: string, item: string) =>
-                        item.toLowerCase().includes(name.toLowerCase());
-                      const recommendation = hasPackages ? packages.map(pkg => {
-                        const matched = selectedExtras.filter(name =>
-                          (pkg.includedItems as string[]).some(item => extraMatchesPkg(name, item))
-                        );
-                        const individTotal = matched.reduce((sum, name) => {
-                          const found = extrasWithPrices.find(e => e.name === name);
-                          return sum + (found?.price ?? 0);
-                        }, 0);
-                        return { pkg, matchCount: matched.length, individTotal };
-                      }).find(m => m.matchCount >= 2 && m.matchCount < selectedExtras.length) : null;
-
-                      return (
-                        <>
-                          <ul className="space-y-2">
-                            {extras.map((item) => {
-                              const checked = selectedExtras.includes(item.name);
-                              return (
-                                <li key={item.id}>
-                                  <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl border transition-all ${checked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border bg-secondary hover:border-amber-300'}`}>
-                                    <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-background'}`}>
-                                      {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                                    </div>
-                                    <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
-                                    <div className="flex-1 min-w-0">
-                                      <div className="flex items-center gap-2 flex-wrap">
-                                        {item.icon && <span className="text-base leading-none">{item.icon}</span>}
-                                        <span className="text-sm font-semibold">{item.name}</span>
-                                        {item.price && (
-                                          <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                            +₹{item.price}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {item.description && (
-                                        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                                      )}
-                                    </div>
-                                  </label>
-                                </li>
-                              );
-                            })}
-                          </ul>
-
-                          {/* Partial match: recommendation banner */}
-                          {recommendation && (
-                            <div className="mt-3 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
-                              <div className="flex items-start gap-3">
-                                <span className="text-xl flex-shrink-0">💡</span>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
-                                    Upgrade to save on more!
-                                  </p>
-                                  <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
-                                    {recommendation.matchCount} of your add-ons are included in the <span className="font-semibold">{recommendation.pkg.name}</span> package.
-                                    Switch to the package deal and get everything bundled together.
-                                  </p>
-                                  <button
-                                    type="button"
-                                    onClick={() => { setExtrasMode("package"); setSelectedExtras([]); setSavedBanner(null); }}
-                                    className="mt-2 text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                                  >
-                                    🎁 View Package Deals
-                                  </button>
+                    {(extrasMode === "addons" || !hasPackages) && hasExtras && (
+                      <ul className="space-y-2">
+                        {extras.map((item) => {
+                          const checked = selectedExtras.includes(item.name);
+                          return (
+                            <li key={item.id}>
+                              <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl border transition-all ${checked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border bg-secondary hover:border-amber-300'}`}>
+                                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-background'}`}>
+                                  {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                                 </div>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      );
-                    })()}
+                                <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    {item.icon && <span className="text-base leading-none">{item.icon}</span>}
+                                    <span className="text-sm font-semibold">{item.name}</span>
+                                    {item.price && (
+                                      <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                        +₹{item.price}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {item.description && (
+                                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                                  )}
+                                </div>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
 
                     {/* Packages */}
                     {(extrasMode === "package" || !hasExtras) && hasPackages && (
                       <div className="space-y-3">
-                        {/* Congratulations banner — shown after auto-conversion */}
-                        {savedBanner && (
-                          <div className="p-4 rounded-xl bg-green-50 dark:bg-green-950/30 border border-green-300 dark:border-green-700 flex items-start gap-3">
-                            <span className="text-2xl flex-shrink-0">🎉</span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-bold text-green-800 dark:text-green-300">
-                                Congratulations! You switched to <span className="underline">{savedBanner.pkgName}</span>
-                              </p>
-                              {savedBanner.saved > 0 ? (
-                                <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">
-                                  You saved <span className="font-bold">₹{savedBanner.saved.toLocaleString("en-IN")}</span> compared to buying add-ons individually!
-                                </p>
-                              ) : (
-                                <p className="text-xs text-green-700 dark:text-green-400 mt-0.5">
-                                  All your selected add-ons are bundled in this package.
-                                </p>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => { setSavedBanner(null); setExtrasMode("addons"); setSelectedPackage(null); }}
-                                className="mt-1.5 text-xs text-green-700 dark:text-green-400 underline hover:opacity-70"
-                              >
-                                Go back to individual add-ons
-                              </button>
-                            </div>
-                          </div>
-                        )}
                         {packages.map(pkg => {
                           const isSelected = selectedPackage?.id === pkg.id;
                           return (
