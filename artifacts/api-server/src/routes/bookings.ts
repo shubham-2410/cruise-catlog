@@ -14,6 +14,7 @@ const bookingSchema = z.object({
   customerPhone: z.string().min(1),
   customerEmail: z.string().nullable().optional(),
   bookingDate: z.string().nullable().optional(),
+  bookingTime: z.string().nullable().optional(),
   guests: z.number().int().nullable().optional(),
   basePrice: z.number(),
   selectedExtras: z.array(z.string()).default([]),

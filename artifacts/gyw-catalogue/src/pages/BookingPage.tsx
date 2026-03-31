@@ -40,6 +40,7 @@ export default function BookingPage() {
   const [visibleCoupons, setVisibleCoupons] = useState<Coupon[]>([]);
   const [paySettings, setPaySettings] = useState<PaymentSettings | null>(null);
   const [bookingDate, setBookingDate] = useState(cart?.date || "");
+  const [tripTime, setTripTime] = useState("");
   const [guestCount, setGuestCount] = useState<string>(cart?.guests ? String(cart.guests) : "");
   const [guestError, setGuestError] = useState("");
   const [maxGuests, setMaxGuests] = useState<number | null>(null);
@@ -127,7 +128,7 @@ export default function BookingPage() {
       const extrasText = cart.selectedExtras.length
         ? `\n\nAdd-ons:\n${cart.selectedExtras.map(e => `• ${e.icon || ""} ${e.name}${e.price ? " — ₹" + e.price : ""}`).join("\n")}`
         : "";
-      const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${email ? `\nEmail: ${email}` : ""}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
+      const msg = `Hi! *Booking Request*\n\nYacht: ${cart.listingName}\nDate: ${bookingDate || "TBD"}${tripTime ? `\nStart Time: ${tripTime}` : ""}\nGuests: ${guests || "TBD"}\n\nCustomer: ${name}\nPhone: ${phone}${email ? `\nEmail: ${email}` : ""}${extrasText}\n\nSubtotal: ${fmt(grandTotal)}${discount > 0 ? `\nDiscount (${appliedCoupon?.code}): -${fmt(discount)}` : ""}\n*Total: ${fmt(finalTotal)}*\nPaying: ${fmt(amountDue)} via ${paymentType}`;
       waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -140,6 +141,7 @@ export default function BookingPage() {
         customerPhone: phone,
         customerEmail: email || null,
         bookingDate: bookingDate || null,
+        bookingTime: tripTime || null,
         guests: guests || null,
         basePrice: cart.sellingPrice,
         selectedExtras: cart.selectedExtras.map(e => e.raw),
@@ -234,6 +236,21 @@ export default function BookingPage() {
               onChange={e => setBookingDate(e.target.value)}
               className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
             />
+          </div>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">⏰</span>
+            <input
+              type="time"
+              value={tripTime}
+              onChange={e => setTripTime(e.target.value)}
+              placeholder="Trip start time"
+              className="w-full h-11 pl-9 pr-3 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
+            />
+            {!tripTime && (
+              <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none select-none">
+                Trip start time
+              </span>
+            )}
           </div>
           <div>
             <div className="relative">

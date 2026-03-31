@@ -8,6 +8,7 @@ export const bookingsTable = pgTable("bookings", {
   customerPhone: text("customer_phone").notNull(),
   customerEmail: text("customer_email"),
   bookingDate: text("booking_date"),
+  bookingTime: text("booking_time"),
   guests: integer("guests"),
   basePrice: numeric("base_price", { precision: 12, scale: 2 }).notNull(),
   selectedExtras: text("selected_extras").array().notNull().default([]),
