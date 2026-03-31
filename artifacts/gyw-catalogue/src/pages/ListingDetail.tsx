@@ -130,6 +130,7 @@ export default function ListingDetail() {
   const [selectedDurationId, setSelectedDurationId] = useState<string | null>(null);
   const [customHours, setCustomHours] = useState(4);
   const [tripDate, setTripDate] = useState("");
+  const [dateFocused, setDateFocused] = useState(false);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
@@ -291,8 +292,10 @@ export default function ListingDetail() {
               </span>
             )}
             <input
-              type="date"
+              type={tripDate || dateFocused ? "date" : "text"}
               value={tripDate}
+              onFocus={() => setDateFocused(true)}
+              onBlur={() => setDateFocused(false)}
               onChange={e => setTripDate(e.target.value)}
               className={`w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border ${!tripDate ? "text-transparent" : ""}`}
             />
