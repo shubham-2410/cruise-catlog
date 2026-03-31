@@ -144,7 +144,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
                 />
               </div>
               <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Budget</label>
+                <label className="text-sm font-medium">Tentative Budget</label>
                 <input
                   name="budget"
                   value={form.budget}
