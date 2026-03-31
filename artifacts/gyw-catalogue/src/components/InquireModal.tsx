@@ -155,15 +155,15 @@ export function InquireModal({ onClose }: InquireModalProps) {
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Extra Note</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Extra Note</label>
               <textarea
                 name="extraNote"
                 value={form.extraNote}
                 onChange={handleChange}
                 placeholder="Any special requests or questions..."
                 rows={3}
-                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm resize-none"
               />
             </div>
 
