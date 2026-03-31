@@ -56,7 +56,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
-      <div className="bg-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border shadow-2xl p-6 relative">
+      <div className="bg-card w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border shadow-2xl p-7 relative">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-full hover:bg-secondary text-muted-foreground transition-colors"
@@ -80,59 +80,59 @@ export function InquireModal({ onClose }: InquireModalProps) {
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Row 1: Name + Phone */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Your Name *</label>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {/* Name + Phone */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your Name *</label>
                 <input
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="e.g. Rahul Sharma"
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  placeholder="Rahul Sharma"
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Phone Number *</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Phone Number *</label>
                 <input
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  placeholder="e.g. +91 98765 43210"
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  placeholder="+91 98765 43210"
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
             </div>
 
-            {/* Row 2: Date */}
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Date of Booking</label>
-              <input
-                type="date"
-                name="dateOfBooking"
-                value={form.dateOfBooking}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-              />
+            {/* Date + Time */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date of Booking</label>
+                <input
+                  type="date"
+                  name="dateOfBooking"
+                  value={form.dateOfBooking}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preferred Time</label>
+                <input
+                  type="time"
+                  name="time"
+                  value={form.time}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                />
+              </div>
             </div>
 
-            {/* Row 3: Time */}
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Time</label>
-              <input
-                type="time"
-                name="time"
-                value={form.time}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
-              />
-            </div>
-
-            {/* Row 3: People + Budget */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Number of People</label>
+            {/* People + Budget */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Number of People</label>
                 <input
                   type="number"
                   name="numberOfPeople"
@@ -140,17 +140,17 @@ export function InquireModal({ onClose }: InquireModalProps) {
                   onChange={handleChange}
                   placeholder="e.g. 10"
                   min={1}
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
-              <div className="space-y-1 min-w-0">
-                <label className="text-sm font-medium">Tentative Budget</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tentative Budget</label>
                 <input
                   name="budget"
                   value={form.budget}
                   onChange={handleChange}
                   placeholder="e.g. ₹20,000"
-                  className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
                 />
               </div>
             </div>
