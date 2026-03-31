@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
-import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon, Bot } from "lucide-react";
+import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon, Bot, LogOut } from "lucide-react";
 import { ChatbotAdminPanel } from "@/components/ChatbotAdminPanel";
 import { FaWhatsapp } from "react-icons/fa";
 import { useLocation } from "wouter";
@@ -257,6 +257,7 @@ type Inquiry = {
 function AdminDashboard({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
+  const { logout } = useAuth();
   const { data: listings, isLoading: listingsLoading } = useAdminGetListings({ request: { headers: { 'X-Admin-Token': token } } });
   const deleteMut = useAdminDeleteListing({ request: { headers: { 'X-Admin-Token': token } } });
   const [formState, setFormState] = useState<{ isOpen: boolean; listing?: Listing | null }>({ isOpen: false });
@@ -398,7 +399,14 @@ function AdminDashboard({ token }: { token: string }) {
     <div className="min-h-screen bg-background p-4 md:p-8 pb-20">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-          <div />
+          <button
+            onClick={() => { logout(); navigate("/"); }}
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            title="Logout"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
           {activeTab === "listings" && (
             <button
               onClick={() => setFormState({ isOpen: true, listing: null })}
