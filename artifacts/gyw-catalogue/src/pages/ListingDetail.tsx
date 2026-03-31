@@ -293,7 +293,6 @@ export default function ListingDetail() {
             <input
               type="date"
               value={tripDate}
-              min={new Date().toISOString().split("T")[0]}
               onChange={e => setTripDate(e.target.value)}
               className={`w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border ${!tripDate ? "text-transparent" : ""}`}
             />
