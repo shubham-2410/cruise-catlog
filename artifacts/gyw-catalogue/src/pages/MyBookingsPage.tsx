@@ -38,9 +38,15 @@ export default function MyBookingsPage() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
 
-  // Once authenticated, go to ready
+  // Once authenticated, go to ready — but if booking was made with a different email, force re-auth
   useEffect(() => {
     if (!authLoading && token && user) {
+      const claimEmail = sessionStorage.getItem("gyw_claim_email");
+      if (claimEmail && claimEmail.toLowerCase() !== user.email.toLowerCase()) {
+        // Logged-in account doesn't match the booking email — log out and let them verify
+        logout();
+        return;
+      }
       if (!user.name || !user.phone) {
         setProfileName(user.name || "");
         setProfilePhone(user.phone || "");
