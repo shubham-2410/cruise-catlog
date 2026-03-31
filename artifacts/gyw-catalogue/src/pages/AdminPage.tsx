@@ -77,7 +77,7 @@ export default function AdminPage() {
                 )}
                 <button
                   type="submit"
-                  disabled={verifyMut.isPending}
+                  disabled={verifyMut.isPending || !password.startsWith("gyw")}
                   className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                 >
                   {verifyMut.isPending ? "Verifying..." : "Login"}
