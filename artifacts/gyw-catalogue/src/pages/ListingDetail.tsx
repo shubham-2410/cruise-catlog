@@ -487,7 +487,7 @@ export default function ListingDetail() {
                           <div className="pl-7 flex flex-wrap gap-1.5">
                             {pkg.includedItems.map((item: string, i: number) => (
                               <span key={i} className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${color.chip}`}>
-                                <span className="text-[10px]">✓</span>{item}
+                                <span className="text-[10px]">✓</span>{item.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}]\s*/u, '')}
                               </span>
                             ))}
                           </div>
