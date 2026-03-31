@@ -563,28 +563,6 @@ export default function ListingDetail() {
               </div>
             )}
 
-              {/* Hourly Slots */}
-              {listing.hourlyEnabled && listing.hourlySlots && listing.hourlySlots.length > 0 && (
-                <div className="rounded-2xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-blue-500" />
-                      <h3 className="text-sm font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">1-Hour Slots Available</h3>
-                    </div>
-                    {listing.sailingPrice && (
-                      <span className="text-sm font-bold text-blue-700 dark:text-blue-400">₹{listing.sailingPrice.toLocaleString('en-IN')} / hr</span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {listing.hourlySlots.map((slot, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-xs font-medium text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                        <Clock className="w-3 h-3" /> {slot}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* Social & Media Links */}
               {(listing.videoUrl || listing.reelUrls?.length || listing.instagramUrl || listing.youtubeUrl) && (
                 <div className="flex flex-wrap gap-2">
