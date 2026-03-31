@@ -18,6 +18,8 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   smtpUser: text("smtp_user"),
   smtpPass: text("smtp_pass"),
   smtpFrom: text("smtp_from"),
+  // 1-hour booking time slots (JSON array string e.g. '["7:00 AM","8:00 AM"]')
+  timeSlots: text("time_slots"),
   // Admin lockout
   adminFailedAttempts: integer("admin_failed_attempts").notNull().default(0),
   adminLockedAt: timestamp("admin_locked_at"),

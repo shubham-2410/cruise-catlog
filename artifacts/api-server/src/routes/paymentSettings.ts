@@ -55,6 +55,7 @@ const settingsSchema = z.object({
   smtpUser: z.string().optional().nullable(),
   smtpPass: z.string().optional().nullable(),
   smtpFrom: z.string().optional().nullable(),
+  timeSlots: z.string().optional().nullable(),
 });
 
 // Admin: update payment settings

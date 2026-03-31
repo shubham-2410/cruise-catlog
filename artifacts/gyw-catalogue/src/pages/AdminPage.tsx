@@ -1226,6 +1226,72 @@ function AdminDashboard({ token }: { token: string }) {
                   )}
                 </div>
 
+                {/* 1-Hour Booking Time Slots */}
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <div>
+                    <h3 className="font-bold text-base">⏰ 1-Hour Booking Time Slots</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">Customers picking a 1-hour trip will choose from this list instead of typing a time.</p>
+                  </div>
+                  {/* Existing slots */}
+                  <div className="flex flex-wrap gap-2">
+                    {(JSON.parse(paySettings.timeSlots || "[]") as string[]).map((slot: string) => (
+                      <span key={slot} className="flex items-center gap-1.5 bg-secondary text-sm px-3 py-1 rounded-full">
+                        {slot}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const slots: string[] = JSON.parse(paySettings.timeSlots || "[]");
+                            setPaySettings((p: any) => ({ ...p, timeSlots: JSON.stringify(slots.filter((s: string) => s !== slot)) }));
+                          }}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                    {(JSON.parse(paySettings.timeSlots || "[]") as string[]).length === 0 && (
+                      <p className="text-xs text-muted-foreground italic">No slots configured yet.</p>
+                    )}
+                  </div>
+                  {/* Add new slot */}
+                  <div className="flex gap-2">
+                    <input
+                      id="new-time-slot-input"
+                      type="text"
+                      placeholder="e.g. 7:00 AM"
+                      className="flex-1 px-3 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                      onKeyDown={e => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          const val = (e.target as HTMLInputElement).value.trim();
+                          if (!val) return;
+                          const slots: string[] = JSON.parse(paySettings.timeSlots || "[]");
+                          if (!slots.includes(val)) {
+                            setPaySettings((p: any) => ({ ...p, timeSlots: JSON.stringify([...slots, val]) }));
+                          }
+                          (e.target as HTMLInputElement).value = "";
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const input = document.getElementById("new-time-slot-input") as HTMLInputElement;
+                        const val = input?.value.trim();
+                        if (!val) return;
+                        const slots: string[] = JSON.parse(paySettings.timeSlots || "[]");
+                        if (!slots.includes(val)) {
+                          setPaySettings((p: any) => ({ ...p, timeSlots: JSON.stringify([...slots, val]) }));
+                        }
+                        input.value = "";
+                      }}
+                      className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+
                 {(() => {
                   const isPayDirty = paySettings && savedPaySettings &&
                     JSON.stringify({ ...paySettings, smtpPass: undefined }) !== JSON.stringify({ ...savedPaySettings, smtpPass: undefined }) ||
