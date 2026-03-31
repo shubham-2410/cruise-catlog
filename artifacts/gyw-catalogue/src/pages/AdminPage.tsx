@@ -1346,21 +1346,6 @@ function AdminDashboard({ token }: { token: string }) {
                           {statusLabels[inq.status] || inq.status}
                         </span>
                       </div>
-                      {(paySettings?.bookingPhone1 || paySettings?.bookingPhone2) && (
-                        <div className="flex items-center gap-2 mb-1">
-                          {paySettings.bookingPhone1 && (
-                            <a href={`tel:${paySettings.bookingPhone1}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                              {paySettings.bookingPhone1}
-                            </a>
-                          )}
-                          {paySettings.bookingPhone1 && paySettings.bookingPhone2 && <span className="text-muted-foreground text-xs">·</span>}
-                          {paySettings.bookingPhone2 && (
-                            <a href={`tel:${paySettings.bookingPhone2}`} className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                              {paySettings.bookingPhone2}
-                            </a>
-                          )}
-                        </div>
-                      )}
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">{inq.phone}</span>
                         <a href={`tel:${inq.phone}`} className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" title="Call">
