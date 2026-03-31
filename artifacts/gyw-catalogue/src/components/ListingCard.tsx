@@ -120,7 +120,6 @@ export function ListingCard({ listing }: ListingCardProps) {
         {/* Pricing */}
         {(() => {
           const sp = Number(listing.sailingPrice ?? 0);
-          const ap = Number(listing.anchoragePrice ?? 0);
           const isHourly = listing.hourlyEnabled && sp > 0;
           return (
             <div className="mt-auto pt-4 flex items-end justify-between">
@@ -140,9 +139,6 @@ export function ListingCard({ listing }: ListingCardProps) {
                       <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
                       <span className="text-sm text-muted-foreground font-medium">/hr</span>
                     </div>
-                    {ap > 0 && (
-                      <p className="text-xs text-muted-foreground">Anchorage ₹{ap.toLocaleString('en-IN')}/hr</p>
-                    )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
