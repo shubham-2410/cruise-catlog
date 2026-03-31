@@ -138,6 +138,16 @@ export default function ListingDetail() {
     }).catch(() => {});
   }, []);
 
+  // Auto-select first duration when trip date is picked; reset when cleared
+  useEffect(() => {
+    if (tripDate && hasDurationPricing && durationOptions.length > 0 && selectedDurationId === null) {
+      setSelectedDurationId(durationOptions[0].id);
+    }
+    if (!tripDate) {
+      setSelectedDurationId(null);
+    }
+  }, [tripDate]);
+
   async function handleCopyLink() {
     await navigator.clipboard.writeText(window.location.href);
     setCopiedLink(true);
@@ -413,8 +423,8 @@ export default function ListingDetail() {
         )}
       </div>
 
-      {/* Extras / Packages */}
-      {(extrasData.hasExtras || extrasData.hasPackages) && (() => {
+      {/* Extras / Packages — shown after duration is chosen (or after date if no duration pricing) */}
+      {(extrasData.hasExtras || extrasData.hasPackages) && !!tripDate && (!hasDurationPricing || selectedDurationId !== null) && (() => {
         const { extras, hasExtras, hasPackages } = extrasData;
         const showToggle = hasExtras && hasPackages;
         return (
