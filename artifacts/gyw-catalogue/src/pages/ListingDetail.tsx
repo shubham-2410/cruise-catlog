@@ -130,7 +130,7 @@ export default function ListingDetail() {
   const [selectedDurationId, setSelectedDurationId] = useState<string | null>(null);
   const [customHours, setCustomHours] = useState(4);
   const [tripDate, setTripDate] = useState("");
-  const [dateFocused, setDateFocused] = useState(false);
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
@@ -286,21 +286,33 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <div className={`relative w-full overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-primary transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
-            {!tripDate && (
-              <span className="absolute inset-0 flex items-center px-4 text-sm text-muted-foreground pointer-events-none select-none gap-2">
-                <span>📅</span> Select your trip date
-              </span>
-            )}
-            <input
-              type={tripDate || dateFocused ? "date" : "text"}
-              value={tripDate}
-              onFocus={() => setDateFocused(true)}
-              onBlur={() => setDateFocused(false)}
-              onChange={e => setTripDate(e.target.value)}
-              className={`w-full min-w-0 px-4 py-3 bg-transparent outline-none text-sm appearance-none box-border ${!tripDate ? "text-transparent" : ""}`}
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const el = dateInputRef.current;
+              if (!el) return;
+              if (typeof (el as any).showPicker === "function") {
+                (el as any).showPicker();
+              } else {
+                el.focus();
+              }
+            }}
+            className={`w-full flex items-center gap-2 px-4 py-3 rounded-xl border bg-background text-sm text-left transition-colors ${!tripDate ? "border-amber-400/60 text-muted-foreground" : "border-border text-foreground"}`}
+          >
+            <span>📅</span>
+            {tripDate
+              ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+              : "Select your trip date"}
+          </button>
+          <input
+            ref={dateInputRef}
+            type="date"
+            value={tripDate}
+            onChange={e => { if (e.target.value) setTripDate(e.target.value); }}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
         </div>
 
         {/* Duration Picker */}
