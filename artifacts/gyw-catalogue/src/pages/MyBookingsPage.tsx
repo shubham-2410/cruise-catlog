@@ -90,8 +90,23 @@ export default function MyBookingsPage() {
       setUser(data.user);
       sessionStorage.removeItem("gyw_claim_email");
       if (!data.user.name || !data.user.phone) {
-        setProfileName(data.user.name || "");
-        setProfilePhone(data.user.phone || "");
+        let prefillName = data.user.name || "";
+        let prefillPhone = data.user.phone || "";
+        try {
+          const bkRes = await fetch("/api/user/bookings", {
+            headers: { Authorization: `Bearer ${data.token}` },
+          });
+          if (bkRes.ok) {
+            const bks = await bkRes.json();
+            if (Array.isArray(bks) && bks.length > 0) {
+              const latest = bks[0];
+              if (!prefillName && latest.customerName) prefillName = latest.customerName;
+              if (!prefillPhone && latest.customerPhone) prefillPhone = latest.customerPhone;
+            }
+          }
+        } catch {}
+        setProfileName(prefillName);
+        setProfilePhone(prefillPhone);
         setStep("profile");
       } else {
         setStep("ready");
