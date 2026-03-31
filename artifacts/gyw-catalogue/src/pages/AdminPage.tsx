@@ -822,7 +822,16 @@ function AdminDashboard({ token }: { token: string }) {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-muted-foreground uppercase">Package Price (₹) *</label>
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Total Addons Price (₹)</label>
+                      <div className="w-full px-4 py-2 rounded-xl bg-muted border border-border text-sm font-semibold text-foreground select-none">
+                        {pkgForm.selectedExtraIds.length === 0
+                          ? <span className="text-muted-foreground font-normal">Select addons to calculate</span>
+                          : <>₹{(extras as any[]).filter((e: any) => pkgForm.selectedExtraIds.includes(e.id)).reduce((sum: number, e: any) => sum + (parseFloat(e.price) || 0), 0).toLocaleString("en-IN")}</>
+                        }
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground uppercase">Offered Package Price (₹) *</label>
                       <input
                         type="number"
                         value={pkgForm.price || ""}
