@@ -221,7 +221,7 @@ export default function CartPage() {
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-accent-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
+                    <p className="text-xs text-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
                     <p className="font-semibold text-base leading-tight">{cart.selectedPackage.name}</p>
                     {cart.selectedPackage.includedItems.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 mt-2">
