@@ -23,14 +23,15 @@ function generateSlots(startTime: string, endTime: string, durationHours: number
   const [sh, sm] = startTime.split(":").map(Number);
   const [eh, em] = endTime.split(":").map(Number);
   const startMins = sh * 60 + (sm || 0);
-  const endMins = eh * 60 + (em || 0);
+  let endMins = eh * 60 + (em || 0);
+  if (endMins <= startMins) endMins += 24 * 60; // overnight: end is next day
   const durationMins = durationHours * 60;
   if (endMins <= startMins || durationMins <= 0) return [];
   const fmt = (mins: number) => {
-    const h = Math.floor(mins / 60);
+    const h24 = Math.floor(mins / 60) % 24; // normalize overnight (e.g. 25h → 1 AM)
     const m = mins % 60;
-    const ampm = h >= 12 ? "PM" : "AM";
-    const h12 = h % 12 || 12;
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 || 12;
     return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
   };
   const slots: string[] = [];
