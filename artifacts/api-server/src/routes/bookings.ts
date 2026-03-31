@@ -120,4 +120,19 @@ router.put("/admin/bookings/:id/status", requireAdmin, async (req, res) => {
   }
 });
 
+// Admin: delete a cancelled booking
+router.delete("/admin/bookings/:id", requireAdmin, async (req, res) => {
+  const id = parseInt(req.params.id);
+  try {
+    const [existing] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, id));
+    if (!existing) return res.status(404).json({ error: "Booking not found" });
+    if (existing.status !== "cancelled") return res.status(400).json({ error: "Only cancelled bookings can be deleted" });
+    await db.delete(bookingsTable).where(eq(bookingsTable.id, id));
+    res.json({ success: true });
+  } catch (e) {
+    req.log.error(e);
+    res.status(500).json({ error: "Failed" });
+  }
+});
+
 export default router;

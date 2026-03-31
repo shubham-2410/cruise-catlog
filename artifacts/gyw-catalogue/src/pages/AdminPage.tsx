@@ -293,6 +293,15 @@ function AdminDashboard({ token }: { token: string }) {
     fetchBookings();
   };
 
+  const deleteBooking = async (id: number) => {
+    if (!confirm("Delete this cancelled booking permanently? This cannot be undone.")) return;
+    await fetch(`/api/admin/bookings/${id}`, {
+      method: "DELETE",
+      headers: { "X-Admin-Token": token },
+    });
+    fetchBookings();
+  };
+
   const handleDelete = async (id: number) => {
     if (confirm("Are you sure you want to delete this listing?")) {
       await deleteMut.mutateAsync({ id });
@@ -891,6 +900,15 @@ function AdminDashboard({ token }: { token: string }) {
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold hover:opacity-80">
                         <FaWhatsapp className="w-3.5 h-3.5" /> WhatsApp
                       </a>
+                    )}
+                    {bk.status === "cancelled" && (
+                      <button
+                        onClick={() => deleteBooking(bk.id)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                        title="Delete this cancelled booking"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
                     )}
                   </div>
                 </div>
