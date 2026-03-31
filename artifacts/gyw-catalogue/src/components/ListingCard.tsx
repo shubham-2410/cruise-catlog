@@ -118,27 +118,48 @@ export function ListingCard({ listing }: ListingCardProps) {
         </div>
 
         {/* Pricing */}
-        <div className="mt-auto pt-4 flex items-end justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Starting from</p>
-            {listing.guestCapacity != null && (
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
-                <Users className="w-4 h-4 text-primary shrink-0" />
-                <span>{listing.guestCapacity} Guests</span>
+        {(() => {
+          const sp = Number(listing.sailingPrice ?? 0);
+          const ap = Number(listing.anchoragePrice ?? 0);
+          const isHourly = listing.hourlyEnabled && sp > 0;
+          return (
+            <div className="mt-auto pt-4 flex items-end justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">
+                  {isHourly ? "Per Hour from" : "Starting from"}
+                </p>
+                {listing.guestCapacity != null && (
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+                    <Users className="w-4 h-4 text-primary shrink-0" />
+                    <span>{listing.guestCapacity} Guests</span>
+                  </div>
+                )}
+                {isHourly ? (
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
+                      <span className="text-sm text-muted-foreground font-medium">/hr</span>
+                    </div>
+                    {ap > 0 && (
+                      <p className="text-xs text-muted-foreground">Anchorage ₹{ap.toLocaleString('en-IN')}/hr</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl font-bold text-primary">
+                      {formatPrice(listing.sellingPrice)}
+                    </span>
+                    {hasOffer && (
+                      <span className="text-sm text-muted-foreground line-through decoration-destructive/50">
+                        {formatPrice(listing.offerPrice!)}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold text-primary">
-                {formatPrice(listing.sellingPrice)}
-              </span>
-              {hasOffer && (
-                <span className="text-sm text-muted-foreground line-through decoration-destructive/50">
-                  {formatPrice(listing.offerPrice!)}
-                </span>
-              )}
             </div>
-          </div>
-        </div>
+          );
+        })()}
 
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Link 
