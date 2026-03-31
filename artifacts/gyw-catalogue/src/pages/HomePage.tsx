@@ -50,7 +50,7 @@ export default function HomePage() {
 
         {/* Mobile phone numbers — centred in the top row (share btn is top-right) */}
         {(phones.phone1 || phones.phone2) && (
-          <div className="sm:hidden absolute top-6 left-0 right-0 z-20 flex items-center justify-center px-14 gap-3">
+          <div className="sm:hidden absolute top-6 left-0 right-0 z-20 flex items-center justify-center pl-4 pr-14 gap-3">
             <Phone className="w-5 h-5 text-white shrink-0" />
             {phones.phone1 && (
               <a href={`tel:${phones.phone1}`} className="font-bold text-base text-white hover:text-white/80 transition-colors">
