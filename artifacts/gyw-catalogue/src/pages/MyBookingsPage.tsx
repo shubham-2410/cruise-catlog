@@ -342,9 +342,9 @@ export default function MyBookingsPage() {
                 <div key={bk.id} className="bg-card border border-border rounded-2xl p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
-                      <h3 className="font-bold">{bk.listingName}</h3>
+                      <h3 className="font-bold">{bk.listingName || "Booking"}</h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {new Date(bk.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+                        Booked on {new Date(bk.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       </p>
                     </div>
                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${statusColor(bk.status)}`}>
@@ -352,10 +352,18 @@ export default function MyBookingsPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-sm mb-3">
+                  <div className="grid grid-cols-2 gap-2 text-sm mb-3">
                     <div>
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Date</p>
-                      <p className="font-medium">{bk.bookingDate || "—"}</p>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Trip Date</p>
+                      <p className="font-medium">
+                        {bk.bookingDate
+                          ? new Date(bk.bookingDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+                          : "—"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Time</p>
+                      <p className="font-medium">{bk.bookingTime || "—"}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Guests</p>
