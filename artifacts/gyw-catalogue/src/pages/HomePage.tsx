@@ -48,10 +48,10 @@ export default function HomePage() {
           {copied ? <Check className="w-5 h-5 text-green-400" /> : <Share2 className="w-5 h-5" />}
         </button>
 
-        {/* Mobile phone numbers — top-left of banner, same row as share button */}
+        {/* Mobile phone numbers — centred in the top row (share btn is top-right) */}
         {(phones.phone1 || phones.phone2) && (
-          <div className="sm:hidden absolute top-3 left-3 z-20 flex items-center gap-3">
-            <Phone className="w-5 h-5 text-white shrink-0" />
+          <div className="sm:hidden absolute top-2 left-0 right-0 z-20 flex items-center justify-center px-14 gap-3">
+            <Phone className="w-10 h-10 text-white shrink-0" />
             {phones.phone1 && (
               <a href={`tel:${phones.phone1}`} className="font-bold text-sm text-white hover:text-white/80 transition-colors">
                 {phones.phone1}
