@@ -1,6 +1,7 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
 import { Search, Share2, Check, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
@@ -57,11 +58,18 @@ export default function HomePage() {
                 {phones.phone1}
               </a>
             )}
-            {phones.phone1 && phones.phone2 && <span className="text-white/60 text-lg">·</span>}
             {phones.phone2 && (
-              <a href={`tel:${phones.phone2}`} className="font-extrabold text-lg text-white hover:text-white/80 transition-colors">
-                {phones.phone2}
-              </a>
+              <>
+                <FaWhatsapp className="w-5 h-5 text-white shrink-0" />
+                <a
+                  href={`https://wa.me/${phones.phone2.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-extrabold text-lg text-white hover:text-white/80 transition-colors"
+                >
+                  {phones.phone2}
+                </a>
+              </>
             )}
           </div>
         )}
