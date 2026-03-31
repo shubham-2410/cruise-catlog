@@ -1228,6 +1228,34 @@ function AdminDashboard({ token }: { token: string }) {
                   </div>
                 </div>
 
+                {/* Similar Yacht Tolerances */}
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4 mt-2">
+                  <h3 className="font-bold text-base">⚓ Similar Yacht Auto-Matching</h3>
+                  <p className="text-xs text-muted-foreground">When a listing has no manually linked similar yachts, these tolerances are used to auto-match by guest capacity and price.</p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Capacity Tolerance (±guests)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={paySettings?.similarCapacityTolerance ?? 2}
+                        onChange={e => setPaySettings((p: any) => ({ ...p, similarCapacityTolerance: parseInt(e.target.value) || 0 }))}
+                        className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Price Tolerance (±₹)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={paySettings?.similarPriceTolerance ?? 5000}
+                        onChange={e => setPaySettings((p: any) => ({ ...p, similarPriceTolerance: parseInt(e.target.value) || 0 }))}
+                        className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {(() => {
                   const isPayDirty = paySettings && savedPaySettings &&
                     JSON.stringify({ ...paySettings, smtpPass: undefined }) !== JSON.stringify({ ...savedPaySettings, smtpPass: undefined }) ||

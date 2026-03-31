@@ -56,6 +56,8 @@ const settingsSchema = z.object({
   smtpPass: z.string().optional().nullable(),
   smtpFrom: z.string().optional().nullable(),
   timeSlots: z.string().optional().nullable(),
+  similarCapacityTolerance: z.coerce.number().int().min(0).optional(),
+  similarPriceTolerance: z.coerce.number().int().min(0).optional(),
 });
 
 // Admin: update payment settings

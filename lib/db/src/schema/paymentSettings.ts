@@ -20,6 +20,9 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   smtpFrom: text("smtp_from"),
   // 1-hour booking time slots (JSON array string e.g. '["7:00 AM","8:00 AM"]')
   timeSlots: text("time_slots"),
+  // Similar yacht tolerances
+  similarCapacityTolerance: integer("similar_capacity_tolerance").notNull().default(2),
+  similarPriceTolerance: integer("similar_price_tolerance").notNull().default(5000),
   // Admin lockout
   adminFailedAttempts: integer("admin_failed_attempts").notNull().default(0),
   adminLockedAt: timestamp("admin_locked_at"),

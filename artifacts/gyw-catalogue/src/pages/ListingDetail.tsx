@@ -155,10 +155,12 @@ export default function ListingDetail() {
   const [tripDate, setTripDate] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
     }).catch(() => {});
+    fetch("/api/payment-settings").then(r => r.json()).then(d => setPaySettings(d)).catch(() => {});
   }, []);
 
   // Auto-select first duration when trip date is picked; reset when cleared
@@ -784,28 +786,35 @@ export default function ListingDetail() {
       {(() => {
         if (!listing || !allListings || allListings.length <= 1) return null;
 
-        const price = listing.sellingPrice ?? 0;
-        const capacity = listing.guestCapacity ?? 0;
+        const manualIds: number[] = (listing as any).similarYachtIds ?? [];
+        let similar: typeof allListings;
 
-        const similar = allListings
-          .filter(l => l.id !== listing.id)
-          .map(l => {
-            const lPrice = l.sellingPrice ?? 0;
-            const lCap = l.guestCapacity ?? 0;
-            const priceDiff = price > 0 ? Math.abs(lPrice - price) / price : 0;
-            const priceMatch = priceDiff <= 0.4;
-            const capDiff = capacity > 0 && lCap > 0 ? Math.abs(lCap - capacity) / capacity : 0;
-            const capMatch = capacity === 0 || lCap === 0 || capDiff <= 0.5;
-            const score = priceDiff + (capacity > 0 && lCap > 0 ? capDiff : 0.2);
-            return { listing: l, priceMatch, capMatch, score };
-          })
-          .filter(x => x.priceMatch || x.capMatch)
-          .sort((a, b) => a.score - b.score)
-          .slice(0, 8);
+        if (manualIds.length > 0) {
+          // Priority 1: manually linked yachts (in the order specified)
+          similar = manualIds
+            .map(id => allListings.find(l => l.id === id))
+            .filter((l): l is NonNullable<typeof l> => !!l);
+        } else {
+          // Priority 2: auto-match using admin-defined tolerances
+          const capTol = paySettings?.similarCapacityTolerance ?? 2;
+          const priceTol = paySettings?.similarPriceTolerance ?? 5000;
+          const price = listing.sellingPrice ?? 0;
+          const capacity = listing.guestCapacity ?? 0;
+
+          similar = allListings
+            .filter(l => l.id !== listing.id)
+            .filter(l => {
+              const capMatch = !capacity || !l.guestCapacity ||
+                Math.abs((l.guestCapacity ?? 0) - capacity) <= capTol;
+              const priceMatch = Math.abs((l.sellingPrice ?? 0) - price) <= priceTol;
+              return capMatch && priceMatch;
+            })
+            .slice(0, 8);
+        }
 
         if (similar.length === 0) return null;
 
-        return <SimilarStrip similar={similar.map(x => x.listing)} />;
+        return <SimilarStrip similar={similar} />;
       })()}
     </div>
   );

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAdminCreateListing, useAdminUpdateListing, type Listing } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { InlineEmojiPicker, InlineEmojiGrid } from "@/components/EmojiPicker";
@@ -107,6 +107,17 @@ export function AdminListingForm({
   const createMut = useAdminCreateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
   const updateMut = useAdminUpdateListing({ request: { headers: { 'X-Admin-Token': token || '' } } });
 
+  const { data: allListingsData } = useQuery<{ id: number; name: string }[]>({
+    queryKey: ["admin-listings-for-similar"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/listings", { headers: { "X-Admin-Token": token || "" } });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!token,
+    staleTime: 60_000,
+  });
+
   const [selectedInclusions, setSelectedInclusions] = useState<string[]>([]);
   const [customInclusions, setCustomInclusions] = useState<string[]>([]);
   const [removedPresets, setRemovedPresets] = useState<string[]>([]);
@@ -143,6 +154,8 @@ export function AdminListingForm({
 
   const [hourlySlots, setHourlySlots] = useState<string[]>([]);
   const [linkedExtraIds, setLinkedExtraIds] = useState<number[]>([]);
+  const [similarYachtIds, setSimilarYachtIds] = useState<number[]>([]);
+  const [similarYachtSearch, setSimilarYachtSearch] = useState("");
   const [seoKeywordsState, setSeoKeywordsState] = useState<string[]>([]);
   const [seoKeywordInput, setSeoKeywordInput] = useState("");
   const toggleHourlySlot = (slot: string) =>
@@ -260,6 +273,7 @@ export function AdminListingForm({
       setExtraChargeItems(existing.length > 0 ? existing.map(parseExtraItem) : [{ name: "", inclusions: "" }]);
       setHourlySlots(listing.hourlySlots ?? []);
       setLinkedExtraIds(listing.linkedExtraChargeableIds ?? []);
+      setSimilarYachtIds((listing as any).similarYachtIds ?? []);
       setSeoKeywordsState(listing.seoKeywords ?? []);
       form.setValue("seoDescription", listing.seoDescription ?? "");
     }
@@ -278,6 +292,7 @@ export function AdminListingForm({
       extraChargeable: extraChargeItems.map(serializeExtraItem).filter(s => s.trim()),
       hourlySlots: data.hourlyEnabled ? hourlySlots : [],
       linkedExtraChargeableIds: linkedExtraIds,
+      similarYachtIds,
       seoKeywords: seoKeywordsState,
       seoDescription: data.seoDescription || null,
     };
@@ -703,6 +718,59 @@ export function AdminListingForm({
                 </div>
                 <p className="text-xs text-muted-foreground">Keywords help Google show this listing in relevant searches. Add 5–10 specific terms.</p>
               </div>
+            </div>
+
+            {/* Similar Yachts manual picker */}
+            <div className="space-y-3">
+              <div>
+                <label className="text-sm font-medium">Similar Yachts (Manual Links)</label>
+                <p className="text-xs text-muted-foreground mt-0.5">Select yachts to show in the "Similar Yachts" strip on this listing's page. If none selected, auto-matching by tolerance settings is used.</p>
+              </div>
+              {similarYachtIds.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {similarYachtIds.map(id => {
+                    const yacht = allListingsData?.find(l => l.id === id);
+                    return (
+                      <span key={id} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium">
+                        {yacht?.name ?? `Yacht #${id}`}
+                        <button type="button" onClick={() => setSimilarYachtIds(prev => prev.filter(x => x !== id))} className="hover:text-destructive transition-colors">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+              <input
+                type="text"
+                placeholder="Search yachts..."
+                value={similarYachtSearch}
+                onChange={e => setSimilarYachtSearch(e.target.value)}
+                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+              {similarYachtSearch && (
+                <div className="border border-border rounded-xl overflow-hidden max-h-48 overflow-y-auto bg-background">
+                  {(allListingsData ?? [])
+                    .filter(l => l.id !== listing?.id && l.name.toLowerCase().includes(similarYachtSearch.toLowerCase()))
+                    .map(l => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        onClick={() => {
+                          setSimilarYachtIds(prev => prev.includes(l.id) ? prev.filter(x => x !== l.id) : [...prev, l.id]);
+                          setSimilarYachtSearch("");
+                        }}
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left hover:bg-secondary transition-colors border-b border-border last:border-0 ${similarYachtIds.includes(l.id) ? "bg-primary/5 text-primary font-medium" : ""}`}
+                      >
+                        {similarYachtIds.includes(l.id) && <CheckSquare2 className="w-4 h-4 text-primary shrink-0" />}
+                        {l.name}
+                      </button>
+                    ))}
+                  {(allListingsData ?? []).filter(l => l.id !== listing?.id && l.name.toLowerCase().includes(similarYachtSearch.toLowerCase())).length === 0 && (
+                    <p className="px-4 py-3 text-sm text-muted-foreground">No yachts found</p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
