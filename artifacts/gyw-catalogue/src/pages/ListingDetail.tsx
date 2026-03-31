@@ -392,7 +392,7 @@ export default function ListingDetail() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Select Start Time ({slotDurationHours}h slot)
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {generatedSlots.map((slot) => {
                     const active = selectedSlot === slot;
                     return (
@@ -400,7 +400,7 @@ export default function ListingDetail() {
                         key={slot}
                         type="button"
                         onClick={() => setSelectedSlot(active ? null : slot)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                        className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all w-full ${
                           active
                             ? "bg-accent text-accent-foreground border-accent shadow-sm"
                             : "bg-background border-border text-foreground hover:border-accent/50"
