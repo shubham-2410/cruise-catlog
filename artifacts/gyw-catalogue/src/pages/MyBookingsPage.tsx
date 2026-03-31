@@ -43,13 +43,11 @@ export default function MyBookingsPage() {
     if (!authLoading && token && user) {
       const claimEmail = sessionStorage.getItem("gyw_claim_email");
       if (claimEmail && claimEmail.toLowerCase() !== user.email.toLowerCase()) {
-        // Logged-in account doesn't match the booking email — log out and let them verify
         logout();
         return;
       }
       if (!user.name || !user.phone) {
-        setProfileName(user.name || "");
-        setProfilePhone(user.phone || "");
+        // Don't override profile fields here — verifyOtp pre-fills them from the booking
         setStep("profile");
       } else {
         setStep("ready");
@@ -92,9 +90,9 @@ export default function MyBookingsPage() {
       });
       const data = await r.json();
       if (!r.ok) { setOtpError(data.error || "Invalid code"); setVerifying(false); return; }
-      setToken(data.token);
-      setUser(data.user);
-      sessionStorage.removeItem("gyw_claim_email");
+
+      // Pre-fetch booking data BEFORE setting auth state so profile fields are ready
+      // when the useEffect fires and sets step="profile"
       if (!data.user.name || !data.user.phone) {
         let prefillName = data.user.name || "";
         let prefillPhone = data.user.phone || "";
@@ -105,7 +103,7 @@ export default function MyBookingsPage() {
           if (bkRes.ok) {
             const bks = await bkRes.json();
             if (Array.isArray(bks) && bks.length > 0) {
-              const latest = bks[0];
+              const latest = bks[bks.length - 1]; // most recent booking
               if (!prefillName && latest.customerName) prefillName = latest.customerName;
               if (!prefillPhone && latest.customerPhone) prefillPhone = latest.customerPhone;
             }
@@ -113,10 +111,11 @@ export default function MyBookingsPage() {
         } catch {}
         setProfileName(prefillName);
         setProfilePhone(prefillPhone);
-        setStep("profile");
-      } else {
-        setStep("ready");
       }
+
+      sessionStorage.removeItem("gyw_claim_email");
+      setToken(data.token);
+      setUser(data.user);
     } catch { setOtpError("Network error"); }
     setVerifying(false);
   };
