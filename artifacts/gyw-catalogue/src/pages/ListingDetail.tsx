@@ -306,15 +306,10 @@ export default function ListingDetail() {
         </div>
 
         {/* Duration Picker */}
-        {hasDurationPricing && durationOptions.length > 0 && (
+        {hasDurationPricing && durationOptions.length > 0 && !!tripDate && (
           <div className="space-y-2">
             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Choose Trip Duration</h3>
-            {!tripDate && (
-              <p className="text-xs text-amber-500 flex items-center gap-1.5">
-                <span>⚠</span> Please select a trip date first
-              </p>
-            )}
-            <div className={`grid grid-cols-2 gap-2 transition-opacity ${!tripDate ? "opacity-40 pointer-events-none select-none" : ""}`}>
+            <div className="grid grid-cols-2 gap-2">
               {durationOptions.map(opt => {
                 const isSelected = effectiveDurationId === opt.id;
                 return (
