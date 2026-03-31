@@ -1,8 +1,10 @@
 import { Router, type IRouter } from "express";
 import { db, inquiriesTable } from "@workspace/db";
+import { paymentSettingsTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import crypto from "crypto";
+import nodemailer from "nodemailer";
 
 const router: IRouter = Router();
 
@@ -16,6 +18,55 @@ function verifyAdminToken(req: any): boolean {
     .update("gyw-admin")
     .digest("hex");
   return token === expectedToken;
+}
+
+async function sendInquiryNotificationEmail(inquiry: typeof inquiriesTable.$inferSelect) {
+  try {
+    const [settings] = await db.select().from(paymentSettingsTable).limit(1);
+    if (!settings?.smtpEnabled || !settings.smtpHost || !settings.smtpUser || !settings.smtpPass) return;
+
+    const transporter = nodemailer.createTransport({
+      host: settings.smtpHost,
+      port: parseInt(settings.smtpPort || "587"),
+      secure: parseInt(settings.smtpPort || "587") === 465,
+      auth: { user: settings.smtpUser, pass: settings.smtpPass },
+    });
+
+    const adminEmail = settings.smtpFrom || settings.smtpUser;
+
+    const lines = [
+      `Name: ${inquiry.name}`,
+      `Phone: ${inquiry.phone}`,
+      inquiry.dateOfBooking ? `Date of Booking: ${inquiry.dateOfBooking}` : null,
+      inquiry.time ? `Preferred Time: ${inquiry.time}` : null,
+      inquiry.numberOfPeople ? `Number of People: ${inquiry.numberOfPeople}` : null,
+      inquiry.budget ? `Tentative Budget: ${inquiry.budget}` : null,
+      inquiry.extraNote ? `Note: ${inquiry.extraNote}` : null,
+    ].filter(Boolean).join("\n");
+
+    await transporter.sendMail({
+      from: adminEmail,
+      to: adminEmail,
+      subject: `New Inquiry from ${inquiry.name}`,
+      text: `You have a new inquiry:\n\n${lines}`,
+      html: `
+        <div style="font-family:sans-serif;max-width:560px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px">
+          <h2 style="color:#0f172a;margin-bottom:4px">New Inquiry Received</h2>
+          <p style="color:#64748b;margin-top:0">Someone submitted an inquiry on GYB Catalogue.</p>
+          <table style="width:100%;border-collapse:collapse;margin-top:16px">
+            <tr><td style="padding:8px 0;color:#64748b;font-size:13px;width:140px">Name</td><td style="padding:8px 0;font-weight:600">${inquiry.name}</td></tr>
+            <tr><td style="padding:8px 0;color:#64748b;font-size:13px">Phone</td><td style="padding:8px 0;font-weight:600">${inquiry.phone}</td></tr>
+            ${inquiry.dateOfBooking ? `<tr><td style="padding:8px 0;color:#64748b;font-size:13px">Date of Booking</td><td style="padding:8px 0">${inquiry.dateOfBooking}</td></tr>` : ""}
+            ${inquiry.time ? `<tr><td style="padding:8px 0;color:#64748b;font-size:13px">Preferred Time</td><td style="padding:8px 0">${inquiry.time}</td></tr>` : ""}
+            ${inquiry.numberOfPeople ? `<tr><td style="padding:8px 0;color:#64748b;font-size:13px">People</td><td style="padding:8px 0">${inquiry.numberOfPeople}</td></tr>` : ""}
+            ${inquiry.budget ? `<tr><td style="padding:8px 0;color:#64748b;font-size:13px">Tentative Budget</td><td style="padding:8px 0">${inquiry.budget}</td></tr>` : ""}
+            ${inquiry.extraNote ? `<tr><td style="padding:8px 0;color:#64748b;font-size:13px">Note</td><td style="padding:8px 0">${inquiry.extraNote}</td></tr>` : ""}
+          </table>
+        </div>`,
+    });
+  } catch (err) {
+    console.error("Failed to send inquiry notification email:", err);
+  }
 }
 
 function formatInquiry(row: typeof inquiriesTable.$inferSelect) {
@@ -64,6 +115,8 @@ router.post("/inquiries", async (req, res) => {
         extraNote: data.extraNote ?? null,
       })
       .returning();
+    // Fire-and-forget email notification to admin
+    sendInquiryNotificationEmail(rows[0]);
     res.status(201).json(formatInquiry(rows[0]));
   } catch (err) {
     req.log.error({ err }, "Failed to create inquiry");
