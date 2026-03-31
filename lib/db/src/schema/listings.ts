@@ -63,6 +63,7 @@ export const packagesTable = pgTable("packages", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
+  icon: text("icon").notNull().default(""),
   price: numeric("price", { precision: 12, scale: 2 }).notNull(),
   includedItems: text("included_items").array().notNull().default([]),
   isActive: boolean("is_active").notNull().default(true),

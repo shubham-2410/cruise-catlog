@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { X, Plus, Trash2, Camera, Music, Waves, Anchor, Sun, Wine, Leaf, Gift, Shield, Snowflake, Droplets, Palmtree, Coffee, UtensilsCrossed, Users, HeartPulse, Backpack, Candy, Wifi, Flame, Star, Sailboat, Fish, Sunset, CheckSquare2, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { InlineEmojiPicker } from "@/components/EmojiPicker";
 
 const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
   { label: "Photography", icon: Camera },
@@ -112,6 +113,7 @@ export function AdminListingForm({
   const [removedPresets, setRemovedPresets] = useState<string[]>([]);
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [newInclusionInput, setNewInclusionInput] = useState("");
+  const [newInclusionEmoji, setNewInclusionEmoji] = useState("");
   const customInputRef = useRef<HTMLInputElement>(null);
 
   const removePreset = (label: string) => {
@@ -125,11 +127,13 @@ export function AdminListingForm({
     );
 
   const addCustomInclusion = () => {
-    const val = newInclusionInput.trim();
-    if (!val) return;
+    const text = newInclusionInput.trim();
+    if (!text) return;
+    const val = newInclusionEmoji ? `${newInclusionEmoji} ${text}` : text;
     if (!customInclusions.includes(val)) setCustomInclusions(prev => [...prev, val]);
     if (!selectedInclusions.includes(val)) setSelectedInclusions(prev => [...prev, val]);
     setNewInclusionInput("");
+    setNewInclusionEmoji("");
     setShowCustomInput(false);
   };
 
@@ -451,13 +455,19 @@ export function AdminListingForm({
                 })}
                 {customInclusions.map(label => {
                   const active = selectedInclusions.includes(label);
+                  const emojiMatch = label.match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s/u);
+                  const displayEmoji = emojiMatch ? emojiMatch[0].trim() : null;
+                  const displayText = displayEmoji ? label.slice(displayEmoji.length + 1) : label;
                   return (
                     <div key={label} className={`flex items-center gap-1 pl-3 pr-1 py-1.5 rounded-full text-xs font-medium ${
                       active ? 'bg-primary text-primary-foreground' : 'bg-background border border-border'
                     }`}>
                       <button type="button" onClick={() => toggleInclusion(label)} className="flex items-center gap-1.5">
-                        <Star className="w-3.5 h-3.5" />
-                        {label}
+                        {displayEmoji
+                          ? <span className="text-sm leading-none">{displayEmoji}</span>
+                          : <Star className="w-3.5 h-3.5" />
+                        }
+                        {displayText}
                       </button>
                       <button type="button" onClick={() => removeCustomInclusion(label)} className="ml-1 p-0.5 rounded-full hover:bg-black/10">
                         <X className="w-3 h-3" />
@@ -467,19 +477,23 @@ export function AdminListingForm({
                 })}
                 {showCustomInput ? (
                   <div className="flex items-center gap-1 bg-background border border-primary rounded-full px-2 py-1">
+                    <InlineEmojiPicker
+                      value={newInclusionEmoji}
+                      onChange={setNewInclusionEmoji}
+                    />
                     <input
                       ref={customInputRef}
                       autoFocus
                       value={newInclusionInput}
                       onChange={e => setNewInclusionInput(e.target.value)}
-                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomInclusion(); } if (e.key === 'Escape') { setShowCustomInput(false); setNewInclusionInput(""); } }}
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomInclusion(); } if (e.key === 'Escape') { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); } }}
                       placeholder="e.g. Sunset Cruise"
                       className="text-xs outline-none bg-transparent w-28"
                     />
                     <button type="button" onClick={addCustomInclusion} className="text-primary">
                       <Plus className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); }} className="text-muted-foreground">
+                    <button type="button" onClick={() => { setShowCustomInput(false); setNewInclusionInput(""); setNewInclusionEmoji(""); }} className="text-muted-foreground">
                       <X className="w-3 h-3" />
                     </button>
                   </div>

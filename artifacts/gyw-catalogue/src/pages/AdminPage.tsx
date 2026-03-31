@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminVerify, useAdminGetListings, useAdminDeleteListing, useAdminGetExtraChargeables, useAdminCreateExtraChargeable, useAdminUpdateExtraChargeable, useAdminDeleteExtraChargeable, type Listing, type ExtraChargeable } from "@workspace/api-client-react";
 import { Shield, Plus, Edit2, Trash2, CheckCircle2, XCircle, Phone, Share2, PhoneCall, ThumbsDown, Inbox, CalendarDays, Tag, Settings, ToggleLeft, ToggleRight, Loader2, X, Package, Eye, ChevronLeft, ChevronRight, ImageIcon, Bot } from "lucide-react";
+import { EmojiPicker } from "@/components/EmojiPicker";
 import { ChatbotAdminPanel } from "@/components/ChatbotAdminPanel";
 import { FaWhatsapp } from "react-icons/fa";
 import { useLocation } from "wouter";
@@ -94,98 +95,6 @@ export default function AdminPage() {
   return <AdminDashboard token={token!} />;
 }
 
-const EMOJI_PRESETS: { emoji: string; name: string }[] = [
-  { emoji: "🚤", name: "speedboat" }, { emoji: "⛵", name: "sailboat" }, { emoji: "🛥️", name: "motorboat" },
-  { emoji: "⚓", name: "anchor" }, { emoji: "🌊", name: "waves ocean water" }, { emoji: "🐬", name: "dolphin" },
-  { emoji: "🐠", name: "fish tropical" }, { emoji: "🌅", name: "sunrise sunset" }, { emoji: "🌴", name: "palm tree island" },
-  { emoji: "🥂", name: "champagne toast drinks" }, { emoji: "🍹", name: "cocktail drinks" }, { emoji: "📸", name: "camera photography" },
-  { emoji: "🎥", name: "video camera filming" }, { emoji: "🎶", name: "music notes" }, { emoji: "🎁", name: "gift present" },
-  { emoji: "🎈", name: "balloon party celebration" }, { emoji: "🎊", name: "confetti celebration" }, { emoji: "🎉", name: "party celebration" }, { emoji: "🔥", name: "fire hot" },
-  { emoji: "💎", name: "diamond luxury" }, { emoji: "⭐", name: "star rating" }, { emoji: "🏄", name: "surfing water sport" },
-  { emoji: "🤿", name: "diving snorkeling" }, { emoji: "🎣", name: "fishing rod" }, { emoji: "🛶", name: "canoe kayak boat" },
-  { emoji: "🌺", name: "hibiscus flower" }, { emoji: "🌸", name: "cherry blossom flower" }, { emoji: "🍾", name: "champagne bottle" },
-  { emoji: "🧁", name: "cupcake cake dessert" }, { emoji: "🎂", name: "birthday cake" }, { emoji: "🛡️", name: "shield safety" },
-  { emoji: "💡", name: "light bulb idea" }, { emoji: "🔔", name: "bell notification" }, { emoji: "✨", name: "sparkles" },
-  { emoji: "🎯", name: "target dart" }, { emoji: "🏖️", name: "beach sand" }, { emoji: "🦀", name: "crab seafood" },
-  { emoji: "🐙", name: "octopus sea" }, { emoji: "🦞", name: "lobster seafood" }, { emoji: "🍀", name: "clover lucky" },
-  { emoji: "🌈", name: "rainbow colorful" }, { emoji: "☀️", name: "sun sunshine" }, { emoji: "🌙", name: "moon night" },
-  { emoji: "❄️", name: "snowflake ice cold" }, { emoji: "🍃", name: "leaves nature" }, { emoji: "🦜", name: "parrot bird" },
-  { emoji: "🌻", name: "sunflower" }, { emoji: "🍋", name: "lemon citrus" }, { emoji: "🍓", name: "strawberry fruit" },
-  { emoji: "🍕", name: "pizza food" }, { emoji: "☕", name: "coffee hot drink" }, { emoji: "🧃", name: "juice drink" },
-  { emoji: "🧊", name: "ice cube cold" }, { emoji: "🥗", name: "salad food" }, { emoji: "🍱", name: "bento box food" },
-  { emoji: "🎒", name: "backpack bag" }, { emoji: "👑", name: "crown royal vip" }, { emoji: "🏆", name: "trophy award" },
-  { emoji: "🎪", name: "circus tent event" }, { emoji: "🎭", name: "theater arts" }, { emoji: "🧺", name: "basket picnic" },
-  { emoji: "🎸", name: "guitar music" }, { emoji: "🥁", name: "drums music" }, { emoji: "🎻", name: "violin music" },
-  { emoji: "🛍️", name: "shopping bags" }, { emoji: "💐", name: "bouquet flowers" }, { emoji: "🍦", name: "ice cream dessert" },
-  { emoji: "🧴", name: "sunscreen lotion" }, { emoji: "🏊", name: "swimming pool" }, { emoji: "🚣", name: "rowing boat" },
-];
-
-function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const ref = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-
-  const filtered = search.trim()
-    ? EMOJI_PRESETS.filter(e => e.name.toLowerCase().includes(search.toLowerCase()) || e.emoji === search)
-    : EMOJI_PRESETS;
-
-  useEffect(() => {
-    if (open) setTimeout(() => searchRef.current?.focus(), 50);
-    else setSearch("");
-  }, [open]);
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    if (open) document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [open]);
-
-  return (
-    <div className="space-y-1 flex-shrink-0 relative" ref={ref}>
-      <label className="text-xs font-medium text-muted-foreground uppercase">Icon</label>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-14 h-10 text-center text-2xl rounded-xl bg-secondary border border-transparent hover:border-primary focus:ring-2 focus:ring-primary outline-none flex items-center justify-center"
-        title="Pick an emoji"
-      >
-        {value || <span className="text-muted-foreground text-xs">+</span>}
-      </button>
-
-      {open && (
-        <div className="absolute z-50 top-full mt-1 left-0 bg-card border border-border rounded-2xl shadow-xl p-3 w-72">
-          <input
-            ref={searchRef}
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search emoji (e.g. boat, camera…)"
-            className="w-full px-3 py-2 mb-2 text-sm rounded-xl bg-secondary border border-border outline-none focus:ring-2 focus:ring-primary"
-          />
-          {filtered.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted-foreground">
-              No match — paste your emoji below
-            </div>
-          ) : (
-            <div className="grid grid-cols-8 gap-1 mb-2 max-h-44 overflow-y-auto">
-              {filtered.map(({ emoji }) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => { onChange(emoji); setOpen(false); }}
-                  className={`text-xl rounded-lg p-1 hover:bg-primary/10 transition-colors ${value === emoji ? "bg-primary/20 ring-1 ring-primary" : ""}`}
-                >{emoji}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function PhotoLightbox({ photos, startIndex, onClose }: { photos: string[]; startIndex: number; onClose: () => void }) {
   const [idx, setIdx] = useState(startIndex);
@@ -286,8 +195,8 @@ function AdminDashboard({ token }: { token: string }) {
   const [lightbox, setLightbox] = useState<{ photos: string[]; idx: number } | null>(null);
 
   // Packages state
-  type PackageRow = { id: number; name: string; description: string; price: number; includedItems: string[]; isActive: boolean; sortOrder: number };
-  const emptyPkgForm = () => ({ name: "", description: "", price: 0, selectedExtraIds: [] as number[], isActive: true, sortOrder: 0 });
+  type PackageRow = { id: number; name: string; description: string; icon: string; price: number; includedItems: string[]; isActive: boolean; sortOrder: number };
+  const emptyPkgForm = () => ({ name: "", description: "", icon: "", price: 0, selectedExtraIds: [] as number[], isActive: true, sortOrder: 0 });
   const [packages, setPackages] = useState<PackageRow[]>([]);
   const [packagesLoading, setPackagesLoading] = useState(false);
   const [pkgForm, setPkgForm] = useState<(ReturnType<typeof emptyPkgForm> & { id?: number }) | null>(null);
@@ -307,7 +216,7 @@ function AdminDashboard({ token }: { token: string }) {
     try {
       const selectedExtrasData = (extras as any[]).filter((e: any) => pkgForm.selectedExtraIds.includes(e.id));
       const includedItems = selectedExtrasData.map((e: any) => `${e.icon ? e.icon + ' ' : ''}${e.name}`);
-      const body = { name: pkgForm.name, description: pkgForm.description, price: pkgForm.price, includedItems, isActive: pkgForm.isActive, sortOrder: pkgForm.sortOrder };
+      const body = { name: pkgForm.name, description: pkgForm.description, icon: pkgForm.icon ?? "", price: pkgForm.price, includedItems, isActive: pkgForm.isActive, sortOrder: pkgForm.sortOrder };
       const url = pkgForm.id ? `/api/admin/packages/${pkgForm.id}` : "/api/admin/packages";
       const method = pkgForm.id ? "PUT" : "POST";
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Admin-Token": token }, body: JSON.stringify(body) });
@@ -791,15 +700,23 @@ function AdminDashboard({ token }: { token: string }) {
                     <button onClick={() => setPkgForm(null)} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-xs font-medium text-muted-foreground uppercase">Package Name *</label>
-                      <input
-                        type="text"
-                        value={pkgForm.name}
-                        onChange={e => setPkgForm(f => f && { ...f, name: e.target.value })}
-                        placeholder="e.g. Birthday Celebration on Yacht"
-                        className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
-                      />
+                    <div className="sm:col-span-2">
+                      <div className="flex gap-2 items-start">
+                        <EmojiPicker
+                          value={pkgForm.icon ?? ""}
+                          onChange={icon => setPkgForm(f => f ? { ...f, icon } : f)}
+                        />
+                        <div className="space-y-1 flex-1">
+                          <label className="text-xs font-medium text-muted-foreground uppercase">Package Name *</label>
+                          <input
+                            type="text"
+                            value={pkgForm.name}
+                            onChange={e => setPkgForm(f => f && { ...f, name: e.target.value })}
+                            placeholder="e.g. Birthday Celebration on Yacht"
+                            className="w-full px-4 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-medium"
+                          />
+                        </div>
+                      </div>
                     </div>
                     <div className="sm:col-span-2 space-y-1">
                       <label className="text-xs font-medium text-muted-foreground uppercase">Description</label>
@@ -897,6 +814,7 @@ function AdminDashboard({ token }: { token: string }) {
                     <div key={pkg.id} className="bg-card border border-border rounded-2xl p-5 flex items-start gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
+                          {pkg.icon && <span className="text-2xl leading-none">{pkg.icon}</span>}
                           <h3 className="font-semibold text-base">{pkg.name}</h3>
                           {!pkg.isActive && <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full">Inactive</span>}
                           <span className="ml-auto text-base font-bold text-amber-600 dark:text-amber-400">₹{Number(pkg.price).toLocaleString("en-IN")}</span>
@@ -914,7 +832,7 @@ function AdminDashboard({ token }: { token: string }) {
                         <button
                           onClick={() => {
                             const selectedExtraIds = (extras as any[]).filter((e: any) => pkg.includedItems.some(item => item.includes(e.name))).map((e: any) => e.id);
-                            setPkgForm({ ...pkg, selectedExtraIds });
+                            setPkgForm({ ...pkg, icon: pkg.icon ?? "", selectedExtraIds });
                           }}
                           className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg"
                         ><Edit2 className="w-4 h-4" /></button>

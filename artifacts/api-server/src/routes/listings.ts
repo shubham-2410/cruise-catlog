@@ -645,6 +645,7 @@ function formatPackage(row: typeof packagesTable.$inferSelect) {
     id: row.id,
     name: row.name,
     description: row.description,
+    icon: row.icon ?? "",
     price: row.price ? parseFloat(row.price) : 0,
     includedItems: row.includedItems ?? [],
     isActive: row.isActive,
@@ -656,6 +657,7 @@ function formatPackage(row: typeof packagesTable.$inferSelect) {
 const packageBodySchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
+  icon: z.string().optional(),
   price: z.coerce.number().min(0),
   includedItems: z.array(z.string()).optional(),
   isActive: z.boolean().optional(),
@@ -695,6 +697,7 @@ router.post("/admin/packages", requireAdmin, async (req, res) => {
     const rows = await db.insert(packagesTable).values({
       name: d.name,
       description: d.description ?? "",
+      icon: d.icon ?? "",
       price: String(d.price),
       includedItems: d.includedItems ?? [],
       isActive: d.isActive ?? true,
@@ -716,6 +719,7 @@ router.put("/admin/packages/:id", requireAdmin, async (req, res) => {
     const rows = await db.update(packagesTable).set({
       name: d.name,
       description: d.description ?? "",
+      icon: d.icon ?? "",
       price: String(d.price),
       includedItems: d.includedItems ?? [],
       isActive: d.isActive ?? true,
