@@ -258,23 +258,29 @@ export default function ListingDetail() {
         )}
 
         {/* Per-hour rate pills */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap gap-2 items-center">
           {listing.guestCapacity && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
-              <Users className="w-3.5 h-3.5" />
-              <span>Up to {listing.guestCapacity} guests</span>
+            <div className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1 whitespace-nowrap">
+              <Users className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>{listing.guestCapacity} guests</span>
             </div>
           )}
-          {sp > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
-              <Waves className="w-3.5 h-3.5 text-blue-400" />
-              <span>Sailing ₹{sp.toLocaleString('en-IN')}/hr</span>
-            </div>
-          )}
-          {ap > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1">
-              <Anchor className="w-3.5 h-3.5 text-teal-400" />
-              <span>Anchorage ₹{ap.toLocaleString('en-IN')}/hr</span>
+          {(sp > 0 || ap > 0) && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-secondary/60 rounded-full px-3 py-1 whitespace-nowrap">
+              {sp > 0 && (
+                <>
+                  <Waves className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+                  <span>₹{sp.toLocaleString('en-IN')}</span>
+                </>
+              )}
+              {sp > 0 && ap > 0 && <span className="text-muted-foreground/40">·</span>}
+              {ap > 0 && (
+                <>
+                  <Anchor className="w-3.5 h-3.5 text-teal-400 flex-shrink-0" />
+                  <span>₹{ap.toLocaleString('en-IN')}</span>
+                </>
+              )}
+              <span className="text-muted-foreground/60">/hr</span>
             </div>
           )}
         </div>
