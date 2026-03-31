@@ -106,20 +106,12 @@ export function Navbar() {
               {copied ? <Check className="w-6 h-6 text-green-500" /> : <Share2 className="w-6 h-6" />}
             </button>
             {isAuthenticated ? (
-              <div className="flex items-center gap-5 sm:gap-5">
-                {/* Mobile: icon only */}
-                <Link href="/admin" className="sm:hidden text-accent hover:text-accent/80 transition-colors" title="Dashboard">
+              <div className="flex items-center gap-5">
+                <Link href="/admin" className="text-accent hover:text-accent/80 transition-colors" title="Dashboard">
                   <LayoutDashboard className="w-6 h-6" />
                 </Link>
-                <button onClick={logout} className="sm:hidden text-muted-foreground hover:text-destructive transition-colors" title="Logout">
+                <button onClick={logout} className="text-muted-foreground hover:text-destructive transition-colors" title="Logout">
                   <LogOut className="w-6 h-6" />
-                </button>
-                {/* Desktop: text */}
-                <Link href="/admin" className="hidden sm:block text-sm font-medium text-accent hover:text-accent/80 transition-colors">
-                  Dashboard
-                </Link>
-                <button onClick={logout} className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-destructive transition-colors">
-                  Logout
                 </button>
               </div>
             ) : (
