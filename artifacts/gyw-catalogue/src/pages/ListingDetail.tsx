@@ -299,13 +299,19 @@ export default function ListingDetail() {
         {hasDurationPricing && durationOptions.length > 0 && (
           <div className="space-y-2">
             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Choose Trip Duration</h3>
-            <div className="grid grid-cols-2 gap-2">
+            {!tripDate && (
+              <p className="text-xs text-amber-500 flex items-center gap-1.5">
+                <span>⚠</span> Please select a trip date first
+              </p>
+            )}
+            <div className={`grid grid-cols-2 gap-2 transition-opacity ${!tripDate ? "opacity-40 pointer-events-none select-none" : ""}`}>
               {durationOptions.map(opt => {
                 const isSelected = effectiveDurationId === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    disabled={!tripDate}
                     onClick={() => setSelectedDurationId(opt.id)}
                     className={`text-left p-3 rounded-xl border transition-all ${
                       isSelected
