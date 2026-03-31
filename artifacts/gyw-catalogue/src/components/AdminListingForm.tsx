@@ -37,19 +37,27 @@ const PRESET_INCLUSIONS: { label: string; icon: LucideIcon }[] = [
   { label: "Stargazing", icon: Star },
 ];
 
-const HOURLY_SLOTS = [
-  "06:00 AM - 07:00 AM",
-  "07:00 AM - 08:00 AM",
-  "08:00 AM - 09:00 AM",
-  "09:00 AM - 10:00 AM",
-  "10:00 AM - 11:00 AM",
-  "11:00 AM - 12:00 PM",
-  "12:00 PM - 01:00 PM",
-  "01:00 PM - 02:00 PM",
-  "02:00 PM - 03:00 PM",
-  "03:00 PM - 04:00 PM",
-  "04:00 PM - 05:00 PM",
-];
+function generateSlots(startTime: string, endTime: string, durationHours: number): string[] {
+  if (!startTime || !endTime) return [];
+  const [sh, sm] = startTime.split(":").map(Number);
+  const [eh, em] = endTime.split(":").map(Number);
+  const startMins = sh * 60 + (sm || 0);
+  const endMins = eh * 60 + (em || 0);
+  const durationMins = durationHours * 60;
+  if (endMins <= startMins || durationMins <= 0) return [];
+  const fmt = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+  };
+  const slots: string[] = [];
+  for (let t = startMins; t + durationMins <= endMins; t += 60) {
+    slots.push(`${fmt(t)} - ${fmt(t + durationMins)}`);
+  }
+  return slots;
+}
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -61,6 +69,9 @@ const formSchema = z.object({
   anchoragePrice: z.coerce.number().nullable().optional(),
   hourlyEnabled: z.boolean().default(false),
   hourlyPrice: z.coerce.number().nullable().optional(),
+  slotStartTime: z.string().nullable().optional(),
+  slotEndTime: z.string().nullable().optional(),
+  slotsOnlineEnabled: z.boolean().default(false),
   videoUrl: z.string().nullable().optional(),
   whatsappNumber: z.string().nullable().optional(),
   reelUrl1: z.string().optional(),
@@ -177,6 +188,9 @@ export function AdminListingForm({
       anchoragePrice: null,
       hourlyEnabled: false,
       hourlyPrice: null,
+      slotStartTime: "",
+      slotEndTime: "",
+      slotsOnlineEnabled: false,
       videoUrl: "",
       whatsappNumber: "",
       reelUrl1: "",
@@ -199,6 +213,8 @@ export function AdminListingForm({
   const watchedSailing = useWatch({ control: form.control, name: "sailingPrice" });
   const watchedAnchorage = useWatch({ control: form.control, name: "anchoragePrice" });
   const watchedHourly = useWatch({ control: form.control, name: "hourlyEnabled" });
+  const watchedSlotStart = useWatch({ control: form.control, name: "slotStartTime" });
+  const watchedSlotEnd = useWatch({ control: form.control, name: "slotEndTime" });
   useEffect(() => {
     const s = Number(watchedSailing) || 0;
     const a = Number(watchedAnchorage) || 0;
@@ -223,6 +239,9 @@ export function AdminListingForm({
         anchoragePrice: listing.anchoragePrice ?? null,
         hourlyEnabled: listing.hourlyEnabled ?? false,
         hourlyPrice: listing.hourlyPrice ?? null,
+        slotStartTime: listing.slotStartTime ?? "",
+        slotEndTime: listing.slotEndTime ?? "",
+        slotsOnlineEnabled: listing.slotsOnlineEnabled ?? false,
       });
       const existingInclusions = listing.inclusions ?? [];
       setSelectedInclusions(existingInclusions);
@@ -492,37 +511,50 @@ export function AdminListingForm({
                 </label>
               </div>
 
-              {watchedHourly && (
-                <div className="space-y-3 pt-2 border-t border-border">
-                  <p className="text-xs text-muted-foreground">Price per slot uses the <span className="font-semibold text-foreground">Sailing Price</span> from the pricing breakdown above.</p>
+              <div className="space-y-3 pt-2 border-t border-border">
+                <p className="text-xs text-muted-foreground">Define the operating window. Slots are generated automatically for each duration.</p>
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Available Time Slots — tap to toggle</p>
-                    <div className="flex flex-wrap gap-2">
-                      {HOURLY_SLOTS.map(slot => {
-                        const active = hourlySlots.includes(slot);
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            onClick={() => toggleHourlySlot(slot)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                              active
-                                ? 'bg-accent text-accent-foreground border-accent shadow-sm'
-                                : 'bg-background border-border text-foreground hover:border-accent/50'
-                            }`}
-                          >
-                            <Clock className="w-3 h-3" />
-                            {slot}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {hourlySlots.length > 0 && (
-                      <p className="text-xs text-muted-foreground mt-2">{hourlySlots.length} slot{hourlySlots.length !== 1 ? 's' : ''} selected</p>
-                    )}
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1 block">Start Time</label>
+                    <input
+                      type="time"
+                      {...form.register("slotStartTime")}
+                      className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1 block">End Time</label>
+                    <input
+                      type="time"
+                      {...form.register("slotEndTime")}
+                      className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
                   </div>
                 </div>
-              )}
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    {...form.register("slotsOnlineEnabled")}
+                    className="w-4 h-4 accent-primary rounded"
+                  />
+                  <span className="text-sm font-medium">Allow customers to choose time slot online</span>
+                </label>
+                {watchedSlotStart && watchedSlotEnd && (
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">
+                      Sample slots (1-hour duration) — {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 1).length} slots
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {generateSlots(watchedSlotStart as string, watchedSlotEnd as string, 1).map(slot => (
+                        <span key={slot} className="px-2.5 py-1 rounded-full text-xs bg-secondary border border-border text-foreground">
+                          🕐 {slot}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2 italic">Slot width automatically adapts to the customer's selected duration (1h, 2h, 4h, custom, etc.).</p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* SEO Section */}

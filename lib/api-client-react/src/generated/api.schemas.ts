@@ -58,6 +58,11 @@ export interface Listing {
   /** @nullable */
   hourlyPrice?: number | null;
   hourlySlots: string[];
+  /** @nullable */
+  slotStartTime?: string | null;
+  /** @nullable */
+  slotEndTime?: string | null;
+  slotsOnlineEnabled: boolean;
   isPublished: boolean;
   sortOrder: number;
   createdAt: string;
@@ -102,6 +107,11 @@ export interface CreateListingInput {
   /** @nullable */
   hourlyPrice?: number | null;
   hourlySlots?: string[];
+  /** @nullable */
+  slotStartTime?: string | null;
+  /** @nullable */
+  slotEndTime?: string | null;
+  slotsOnlineEnabled?: boolean;
   isPublished: boolean;
   sortOrder?: number;
 }

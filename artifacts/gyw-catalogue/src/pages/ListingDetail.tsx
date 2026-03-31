@@ -18,6 +18,28 @@ type SimilarListing = {
   galleryUrls?: string[] | null;
 };
 
+function generateSlots(startTime: string, endTime: string, durationHours: number): string[] {
+  if (!startTime || !endTime) return [];
+  const [sh, sm] = startTime.split(":").map(Number);
+  const [eh, em] = endTime.split(":").map(Number);
+  const startMins = sh * 60 + (sm || 0);
+  const endMins = eh * 60 + (em || 0);
+  const durationMins = durationHours * 60;
+  if (endMins <= startMins || durationMins <= 0) return [];
+  const fmt = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 || 12;
+    return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+  };
+  const slots: string[] = [];
+  for (let t = startMins; t + durationMins <= endMins; t += 60) {
+    slots.push(`${fmt(t)} - ${fmt(t + durationMins)}`);
+  }
+  return slots;
+}
+
 function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
@@ -239,6 +261,15 @@ export default function ListingDetail() {
   const basePrice = hasDurationPricing ? durationPrice : (listing.sellingPrice ?? 0);
   const grandTotal = basePrice + (extrasMode === "addons" ? extrasTotal : packagePrice);
 
+  // --- Slot picker (dynamic, based on yacht start/end time + selected duration) ---
+  const slotsEnabled = listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime;
+  const slotDurationHours = effectiveDurationId === "custom"
+    ? customHours
+    : (durationOptions.find(d => d.id === effectiveDurationId)?.hours ?? 1);
+  const generatedSlots = slotsEnabled
+    ? generateSlots(listing.slotStartTime!, listing.slotEndTime!, slotDurationHours)
+    : [];
+
   // Pre-compute extras data for reuse in both mobile and desktop panels
   const extrasData = (() => {
     const extras = (listing.linkedExtraChargeables && listing.linkedExtraChargeables.length > 0)
@@ -327,7 +358,7 @@ export default function ListingDetail() {
                     key={opt.id}
                     type="button"
                     disabled={!tripDate}
-                    onClick={() => setSelectedDurationId(opt.id)}
+                    onClick={() => { setSelectedDurationId(opt.id); setSelectedSlot(null); }}
                     className={`text-left p-3 rounded-xl border transition-all ${
                       isSelected
                         ? "border-primary bg-primary/5 shadow-sm shadow-primary/10"
@@ -349,12 +380,14 @@ export default function ListingDetail() {
               })}
             </div>
 
-            {/* 1-Hour slot picker */}
-            {effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0 && (
+            {/* Time Slot Picker — shown for all durations when slots are enabled */}
+            {slotsEnabled && effectiveDurationId && generatedSlots.length > 0 && (
               <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Select Start Slot</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Select Start Time ({slotDurationHours}h slot)
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {listing.hourlySlots.map((slot: string) => {
+                  {generatedSlots.map((slot) => {
                     const active = selectedSlot === slot;
                     return (
                       <button
@@ -551,7 +584,7 @@ export default function ListingDetail() {
       {/* CTA Buttons */}
       <div className="flex flex-col gap-3">
         {(() => {
-          const needsSlot = effectiveDurationId === "1h" && listing.hourlySlots && listing.hourlySlots.length > 0;
+          const needsSlot = !!slotsEnabled && generatedSlots.length > 0;
           const cartDisabled = !tripDate || (hasDurationPricing && selectedDurationId === null) || (needsSlot && !selectedSlot);
           return (
         <button
