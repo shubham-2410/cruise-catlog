@@ -1,6 +1,6 @@
 import { useCart, type CartExtra } from "@/context/CartContext";
 import { useLocation } from "wouter";
-import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users } from "lucide-react";
+import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users, Tag, TrendingUp } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
@@ -222,42 +222,63 @@ export default function CartPage() {
           }, 0);
           const savings = totalIndividual - cart.selectedPackage.price;
           return (
-            <div className="bg-accent/10 border border-accent/40 rounded-2xl overflow-hidden mb-4">
-              <div className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-foreground font-semibold uppercase tracking-wide mb-1">🎁 Package</p>
-                    <p className="font-semibold text-base leading-tight">{cart.selectedPackage.name}</p>
-                    {cart.selectedPackage.includedItems.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {cart.selectedPackage.includedItems.map((item, i) => {
-                          const matched = matchExtra(item);
-                          return (
-                            <span key={i} className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full">
-                              {item}
-                              {matched?.price && (
-                                <span className="text-[10px] font-bold text-primary/70">₹{Number(matched.price).toLocaleString("en-IN")}</span>
-                              )}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-primary">+{fmt(cart.selectedPackage.price)}</p>
-                    {savings > 0 && (
-                      <p className="text-[11px] text-muted-foreground line-through">{fmt(totalIndividual)}</p>
-                    )}
-                    <button onClick={() => selectPackage(null)} className="text-destructive hover:text-destructive/80 p-0.5 mt-1">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+            <div className="rounded-2xl overflow-hidden mb-4 border border-accent/30 shadow-md shadow-accent/5">
+              {/* Header strip */}
+              <div className="bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">🎁</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-accent-foreground/70">Selected Package</span>
+                </div>
+                <button onClick={() => selectPackage(null)} className="text-destructive/60 hover:text-destructive transition-colors p-1 rounded-lg hover:bg-destructive/10">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Name + price */}
+              <div className="bg-card px-4 pt-3 pb-3 flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-xl text-foreground leading-tight">{cart.selectedPackage.name}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">{cart.selectedPackage.includedItems.length} items bundled</p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-2xl font-extrabold text-primary leading-none">+{fmt(cart.selectedPackage.price)}</p>
+                  {savings > 0 && (
+                    <p className="text-xs text-muted-foreground line-through mt-0.5">{fmt(totalIndividual)}</p>
+                  )}
                 </div>
               </div>
+
+              {/* Items grid */}
+              {cart.selectedPackage.includedItems.length > 0 && (
+                <div className="bg-card px-4 pb-4">
+                  <div className="grid grid-cols-2 gap-2">
+                    {cart.selectedPackage.includedItems.map((item, i) => {
+                      const matched = matchExtra(item);
+                      const emoji = item.match(/^\p{Emoji}/u)?.[0] ?? null;
+                      const label = emoji ? item.replace(emoji, "").trim() : item;
+                      return (
+                        <div key={i} className="flex items-center gap-2.5 bg-secondary/50 rounded-xl px-3 py-2.5">
+                          {emoji
+                            ? <span className="text-xl leading-none flex-shrink-0">{emoji}</span>
+                            : <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0"><Tag className="w-3.5 h-3.5 text-primary" /></div>
+                          }
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-foreground leading-tight truncate">{label}</p>
+                            {matched?.price && (
+                              <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400">₹{Number(matched.price).toLocaleString("en-IN")}</p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Savings banner */}
               {savings > 0 && (
-                <div className="bg-green-600 dark:bg-green-700 px-4 py-2.5 flex items-center justify-center gap-2">
-                  <span className="text-base">🏷️</span>
+                <div className="bg-gradient-to-r from-green-600 to-green-500 dark:from-green-700 dark:to-green-600 px-4 py-3 flex items-center justify-center gap-2">
+                  <Tag className="w-4 h-4 text-white flex-shrink-0" />
                   <p className="text-sm font-bold text-white">You're saving {fmt(savings)} with this package!</p>
                 </div>
               )}
@@ -305,40 +326,44 @@ export default function CartPage() {
 
           if (!best) return null;
           return (
-            <div className="mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 overflow-hidden">
-              <div className="p-4">
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl flex-shrink-0">💡</span>
+            <div className="mb-4 rounded-2xl overflow-hidden border border-blue-200 dark:border-blue-800 shadow-sm">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-2.5 flex items-center gap-2">
+                <span className="text-sm">💡</span>
+                <p className="text-xs font-bold uppercase tracking-widest text-white/90">Package Recommendation</p>
+              </div>
+              {/* Body */}
+              <div className="bg-blue-50 dark:bg-blue-950/30 p-4">
+                <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
-                      Save with the <span className="underline">{best.pkg.name}</span> package!
+                    <p className="font-bold text-base text-blue-900 dark:text-blue-200 leading-tight">{best.pkg.name}</p>
+                    <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
+                      {best.matchCount} of your add-ons are already included
                     </p>
-                    <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
-                      {best.matchCount} of your add-ons are included. Switch to get everything bundled.
-                    </p>
-                    {best.saved > 0 && (
-                      <div className="mt-2 inline-flex items-center gap-1.5 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-xs font-bold">
-                        💰 You save {fmt(best.saved)} vs buying individually
-                      </div>
-                    )}
-                    <div className="flex gap-2 mt-2.5">
-                      <button
-                        onClick={() => {
-                          selectPackage({ id: best.pkg.id, name: best.pkg.name, price: Number(best.pkg.price), includedItems: best.pkg.includedItems ?? [] });
-                          updateCart({ selectedExtras: [] });
-                        }}
-                        className="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                      >
-                        🎁 Switch to Package — {fmt(Number(best.pkg.price))}
-                      </button>
-                      <button
-                        onClick={() => setDismissedPkgId(best.pkg.id)}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:opacity-70 underline"
-                      >
-                        No thanks
-                      </button>
-                    </div>
                   </div>
+                  <p className="text-lg font-extrabold text-blue-700 dark:text-blue-300 flex-shrink-0">{fmt(Number(best.pkg.price))}</p>
+                </div>
+                {best.saved > 0 && (
+                  <div className="mb-3 inline-flex items-center gap-1.5 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <Tag className="w-3 h-3" /> Save {fmt(best.saved)} vs buying individually
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      selectPackage({ id: best.pkg.id, name: best.pkg.name, price: Number(best.pkg.price), includedItems: best.pkg.includedItems ?? [] });
+                      updateCart({ selectedExtras: [] });
+                    }}
+                    className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors"
+                  >
+                    🎁 Switch to Package
+                  </button>
+                  <button
+                    onClick={() => setDismissedPkgId(best.pkg.id)}
+                    className="px-4 py-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-sm font-medium hover:opacity-70 transition-opacity"
+                  >
+                    No thanks
+                  </button>
                 </div>
               </div>
             </div>
@@ -366,35 +391,44 @@ export default function CartPage() {
           );
 
           return (
-            <div className="mb-4 rounded-2xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 overflow-hidden">
-              <div className="p-4">
-                <div className="flex items-start gap-3">
-                  <span className="text-xl flex-shrink-0">⬆️</span>
+            <div className="mb-4 rounded-2xl overflow-hidden border border-violet-200 dark:border-violet-800 shadow-sm">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-violet-500 to-violet-600 px-4 py-2.5 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-white flex-shrink-0" />
+                <p className="text-xs font-bold uppercase tracking-widest text-white/90">Upgrade Available</p>
+              </div>
+              {/* Body */}
+              <div className="bg-violet-50 dark:bg-violet-950/30 p-4">
+                <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-violet-800 dark:text-violet-300">
-                      Level up to <span className="underline">{nextPkg.name}</span>!
+                    <p className="font-bold text-base text-violet-900 dark:text-violet-200 leading-tight">{nextPkg.name}</p>
+                    <p className="text-xs text-violet-600 dark:text-violet-400 mt-0.5">
+                      {extraItems.length > 0 ? `+${extraItems.length} more item${extraItems.length > 1 ? "s" : ""} included` : "More items included"}
                     </p>
-                    <p className="text-xs text-violet-700 dark:text-violet-400 mt-0.5">
-                      Get {extraItems.length > 0 ? `${extraItems.length} more item${extraItems.length > 1 ? "s" : ""}` : "everything more"} for just <span className="font-bold">{fmt(upgradeCost)} extra</span>.
-                    </p>
-                    {extraItems.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-1.5">
-                        {extraItems.slice(0, 4).map((item, i) => (
-                          <span key={i} className="text-[11px] px-2 py-0.5 bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 rounded-full font-medium">{item}</span>
-                        ))}
-                        {extraItems.length > 4 && (
-                          <span className="text-[11px] px-2 py-0.5 bg-violet-100 dark:bg-violet-900/40 text-violet-500 rounded-full">+{extraItems.length - 4} more</span>
-                        )}
-                      </div>
-                    )}
-                    <button
-                      onClick={() => selectPackage({ id: nextPkg.id, name: nextPkg.name, price: Number(nextPkg.price), includedItems: nextPkg.includedItems ?? [] })}
-                      className="mt-2.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 transition-colors"
-                    >
-                      ⬆️ Upgrade — {fmt(Number(nextPkg.price))}
-                    </button>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-lg font-extrabold text-violet-700 dark:text-violet-300">{fmt(Number(nextPkg.price))}</p>
+                    <p className="text-[11px] text-violet-500 dark:text-violet-400">+{fmt(upgradeCost)} extra</p>
                   </div>
                 </div>
+                {extraItems.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {extraItems.slice(0, 5).map((item, i) => (
+                      <span key={i} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 rounded-full border border-violet-200 dark:border-violet-700">
+                        {item}
+                      </span>
+                    ))}
+                    {extraItems.length > 5 && (
+                      <span className="text-[11px] px-2 py-1 text-violet-500 dark:text-violet-400">+{extraItems.length - 5} more</span>
+                    )}
+                  </div>
+                )}
+                <button
+                  onClick={() => selectPackage({ id: nextPkg.id, name: nextPkg.name, price: Number(nextPkg.price), includedItems: nextPkg.includedItems ?? [] })}
+                  className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                >
+                  <TrendingUp className="w-4 h-4" /> Upgrade to {nextPkg.name} — {fmt(Number(nextPkg.price))}
+                </button>
               </div>
             </div>
           );
