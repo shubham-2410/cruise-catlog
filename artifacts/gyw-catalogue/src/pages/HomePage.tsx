@@ -50,20 +50,19 @@ export default function HomePage() {
 
         {/* Mobile phone numbers — top-left of banner, same row as share button */}
         {(phones.phone1 || phones.phone2) && (
-          <div className="sm:hidden absolute top-3 left-3 z-20 flex items-center gap-2">
-            <Phone className="w-4 h-4 text-white shrink-0" />
-            <div className="flex flex-col leading-tight">
-              {phones.phone1 && (
-                <a href={`tel:${phones.phone1}`} className="font-bold text-xs text-white hover:text-white/80 transition-colors">
-                  {phones.phone1}
-                </a>
-              )}
-              {phones.phone2 && (
-                <a href={`tel:${phones.phone2}`} className="font-bold text-xs text-white hover:text-white/80 transition-colors">
-                  {phones.phone2}
-                </a>
-              )}
-            </div>
+          <div className="sm:hidden absolute top-3 left-3 z-20 flex items-center gap-3">
+            <Phone className="w-5 h-5 text-white shrink-0" />
+            {phones.phone1 && (
+              <a href={`tel:${phones.phone1}`} className="font-bold text-sm text-white hover:text-white/80 transition-colors">
+                {phones.phone1}
+              </a>
+            )}
+            {phones.phone1 && phones.phone2 && <span className="text-white/60 text-sm">·</span>}
+            {phones.phone2 && (
+              <a href={`tel:${phones.phone2}`} className="font-bold text-sm text-white hover:text-white/80 transition-colors">
+                {phones.phone2}
+              </a>
+            )}
           </div>
         )}
         <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60"></div>
