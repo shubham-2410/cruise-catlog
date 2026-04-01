@@ -828,6 +828,25 @@ export default function ListingDetail() {
                   Special Offer
                 </div>
               )}
+              {/* Price overlay — bottom right of hero image */}
+              {(() => {
+                const sp = Number(listing.sailingPrice ?? 0);
+                const ap = Number(listing.anchoragePrice ?? 0);
+                const isHourly = listing.hourlyEnabled && sp > 0;
+                const hasSailing = sp > 0;
+                const min2hPrice = ap > 0 ? Math.min(sp + ap, sp * 2) : sp * 2;
+                const displayPrice = hasSailing ? min2hPrice : listing.sellingPrice;
+                const unit = isHourly ? "/hr" : "/2hrs";
+                return (
+                  <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-md text-white rounded-2xl px-4 py-2 shadow-lg">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider opacity-75 leading-none mb-0.5">Starting from</p>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-xl font-bold">{formatPrice(displayPrice)}</span>
+                      <span className="text-xs opacity-75 font-medium">{unit}</span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Thumbnails */}
@@ -841,6 +860,25 @@ export default function ListingDetail() {
                 ))}
               </div>
             )}
+
+            {/* Yacht name + capacity — above description */}
+            <div className="bg-card rounded-2xl border border-border px-5 py-4 flex items-center justify-between gap-3">
+              <div>
+                <h1 className="font-display text-2xl font-bold text-foreground leading-tight">{listing.name}</h1>
+                {listing.guestCapacity != null && (
+                  <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
+                    <Users className="w-4 h-4 text-primary shrink-0" />
+                    <span>Up to {listing.guestCapacity} guests</span>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => { if (navigator.share) { navigator.share({ title: listing.name, url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); } }}
+                className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+            </div>
 
             {/* Description */}
             {listing.description && (
