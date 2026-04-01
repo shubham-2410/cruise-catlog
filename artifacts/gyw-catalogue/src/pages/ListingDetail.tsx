@@ -131,6 +131,9 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
   const pausedRef = useRef(false);
   const posRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragStartPos = useRef(0);
 
   const cards = similar.length > 0 ? [...similar, ...similar] : [];
 
@@ -141,10 +144,11 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
     const speed = 0.5;
 
     function tick() {
-      if (!pausedRef.current && track) {
+      if (!pausedRef.current && !isDragging.current && track) {
         posRef.current += speed;
         const half = track.scrollWidth / 2;
         if (posRef.current >= half) posRef.current = 0;
+        if (posRef.current < 0) posRef.current = half - 1;
         track.style.transform = `translateX(-${posRef.current}px)`;
       }
       rafRef.current = requestAnimationFrame(tick);
@@ -153,6 +157,28 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
     rafRef.current = requestAnimationFrame(tick);
     return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
   }, [cards.length]);
+
+  const onDragStart = (clientX: number) => {
+    isDragging.current = true;
+    dragStartX.current = clientX;
+    dragStartPos.current = posRef.current;
+  };
+
+  const onDragMove = (clientX: number) => {
+    if (!isDragging.current || !trackRef.current) return;
+    const delta = dragStartX.current - clientX;
+    const track = trackRef.current;
+    const half = track.scrollWidth / 2;
+    let next = dragStartPos.current + delta;
+    if (next < 0) next = 0;
+    if (next >= half) next = half - 1;
+    posRef.current = next;
+    track.style.transform = `translateX(-${posRef.current}px)`;
+  };
+
+  const onDragEnd = () => {
+    isDragging.current = false;
+  };
 
   return (
     <div className="py-12 overflow-hidden">
@@ -163,11 +189,15 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
         </Link>
       </div>
       <div
-        className="relative w-full overflow-hidden"
+        className="relative w-full overflow-hidden cursor-grab active:cursor-grabbing select-none"
         onMouseEnter={() => { pausedRef.current = true; }}
-        onMouseLeave={() => { pausedRef.current = false; }}
-        onTouchStart={() => { pausedRef.current = true; }}
-        onTouchEnd={() => { pausedRef.current = false; }}
+        onMouseLeave={() => { pausedRef.current = false; isDragging.current = false; }}
+        onMouseDown={e => onDragStart(e.clientX)}
+        onMouseMove={e => { if (isDragging.current) { e.preventDefault(); onDragMove(e.clientX); } }}
+        onMouseUp={onDragEnd}
+        onTouchStart={e => onDragStart(e.touches[0].clientX)}
+        onTouchMove={e => onDragMove(e.touches[0].clientX)}
+        onTouchEnd={onDragEnd}
       >
         <div ref={trackRef} className="flex gap-4 w-max will-change-transform">
           {cards.map((s, i) => {
