@@ -607,45 +607,66 @@ export default function ListingDetail() {
               </p>
             </div>
             {showToggle && (
-              <div className="flex rounded-xl border border-border overflow-hidden text-sm font-semibold w-full">
+              <div className="flex rounded-xl bg-secondary p-1 gap-1 text-sm font-semibold w-full">
                 <button type="button" onClick={() => { setExtrasMode("addons"); setSelectedPackage(null); }}
-                  className={`flex-1 py-2 transition-colors ${extrasMode === "addons" ? "bg-amber-500 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                  🛒 Individual Add-ons {selectedExtras.length > 0 && extrasMode === "addons" && <span className="ml-1 text-xs">({selectedExtras.length})</span>}
+                  className={`flex-1 py-2 px-3 rounded-lg transition-all ${extrasMode === "addons" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  Add-ons {selectedExtras.length > 0 && extrasMode === "addons" && <span className="ml-1 text-xs font-bold text-primary">({selectedExtras.length})</span>}
                 </button>
                 <button type="button" onClick={() => { setExtrasMode("package"); setSelectedExtras([]); }}
-                  className={`flex-1 py-2 transition-colors ${extrasMode === "package" ? "bg-accent text-accent-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                  🎁 Package Deal {selectedPackage && extrasMode === "package" && <span className="ml-1 text-xs">✓</span>}
+                  className={`flex-1 py-2 px-3 rounded-lg transition-all ${extrasMode === "package" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  Packages {selectedPackage && extrasMode === "package" && <span className="ml-1 text-xs font-bold text-primary">✓</span>}
                 </button>
               </div>
             )}
             {(extrasMode === "addons" || !hasPackages) && hasExtras && (
-              <ul className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-60 overflow-y-auto pr-0.5">
                 {extras.map((item) => {
                   const checked = selectedExtras.includes(item.name);
                   return (
-                    <li key={item.id}>
-                      <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-xl border transition-all ${checked ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/30' : 'border-border bg-secondary hover:border-amber-300'}`}>
-                        <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-1 transition-colors ${checked ? 'bg-amber-500 border-amber-500' : 'border-muted-foreground/30 bg-background'}`}>
-                          {checked && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                        </div>
-                        <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            {item.icon && <span className="text-base leading-none">{item.icon}</span>}
-                            <span className="text-sm font-semibold">{item.name}</span>
-                            {item.price && (
-                              <span className="ml-auto text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                +₹{item.price}
-                              </span>
-                            )}
-                          </div>
-                          {item.description && <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{item.description}</p>}
-                        </div>
-                      </label>
-                    </li>
+                    <label key={item.id} className={`flex items-center gap-3 cursor-pointer p-3.5 rounded-2xl border-2 transition-all duration-150 ${
+                      checked
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border bg-card hover:border-primary/40 hover:bg-secondary/60"
+                    }`}>
+                      {/* Checkbox */}
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-150 ${
+                        checked ? "bg-primary border-primary" : "border-muted-foreground/30 bg-background"
+                      }`}>
+                        {checked && (
+                          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                            <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        )}
+                      </div>
+                      <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleExtra(item.name)} />
+
+                      {/* Icon */}
+                      {item.icon && (
+                        <span className={`text-xl leading-none flex-shrink-0 transition-transform duration-150 ${checked ? "scale-110" : ""}`}>
+                          {item.icon}
+                        </span>
+                      )}
+
+                      {/* Text */}
+                      <div className="flex-1 min-w-0">
+                        <span className={`text-sm font-semibold leading-tight ${checked ? "text-primary" : "text-foreground"}`}>
+                          {item.name}
+                        </span>
+                        {item.description && (
+                          <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 line-clamp-1">{item.description}</p>
+                        )}
+                      </div>
+
+                      {/* Price */}
+                      {item.price && (
+                        <span className={`text-sm font-bold flex-shrink-0 transition-colors ${checked ? "text-primary" : "text-foreground/70"}`}>
+                          +₹{Number(item.price).toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </label>
                   );
                 })}
-              </ul>
+              </div>
             )}
             {(extrasMode === "package" || !hasExtras) && hasPackages && (
               <div className="space-y-3">
