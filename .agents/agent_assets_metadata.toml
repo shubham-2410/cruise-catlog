@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "CCALBm9czc93OZl_Tt3za"
+uri = "file://backups/db_backup_20260401_183730.sql.gz"
+type = "unspecified"
+title = "Database Backup — 1 Apr 2026"
