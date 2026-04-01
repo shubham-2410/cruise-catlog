@@ -40,6 +40,16 @@ export default function MyBookingsPage() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
 
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (editingId !== null) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [editingId]);
+
   // Once authenticated, go to ready — but if booking was made with a different email, force re-auth
   useEffect(() => {
     if (!authLoading && token && user) {
