@@ -7,8 +7,6 @@ import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
-import { DayPicker } from "react-day-picker";
-import "react-day-picker/style.css";
 
 type SimilarListing = {
   id: number;
@@ -19,6 +17,91 @@ type SimilarListing = {
   photos?: string[] | null;
   galleryUrls?: string[] | null;
 };
+
+const DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function MiniCalendar({ value, onChange, onClose }: { value: string; onChange: (v: string) => void; onClose: () => void }) {
+  const todayD = new Date(); todayD.setHours(0, 0, 0, 0);
+  const selected = value ? new Date(value + "T00:00:00") : null;
+
+  const [viewYear, setViewYear] = useState(selected ? selected.getFullYear() : todayD.getFullYear());
+  const [viewMonth, setViewMonth] = useState(selected ? selected.getMonth() : todayD.getMonth());
+
+  function prevMonth() { if (viewMonth === 0) { setViewMonth(11); setViewYear(y => y - 1); } else setViewMonth(m => m - 1); }
+  function nextMonth() { if (viewMonth === 11) { setViewMonth(0); setViewYear(y => y + 1); } else setViewMonth(m => m + 1); }
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(firstDay).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  function pick(day: number) {
+    const m = String(viewMonth + 1).padStart(2, "0");
+    const d = String(day).padStart(2, "0");
+    onChange(`${viewYear}-${m}-${d}`);
+    onClose();
+  }
+
+  function isPast(day: number) {
+    const d = new Date(viewYear, viewMonth, day); d.setHours(0, 0, 0, 0);
+    return d < todayD;
+  }
+  function isToday(day: number) {
+    return viewYear === todayD.getFullYear() && viewMonth === todayD.getMonth() && day === todayD.getDate();
+  }
+  function isSelected(day: number) {
+    return !!selected && viewYear === selected.getFullYear() && viewMonth === selected.getMonth() && day === selected.getDate();
+  }
+
+  return (
+    <div className="p-4 select-none">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-3">
+        <button type="button" onClick={prevMonth} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors text-foreground">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <span className="font-semibold text-sm text-foreground">{MONTHS[viewMonth]} {viewYear}</span>
+        <button type="button" onClick={nextMonth} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors text-foreground">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+
+      {/* Day headers */}
+      <div className="grid grid-cols-7 mb-1">
+        {DAYS.map(d => (
+          <div key={d} className="text-center text-xs font-medium text-muted-foreground py-1">{d}</div>
+        ))}
+      </div>
+
+      {/* Day grid */}
+      <div className="grid grid-cols-7 gap-y-0.5">
+        {cells.map((day, i) => {
+          if (!day) return <div key={i} />;
+          const past = isPast(day);
+          const today = isToday(day);
+          const sel = isSelected(day);
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={past}
+              onClick={() => pick(day)}
+              className={[
+                "w-full aspect-square rounded-lg text-sm font-medium transition-colors flex items-center justify-center",
+                past ? "text-muted-foreground/40 cursor-not-allowed" : "hover:bg-secondary cursor-pointer",
+                sel ? "!bg-primary !text-primary-foreground hover:!bg-primary/90" : "",
+                today && !sel ? "ring-1 ring-primary text-primary font-bold" : "",
+              ].filter(Boolean).join(" ")}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function generateSlots(startTime: string, endTime: string, durationHours: number): string[] {
   if (!startTime || !endTime) return [];
@@ -390,39 +473,10 @@ export default function ListingDetail() {
                   transition={{ duration: 0.15 }}
                   className="absolute left-0 right-0 z-50 mt-2 rounded-2xl border border-border bg-card shadow-xl overflow-hidden"
                 >
-                  <DayPicker
-                    mode="single"
-                    selected={tripDate ? new Date(tripDate + "T00:00:00") : undefined}
-                    onSelect={(date) => {
-                      if (date) {
-                        const y = date.getFullYear();
-                        const m = String(date.getMonth() + 1).padStart(2, "0");
-                        const d = String(date.getDate()).padStart(2, "0");
-                        setTripDate(`${y}-${m}-${d}`);
-                      }
-                      setShowCalendar(false);
-                    }}
-                    disabled={{ before: new Date() }}
-                    styles={{
-                      root: { width: "100%", fontFamily: "inherit" },
-                      month_grid: { width: "100%" },
-                    }}
-                    classNames={{
-                      root: "rdp-custom p-3",
-                      month_caption: "flex justify-center items-center pb-2 font-semibold text-sm",
-                      nav: "flex gap-1",
-                      button_previous: "p-1.5 rounded-lg hover:bg-secondary transition-colors",
-                      button_next: "p-1.5 rounded-lg hover:bg-secondary transition-colors",
-                      weekdays: "grid grid-cols-7 text-center",
-                      weekday: "text-xs text-muted-foreground font-medium py-1",
-                      weeks: "space-y-0.5",
-                      week: "grid grid-cols-7",
-                      day: "text-center",
-                      day_button: "w-full aspect-square rounded-lg text-sm hover:bg-secondary transition-colors mx-auto flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed",
-                      selected: "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary",
-                      today: "[&>button]:font-bold [&>button]:ring-1 [&>button]:ring-primary",
-                      outside: "opacity-40",
-                    }}
+                  <MiniCalendar
+                    value={tripDate}
+                    onChange={setTripDate}
+                    onClose={() => setShowCalendar(false)}
                   />
                 </motion.div>
               )}
