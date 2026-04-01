@@ -607,13 +607,19 @@ export default function ListingDetail() {
               </p>
             </div>
             {showToggle && (
-              <div className="flex rounded-xl bg-secondary p-1 gap-1 text-sm font-semibold w-full">
+              <div className="flex rounded-xl bg-secondary p-1 gap-1 text-sm font-semibold w-full relative">
+                {/* Sliding pill */}
+                {extrasMode === "addons" ? (
+                  <motion.div layoutId="extras-pill" className="absolute inset-y-1 left-1 w-[calc(50%-4px)] bg-card rounded-lg shadow-sm" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
+                ) : (
+                  <motion.div layoutId="extras-pill" className="absolute inset-y-1 right-1 w-[calc(50%-4px)] bg-card rounded-lg shadow-sm" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
+                )}
                 <button type="button" onClick={() => { setExtrasMode("addons"); setSelectedPackage(null); }}
-                  className={`flex-1 py-2 px-3 rounded-lg transition-all ${extrasMode === "addons" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  className={`flex-1 py-2 px-3 rounded-lg z-10 relative transition-colors duration-150 ${extrasMode === "addons" ? "text-foreground" : "text-muted-foreground"}`}>
                   Add-ons {selectedExtras.length > 0 && extrasMode === "addons" && <span className="ml-1 text-xs font-bold text-primary">({selectedExtras.length})</span>}
                 </button>
                 <button type="button" onClick={() => { setExtrasMode("package"); setSelectedExtras([]); }}
-                  className={`flex-1 py-2 px-3 rounded-lg transition-all ${extrasMode === "package" ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  className={`flex-1 py-2 px-3 rounded-lg z-10 relative transition-colors duration-150 ${extrasMode === "package" ? "text-foreground" : "text-muted-foreground"}`}>
                   Packages {selectedPackage && extrasMode === "package" && <span className="ml-1 text-xs font-bold text-primary">✓</span>}
                 </button>
               </div>
