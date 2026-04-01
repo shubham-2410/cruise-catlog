@@ -861,44 +861,44 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Yacht name + capacity — above description */}
-            <div className="bg-card rounded-2xl border border-border px-5 py-4 flex items-center justify-between gap-3">
-              <div>
-                <h1 className="font-display text-2xl font-bold text-foreground leading-tight">{listing.name}</h1>
-                {listing.guestCapacity != null && (
-                  <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
-                    <Users className="w-4 h-4 text-primary shrink-0" />
-                    <span>Up to {listing.guestCapacity} guests</span>
-                  </div>
-                )}
-              </div>
-              <button
-                onClick={() => { if (navigator.share) { navigator.share({ title: listing.name, url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); } }}
-                className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
-              >
-                <Share2 className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Description */}
-            {listing.description && (
-              <div className="bg-card rounded-2xl border border-border p-5">
-                <div className={`text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed ${!descExpanded ? "line-clamp-4" : ""}`}>
-                  {listing.description}
+            {/* Yacht name + capacity + description — single card */}
+            <div className="bg-card rounded-2xl border border-border px-5 py-4">
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div>
+                  <h1 className="font-display text-2xl font-bold text-foreground leading-tight">{listing.name}</h1>
+                  {listing.guestCapacity != null && (
+                    <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
+                      <Users className="w-4 h-4 text-primary shrink-0" />
+                      <span>Up to {listing.guestCapacity} guests</span>
+                    </div>
+                  )}
                 </div>
-                {listing.description.length > 180 && (
-                  <button
-                    onClick={() => setDescExpanded(v => !v)}
-                    className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                  >
-                    {descExpanded
-                      ? <><ChevronUp className="w-4 h-4" /> Read less</>
-                      : <><ChevronDown className="w-4 h-4" /> Read more</>
-                    }
-                  </button>
-                )}
+                <button
+                  onClick={() => { if (navigator.share) { navigator.share({ title: listing.name, url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); } }}
+                  className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
               </div>
-            )}
+              {listing.description && (
+                <>
+                  <div className={`text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed ${!descExpanded ? "line-clamp-4" : ""}`}>
+                    {listing.description}
+                  </div>
+                  {listing.description.length > 180 && (
+                    <button
+                      onClick={() => setDescExpanded(v => !v)}
+                      className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                    >
+                      {descExpanded
+                        ? <><ChevronUp className="w-4 h-4" /> Read less</>
+                        : <><ChevronDown className="w-4 h-4" /> Read more</>
+                      }
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
 
             {/* Inclusions — inline outline chips */}
             {listing.inclusions && listing.inclusions.length > 0 && (
