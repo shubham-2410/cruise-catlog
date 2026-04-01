@@ -384,7 +384,7 @@ export default function ListingDetail() {
 
         {/* Trip Date */}
         <div className="space-y-1.5">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Create Bookings</h3>
           <div className="relative">
             {/* Transparent backdrop — closes calendar on outside tap/click */}
             {showCalendar && (
