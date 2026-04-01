@@ -841,11 +841,6 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Mobile booking panel — hidden on md+ */}
-            <div className="md:hidden bg-card rounded-2xl border border-border p-5">
-              <BookingPanel />
-            </div>
-
             {/* Description */}
             {listing.description && (
               <div className="bg-card rounded-2xl border border-border p-5">
@@ -854,20 +849,25 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Inclusions */}
+            {/* Inclusions — inline chips */}
             {listing.inclusions && listing.inclusions.length > 0 && (
               <div className="rounded-2xl border border-green-100 bg-green-50 dark:bg-green-950/20 dark:border-green-900/40 p-5">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-3">What's Included</h3>
-                <ul className="space-y-2">
+                <div className="flex flex-wrap gap-2">
                   {listing.inclusions.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-green-900 dark:text-green-300">
-                      <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                      <span>{item}</span>
-                    </li>
+                    <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 text-sm text-green-900 dark:text-green-300 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                      {item}
+                    </span>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
+
+            {/* Mobile booking panel — hidden on md+ */}
+            <div className="md:hidden bg-card rounded-2xl border border-border p-5">
+              <BookingPanel />
+            </div>
 
               {/* Social & Media Links */}
               {(listing.videoUrl || listing.reelUrls?.length || listing.instagramUrl || listing.youtubeUrl) && (
