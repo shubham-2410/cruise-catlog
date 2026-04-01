@@ -39,6 +39,7 @@ export default function MyBookingsPage() {
   const [editSlotsLoading, setEditSlotsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
+  const [savedBanner, setSavedBanner] = useState("");
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -219,8 +220,9 @@ export default function MyBookingsPage() {
       const data = await r.json();
       if (!r.ok) { setSaveMsg(data.error || "Failed to save"); setSaving(false); return; }
       setBookings(bs => bs.map(b => b.id === editingId ? data : b));
-      setSaveMsg("Saved!");
-      setTimeout(() => { setEditingId(null); setSaveMsg(""); }, 1000);
+      setEditingId(null);
+      setSavedBanner("Booking updated successfully!");
+      setTimeout(() => setSavedBanner(""), 4000);
     } catch { setSaveMsg("Network error"); }
     setSaving(false);
   };
@@ -250,6 +252,12 @@ export default function MyBookingsPage() {
 
         <div className="mb-6">
           <h1 className="text-2xl font-display font-bold">My Bookings</h1>
+          {savedBanner && (
+            <div className="mt-3 flex items-center gap-2 px-4 py-3 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400 text-sm font-medium">
+              <Check className="w-4 h-4 flex-shrink-0" />
+              {savedBanner}
+            </div>
+          )}
         </div>
 
         {/* ── Post-booking success banner ── */}
@@ -530,7 +538,7 @@ export default function MyBookingsPage() {
               />
             </div>
 
-            {saveMsg && <p className={`text-sm text-center ${saveMsg === "Saved!" ? "text-green-600" : "text-destructive"}`}>{saveMsg}</p>}
+            {saveMsg && <p className="text-sm text-center text-destructive">{saveMsg}</p>}
 
             <button onClick={saveEdit} disabled={saving}
               className="w-full h-11 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50">
