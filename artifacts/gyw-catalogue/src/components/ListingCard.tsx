@@ -8,9 +8,10 @@ import { downloadListingPDF } from "@/lib/downloadPDF";
 
 interface ListingCardProps {
   listing: Listing;
+  bookingWhatsapp?: string;
 }
 
-export function ListingCard({ listing }: ListingCardProps) {
+export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [, navigate] = useLocation();
@@ -170,7 +171,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             View Details
           </Link>
           <a
-            href={getWhatsAppLink(listing.whatsappNumber, `Looking to book - ${listing.name}`)}
+            href={getWhatsAppLink(bookingWhatsapp || listing.whatsappNumber, `Looking to book - ${listing.name}`)}
             target="_blank"
             rel="noreferrer"
             onClick={stopBubble}

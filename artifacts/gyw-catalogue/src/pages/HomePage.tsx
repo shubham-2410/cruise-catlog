@@ -12,6 +12,7 @@ export default function HomePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [copied, setCopied] = useState(false);
   const [phones, setPhones] = useState<{ phone1?: string; phone2?: string }>({});
+  const [inquiryWhatsapp, setInquiryWhatsapp] = useState("");
   const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
 
   async function handleCopy() {
@@ -23,7 +24,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetch("/api/seo-settings").then(r => r.json()).then(setSeoSettings).catch(() => {});
-    fetch("/api/payment-settings").then(r => r.json()).then(d => setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" })).catch(() => {});
+    fetch("/api/payment-settings").then(r => r.json()).then(d => { setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" }); setInquiryWhatsapp(d.inquiryWhatsapp || ""); }).catch(() => {});
   }, []);
 
   useSEO({
@@ -137,7 +138,7 @@ export default function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
                 >
-                  <ListingCard listing={listing} />
+                  <ListingCard listing={listing} bookingWhatsapp={inquiryWhatsapp} />
                 </motion.div>
               ))}
             </div>
