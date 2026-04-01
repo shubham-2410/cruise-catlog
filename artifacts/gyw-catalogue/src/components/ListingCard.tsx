@@ -128,7 +128,7 @@ export function ListingCard({ listing }: ListingCardProps) {
           return (
             <div className="mt-auto pt-4 flex items-end justify-between">
               <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">
+                <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-1">
                   Starting from
                 </p>
                 {listing.guestCapacity != null && (
