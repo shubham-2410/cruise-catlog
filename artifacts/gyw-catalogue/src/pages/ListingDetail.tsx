@@ -727,7 +727,8 @@ export default function ListingDetail() {
           className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold transition-all ${cartDisabled ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90"}`}
         >
           <ShoppingCart className="w-5 h-5" />
-          {selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}
+          <span className="md:hidden">{selectedExtras.length > 0 ? `Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Cart"}</span>
+          <span className="hidden md:inline">{selectedExtras.length > 0 ? `Add to Cart · ${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''}` : "Add to Cart"}</span>
           <span className="ml-2 font-extrabold">({formatPrice(grandTotal)})</span>
         </button>
           );
