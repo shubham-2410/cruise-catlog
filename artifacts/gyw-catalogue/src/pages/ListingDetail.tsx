@@ -1,7 +1,7 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves, CalendarDays, X } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
@@ -241,6 +241,7 @@ export default function ListingDetail() {
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
@@ -844,19 +845,33 @@ export default function ListingDetail() {
             {/* Description */}
             {listing.description && (
               <div className="bg-card rounded-2xl border border-border p-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-foreground mb-3">About This Yacht</h3>
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">{listing.description}</p>
+                <div className={`text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed ${!descExpanded ? "line-clamp-4" : ""}`}>
+                  {listing.description}
+                </div>
+                {listing.description.length > 180 && (
+                  <button
+                    onClick={() => setDescExpanded(v => !v)}
+                    className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  >
+                    {descExpanded
+                      ? <><ChevronUp className="w-4 h-4" /> Read less</>
+                      : <><ChevronDown className="w-4 h-4" /> Read more</>
+                    }
+                  </button>
+                )}
               </div>
             )}
 
-            {/* Inclusions — inline chips */}
+            {/* Inclusions — inline outline chips */}
             {listing.inclusions && listing.inclusions.length > 0 && (
-              <div className="rounded-2xl border border-green-100 bg-green-50 dark:bg-green-950/20 dark:border-green-900/40 p-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-green-700 dark:text-green-400 mb-3">What's Included</h3>
+              <div className="bg-card rounded-2xl border border-border p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">What's Included</h3>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {listing.inclusions.map((item, i) => (
-                    <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 text-sm text-green-900 dark:text-green-300 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                    <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background border border-border text-sm text-foreground font-medium">
                       {item}
                     </span>
                   ))}
