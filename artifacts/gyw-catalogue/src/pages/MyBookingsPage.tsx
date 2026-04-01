@@ -468,7 +468,7 @@ export default function MyBookingsPage() {
       {/* Edit Modal */}
       {editingId !== null && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl w-full max-w-sm p-5 space-y-4">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-sm p-5 space-y-4 overflow-hidden">
             <div className="flex items-center justify-between">
               <h3 className="font-bold">Modify Booking</h3>
               <button onClick={() => setEditingId(null)}><X className="w-4 h-4 text-muted-foreground" /></button>
@@ -481,7 +481,7 @@ export default function MyBookingsPage() {
                 value={editForm.bookingDate}
                 min={new Date().toISOString().split("T")[0]}
                 onChange={e => setEditForm((p: any) => ({ ...p, bookingDate: e.target.value }))}
-                className="w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                className="w-full max-w-full h-11 px-4 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none box-border"
               />
             </div>
             <div>
