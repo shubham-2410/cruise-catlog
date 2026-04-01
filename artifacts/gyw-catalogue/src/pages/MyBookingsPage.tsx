@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ChevronLeft, CheckCircle2, Loader2, LogOut, Edit2, X, CalendarDays, Users, FileText, Clock, Ban, Check } from "lucide-react";
+import { ChevronLeft, CheckCircle2, Loader2, Edit2, X, CalendarDays, Users, FileText, Clock, Ban, Check } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { useUserAuth, UserProfile } from "@/hooks/use-user-auth";
 import { useSEO } from "@/hooks/use-seo";
@@ -238,13 +238,8 @@ export default function MyBookingsPage() {
           <ChevronLeft className="w-4 h-4" /> Back to Fleet
         </button>
 
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6">
           <h1 className="text-2xl font-display font-bold">My Bookings</h1>
-          {user && (
-            <button onClick={logout} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors">
-              <LogOut className="w-3.5 h-3.5" /> Sign out
-            </button>
-          )}
         </div>
 
         {/* ── Post-booking success banner ── */}
