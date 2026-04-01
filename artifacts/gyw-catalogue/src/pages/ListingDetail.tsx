@@ -625,7 +625,7 @@ export default function ListingDetail() {
               </div>
             )}
             {(extrasMode === "addons" || !hasPackages) && hasExtras && (
-              <div className="space-y-2 max-h-60 overflow-y-auto pr-0.5">
+              <div className="space-y-2">
                 {extras.map((item) => {
                   const checked = selectedExtras.includes(item.name);
                   return (
