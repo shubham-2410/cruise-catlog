@@ -1,12 +1,14 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, Clock, Anchor, Waves, CalendarDays, X } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
+import { DayPicker } from "react-day-picker";
+import "react-day-picker/style.css";
 
 type SimilarListing = {
   id: number;
@@ -155,6 +157,8 @@ export default function ListingDetail() {
   const [tripDate, setTripDate] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
@@ -162,6 +166,18 @@ export default function ListingDetail() {
     }).catch(() => {});
     fetch("/api/payment-settings").then(r => r.json()).then(d => setPaySettings(d)).catch(() => {});
   }, []);
+
+  // Close calendar on outside click
+  useEffect(() => {
+    if (!showCalendar) return;
+    function onOutside(e: MouseEvent) {
+      if (calendarRef.current && !calendarRef.current.contains(e.target as Node)) {
+        setShowCalendar(false);
+      }
+    }
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [showCalendar]);
 
   // Auto-select first duration when trip date is picked; reset when cleared
   useEffect(() => {
@@ -340,22 +356,77 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <div className={`relative w-full rounded-xl border bg-background transition-colors ${!tripDate ? "border-amber-400/60" : "border-border"}`}>
-            {/* Visible label */}
-            <div className={`flex items-center gap-2 px-4 py-3 text-sm pointer-events-none select-none ${!tripDate ? "text-muted-foreground" : "text-foreground"}`}>
-              <span>📅</span>
-              {tripDate
-                ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-                : "Select your trip date"}
-            </div>
-            {/* Transparent native date input overlaid on top — clicking anywhere opens the picker */}
-            <input
-              ref={dateInputRef}
-              type="date"
-              value={tripDate}
-              onChange={e => { if (e.target.value) setTripDate(e.target.value); }}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            />
+          <div ref={calendarRef} className="relative">
+            {/* Trigger button */}
+            <button
+              type="button"
+              onClick={() => setShowCalendar(v => !v)}
+              className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-xl border bg-background text-sm transition-colors text-left ${!tripDate ? "border-amber-400/60 text-muted-foreground" : "border-border text-foreground"}`}
+            >
+              <CalendarDays className="w-4 h-4 shrink-0 text-primary" />
+              <span className="flex-1">
+                {tripDate
+                  ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" })
+                  : "Select your trip date"}
+              </span>
+              {tripDate && (
+                <span
+                  role="button"
+                  onClick={e => { e.stopPropagation(); setTripDate(""); setShowCalendar(false); }}
+                  className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </span>
+              )}
+            </button>
+
+            {/* Calendar popover */}
+            <AnimatePresence>
+              {showCalendar && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute left-0 right-0 z-50 mt-2 rounded-2xl border border-border bg-card shadow-xl overflow-hidden"
+                >
+                  <DayPicker
+                    mode="single"
+                    selected={tripDate ? new Date(tripDate + "T00:00:00") : undefined}
+                    onSelect={(date) => {
+                      if (date) {
+                        const y = date.getFullYear();
+                        const m = String(date.getMonth() + 1).padStart(2, "0");
+                        const d = String(date.getDate()).padStart(2, "0");
+                        setTripDate(`${y}-${m}-${d}`);
+                      }
+                      setShowCalendar(false);
+                    }}
+                    disabled={{ before: new Date() }}
+                    styles={{
+                      root: { width: "100%", fontFamily: "inherit" },
+                      month_grid: { width: "100%" },
+                    }}
+                    classNames={{
+                      root: "rdp-custom p-3",
+                      month_caption: "flex justify-center items-center pb-2 font-semibold text-sm",
+                      nav: "flex gap-1",
+                      button_previous: "p-1.5 rounded-lg hover:bg-secondary transition-colors",
+                      button_next: "p-1.5 rounded-lg hover:bg-secondary transition-colors",
+                      weekdays: "grid grid-cols-7 text-center",
+                      weekday: "text-xs text-muted-foreground font-medium py-1",
+                      weeks: "space-y-0.5",
+                      week: "grid grid-cols-7",
+                      day: "text-center",
+                      day_button: "w-full aspect-square rounded-lg text-sm hover:bg-secondary transition-colors mx-auto flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed",
+                      selected: "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary",
+                      today: "[&>button]:font-bold [&>button]:ring-1 [&>button]:ring-primary",
+                      outside: "opacity-40",
+                    }}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
