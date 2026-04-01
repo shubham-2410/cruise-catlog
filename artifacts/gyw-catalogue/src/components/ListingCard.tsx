@@ -1,10 +1,10 @@
 import { Link, useLocation } from "wouter";
-import { PlayCircle, MessageCircle, ChevronRight, Anchor, Share2, Users, Download } from "lucide-react";
+import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
 import { downloadListingPDF } from "@/lib/downloadPDF";
-import { useCart } from "@/context/CartContext";
 
 interface ListingCardProps {
   listing: Listing;
@@ -14,7 +14,6 @@ export function ListingCard({ listing }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [, navigate] = useLocation();
-  const { addToCart } = useCart();
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
 
@@ -170,29 +169,16 @@ export function ListingCard({ listing }: ListingCardProps) {
           >
             View Details
           </Link>
-          <button
-            onClick={(e) => {
-              stopBubble(e);
-              addToCart({
-                listingId: listing.id,
-                listingName: listing.name,
-                sellingPrice: listing.sellingPrice,
-                offerPrice: listing.offerPrice ?? null,
-                guests: 1,
-                date: "",
-                selectedExtras: [],
-                selectedPackage: null,
-                whatsappNumber: listing.whatsappNumber ?? "",
-                paymentQrUrl: listing.paymentQrUrl ?? "",
-                paymentLink: listing.paymentLink ?? "",
-              });
-              navigate("/cart");
-            }}
-            className="flex items-center justify-center gap-1 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 shadow-md hover:shadow-lg transition-all group/btn"
+          <a
+            href={getWhatsAppLink(listing.whatsappNumber, `Looking to book - ${listing.name}`)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={stopBubble}
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#25D366] text-white rounded-xl text-sm font-semibold hover:bg-[#1ebe5d] shadow-md hover:shadow-lg transition-all"
           >
+            <FaWhatsapp className="w-4 h-4" />
             Book Now
-            <ChevronRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-          </button>
+          </a>
         </div>
       </div>
     </div>
