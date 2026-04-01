@@ -242,7 +242,6 @@ export default function ListingDetail() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
-  const calendarRef = useRef<HTMLDivElement>(null);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
@@ -251,17 +250,7 @@ export default function ListingDetail() {
     fetch("/api/payment-settings").then(r => r.json()).then(d => setPaySettings(d)).catch(() => {});
   }, []);
 
-  // Close calendar on outside click
-  useEffect(() => {
-    if (!showCalendar) return;
-    function onOutside(e: MouseEvent) {
-      if (calendarRef.current && !calendarRef.current.contains(e.target as Node)) {
-        setShowCalendar(false);
-      }
-    }
-    document.addEventListener("mousedown", onOutside);
-    return () => document.removeEventListener("mousedown", onOutside);
-  }, [showCalendar]);
+  // Calendar close-on-outside handled via backdrop (see BookingPanel)
 
   // Auto-select first duration when trip date is picked; reset when cleared
   useEffect(() => {
@@ -396,7 +385,16 @@ export default function ListingDetail() {
         {/* Trip Date */}
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Trip Date</h3>
-          <div ref={calendarRef} className="relative">
+          <div className="relative">
+            {/* Transparent backdrop — closes calendar on outside tap/click */}
+            {showCalendar && (
+              <div
+                className="fixed inset-0 z-40"
+                onMouseDown={() => setShowCalendar(false)}
+                onTouchStart={() => setShowCalendar(false)}
+              />
+            )}
+
             {/* Trigger button */}
             <button
               type="button"
@@ -429,6 +427,8 @@ export default function ListingDetail() {
                   exit={{ opacity: 0, y: -6, scale: 0.97 }}
                   transition={{ duration: 0.15 }}
                   className="absolute left-0 right-0 z-50 mt-2 rounded-2xl border border-border bg-card shadow-xl overflow-hidden"
+                  onMouseDown={e => e.stopPropagation()}
+                  onTouchStart={e => e.stopPropagation()}
                 >
                   <MiniCalendar
                     value={tripDate}
