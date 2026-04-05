@@ -58,6 +58,7 @@ const settingsSchema = z.object({
   timeSlots: z.string().optional().nullable(),
   similarCapacityTolerance: z.coerce.number().int().min(0).optional(),
   similarPriceTolerance: z.coerce.number().int().min(0).optional(),
+  heroVideoUrl: z.string().optional().nullable(),
 });
 
 // Admin: update payment settings

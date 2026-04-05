@@ -23,6 +23,8 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   // Similar yacht tolerances
   similarCapacityTolerance: integer("similar_capacity_tolerance").notNull().default(2),
   similarPriceTolerance: integer("similar_price_tolerance").notNull().default(5000),
+  // Hero video
+  heroVideoUrl: text("hero_video_url"),
   // Admin lockout
   adminFailedAttempts: integer("admin_failed_attempts").notNull().default(0),
   adminLockedAt: timestamp("admin_locked_at"),

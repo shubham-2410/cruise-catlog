@@ -1028,6 +1028,18 @@ function AdminDashboard({ token }: { token: string }) {
             ) : (
               <>
                 <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+                  <h3 className="font-bold text-base">🎬 Hero Video URL</h3>
+                  <p className="text-xs text-muted-foreground">Direct link to an MP4 video file that plays as the cinematic background on the home page. Leave blank to use the default gradient.</p>
+                  <input
+                    type="url"
+                    value={paySettings.heroVideoUrl ?? ""}
+                    onChange={e => setPaySettings((p: any) => ({ ...p, heroVideoUrl: e.target.value }))}
+                    placeholder="https://example.com/your-cinematic-video.mp4"
+                    className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm font-mono"
+                  />
+                </div>
+
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
                   <h3 className="font-bold text-base">WhatsApp Inquiry Number</h3>
                   <p className="text-xs text-muted-foreground">All booking and inquiry notifications will be sent to this number.</p>
                   <input

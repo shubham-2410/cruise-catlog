@@ -13,6 +13,7 @@ export default function HomePage() {
   const [copied, setCopied] = useState(false);
   const [phones, setPhones] = useState<{ phone1?: string; phone2?: string }>({});
   const [inquiryWhatsapp, setInquiryWhatsapp] = useState("");
+  const [heroVideoUrl, setHeroVideoUrl] = useState("");
   const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
 
   async function handleCopy() {
@@ -24,7 +25,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetch("/api/seo-settings").then(r => r.json()).then(setSeoSettings).catch(() => {});
-    fetch("/api/payment-settings").then(r => r.json()).then(d => { setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" }); setInquiryWhatsapp(d.inquiryWhatsapp || ""); }).catch(() => {});
+    fetch("/api/payment-settings").then(r => r.json()).then(d => { setPhones({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "" }); setInquiryWhatsapp(d.inquiryWhatsapp || ""); setHeroVideoUrl(d.heroVideoUrl || ""); }).catch(() => {});
   }, []);
 
   useSEO({
@@ -42,7 +43,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Hero Section */}
-      <section className="relative w-full h-[38vh] min-h-[280px] flex items-center justify-center overflow-hidden">
+      <section className="relative w-full h-[55vh] min-h-[360px] flex items-center justify-center overflow-hidden">
         {/* Mobile share button — top-right of banner */}
         <button
           onClick={handleCopy}
@@ -76,7 +77,22 @@ export default function HomePage() {
             )}
           </div>
         )}
-        <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60"></div>
+        {/* Cinematic video background */}
+        {heroVideoUrl ? (
+          <video
+            key={heroVideoUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover z-0"
+            src={heroVideoUrl}
+          />
+        ) : (
+          <div className="absolute inset-0 z-0 bg-gradient-to-b from-slate-800 via-slate-700/80 to-background/60" />
+        )}
+        {/* Cinematic dark overlay — always on top of video */}
+        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
         
         <div className="relative z-10 text-center px-4 w-full max-w-4xl mx-auto">
           <motion.div
