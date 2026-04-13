@@ -163,13 +163,6 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
         })()}
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <Link 
-            href={`/listing/${listing.id}`}
-            onClick={stopBubble}
-            className="flex items-center justify-center px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-colors"
-          >
-            View Details
-          </Link>
           <a
             href={getWhatsAppLink(bookingWhatsapp || listing.whatsappNumber, `Looking to book - ${listing.name}`)}
             target="_blank"
@@ -180,6 +173,13 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
             <FaWhatsapp className="w-4 h-4" />
             Book Now
           </a>
+          <Link 
+            href={`/listing/${listing.id}`}
+            onClick={stopBubble}
+            className="flex items-center justify-center px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-colors"
+          >
+            View Details
+          </Link>
         </div>
       </div>
     </div>
