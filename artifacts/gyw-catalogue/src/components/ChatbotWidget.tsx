@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MessageCircle, X, Send, Loader2, Phone, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
+import { FaWhatsapp } from "react-icons/fa";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -89,15 +90,20 @@ export function ChatbotWidget({ embedToken }: { embedToken?: string } = {}) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [showContactPrompt, setShowContactPrompt] = useState(false);
+  const [contactNumbers, setContactNumbers] = useState<{ phone1?: string; phone2?: string; whatsapp?: string }>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const device = useDeviceType();
 
-  // Load config
+  // Load config + payment settings contact numbers
   useEffect(() => {
     fetch(`${API_BASE}/api/chatbot/config`)
       .then(r => r.json())
       .then(setConfig)
+      .catch(console.error);
+    fetch(`${API_BASE}/api/payment-settings`)
+      .then(r => r.json())
+      .then(d => setContactNumbers({ phone1: d.bookingPhone1 || "", phone2: d.bookingPhone2 || "", whatsapp: d.inquiryWhatsapp || "" }))
       .catch(console.error);
   }, []);
 
@@ -283,7 +289,7 @@ export function ChatbotWidget({ embedToken }: { embedToken?: string } = {}) {
           </div>
 
           {/* Input */}
-          <div className="p-3 bg-white border-t border-gray-100">
+          <div className="p-3 bg-white border-t border-gray-100 space-y-2.5">
             <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2 border border-gray-200 focus-within:border-blue-300 transition-colors">
               <input
                 ref={inputRef}
@@ -308,10 +314,31 @@ export function ChatbotWidget({ embedToken }: { embedToken?: string } = {}) {
                 )}
               </button>
             </div>
-            {config.contactPhone && (
-              <p className="text-center text-[10px] text-gray-400 mt-2">
-                Call us: <a href={`tel:${config.contactPhone}`} className="underline">{config.contactPhone}</a>
-              </p>
+
+            {/* Contact pill buttons */}
+            {(contactNumbers.phone1 || contactNumbers.phone2 || contactNumbers.whatsapp) && (
+              <div className="flex gap-2">
+                {contactNumbers.phone1 && (
+                  <a
+                    href={`tel:${contactNumbers.phone1}`}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-gray-100 text-gray-700 text-[11px] font-semibold hover:bg-gray-200 transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{contactNumbers.phone1}</span>
+                  </a>
+                )}
+                {(contactNumbers.whatsapp || contactNumbers.phone2) && (
+                  <a
+                    href={`https://wa.me/${(contactNumbers.whatsapp || contactNumbers.phone2)!.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#25D366] text-white text-[11px] font-semibold hover:bg-[#1ebe5d] transition-colors"
+                  >
+                    <FaWhatsapp className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{contactNumbers.whatsapp || contactNumbers.phone2}</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>
