@@ -36,9 +36,15 @@ export default function HomePage() {
     canonicalUrl: window.location.origin,
   });
 
-  const filteredListings = listings?.filter(l => 
-    l.name.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredListings = listings?.filter(l => {
+    if (!searchTerm.trim()) return true;
+    const q = searchTerm.toLowerCase();
+    return (
+      l.name.toLowerCase().includes(q) ||
+      (l.description ?? "").toLowerCase().includes(q) ||
+      (l.seoKeywords ?? []).some(kw => kw.toLowerCase().includes(q))
+    );
+  }) || [];
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
