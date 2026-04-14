@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download } from "lucide-react";
+import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download, X, CalendarDays } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
@@ -14,6 +14,10 @@ interface ListingCardProps {
 export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [bookingName, setBookingName] = useState("");
+  const [bookingDate, setBookingDate] = useState("");
+  const [bookingGuests, setBookingGuests] = useState("");
   const [, navigate] = useLocation();
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
@@ -32,156 +36,274 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   };
 
   const stopBubble = (e: React.MouseEvent) => e.stopPropagation();
-  
+
+  const handleBookNow = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setBookingName("");
+    setBookingDate("");
+    setBookingGuests("");
+    setShowBookingModal(true);
+  };
+
+  const handleSendWhatsApp = () => {
+    const name = bookingName.trim() || "Guest";
+    const date = bookingDate
+      ? new Date(bookingDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+      : "a date to be confirmed";
+    const guests = bookingGuests.trim() || "some";
+    const yacht = listing.name;
+    const phone = bookingWhatsapp || listing.whatsappNumber;
+
+    const msg = `Hello, I am ${name} looking to Book ${yacht} on ${date} for ${guests} People. Please can you let me know the availability and Details.`;
+    const url = `https://wa.me/${(phone || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank", "noreferrer");
+    setShowBookingModal(false);
+  };
+
   return (
-    <div
-      className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-      onClick={() => navigate(`/listing/${listing.id}`)}
-    >
-      {/* Image Carousel Area */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-        {listing.photos && listing.photos.length > 0 ? (
-          <img 
-            src={listing.photos[activeImage]} 
-            alt={listing.name}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-            <Anchor className="w-12 h-12 opacity-20" />
+    <>
+      {/* Booking Details Modal */}
+      {showBookingModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          onClick={() => setShowBookingModal(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-card rounded-2xl border border-border shadow-2xl p-5 space-y-4"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-bold text-base text-foreground">Book via WhatsApp</h3>
+                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{listing.name}</p>
+              </div>
+              <button
+                onClick={() => setShowBookingModal(false)}
+                className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Name */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Your Name</label>
+              <input
+                type="text"
+                value={bookingName}
+                onChange={e => setBookingName(e.target.value)}
+                placeholder="e.g. Rahul Sharma"
+                className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+                autoFocus
+              />
+            </div>
+
+            {/* Date */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5" /> Trip Date
+              </label>
+              <input
+                type="date"
+                value={bookingDate}
+                onChange={e => setBookingDate(e.target.value)}
+                min={new Date().toISOString().split("T")[0]}
+                className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm appearance-none"
+              />
+            </div>
+
+            {/* Guests */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5" /> Number of Guests
+              </label>
+              <input
+                type="number"
+                value={bookingGuests}
+                onChange={e => setBookingGuests(e.target.value)}
+                placeholder={listing.guestCapacity ? `Max ${listing.guestCapacity}` : "e.g. 8"}
+                min={1}
+                max={listing.guestCapacity ?? undefined}
+                className="w-full px-3 py-2.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+            </div>
+
+            {/* Preview message */}
+            {(bookingName || bookingDate || bookingGuests) && (
+              <div className="bg-[#25D366]/10 border border-[#25D366]/20 rounded-xl px-3 py-2.5 text-xs text-muted-foreground leading-relaxed">
+                <span className="font-semibold text-[#25D366]">Preview: </span>
+                Hello, I am {bookingName || "Guest"} looking to Book {listing.name} on{" "}
+                {bookingDate ? new Date(bookingDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "…"}{" "}
+                for {bookingGuests || "…"} People. Please can you let me know the availability and Details.
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-2.5 pt-1">
+              <button
+                onClick={() => setShowBookingModal(false)}
+                className="flex-1 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-semibold hover:bg-secondary/80 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSendWhatsApp}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#25D366] text-white text-sm font-semibold hover:bg-[#1ebe5d] transition-colors shadow-md"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                Send on WhatsApp
+              </button>
+            </div>
           </div>
-        )}
-        
-        {/* Badges */}
-        <div className="absolute top-4 left-4 flex flex-col gap-2">
-          {hasOffer && (
-            <span className="px-3 py-1 bg-accent text-accent-foreground text-xs font-bold rounded-full shadow-md backdrop-blur-md">
-              Special Offer
-            </span>
+        </div>
+      )}
+
+      <div
+        className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+        onClick={() => navigate(`/listing/${listing.id}`)}
+      >
+        {/* Image Carousel Area */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+          {listing.photos && listing.photos.length > 0 ? (
+            <img 
+              src={listing.photos[activeImage]} 
+              alt={listing.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+              <Anchor className="w-12 h-12 opacity-20" />
+            </div>
+          )}
+          
+          {/* Badges */}
+          <div className="absolute top-4 left-4 flex flex-col gap-2">
+            {hasOffer && (
+              <span className="px-3 py-1 bg-accent text-accent-foreground text-xs font-bold rounded-full shadow-md backdrop-blur-md">
+                Special Offer
+              </span>
+            )}
+          </div>
+
+          {/* Download PDF button */}
+          <button
+            onClick={handleDownload}
+            title="Download as PDF"
+            className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-primary transition-all shadow-md opacity-70 group-hover:opacity-100"
+          >
+            {downloading
+              ? <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+              : <Download className="w-3.5 h-3.5" />
+            }
+          </button>
+
+          {/* Thumbnail Indicators */}
+          {listing.photos && listing.photos.length > 1 && (
+            <div className="absolute bottom-3 left-0 w-full flex justify-center gap-1.5 z-10">
+              {listing.photos.slice(0, 5).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActiveImage(idx); }}
+                  className={`w-2 h-2 rounded-full transition-all ${activeImage === idx ? 'bg-white w-4' : 'bg-white/50 hover:bg-white/80'}`}
+                />
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Download PDF button */}
-        <button
-          onClick={handleDownload}
-          title="Download as PDF"
-          className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-primary transition-all shadow-md opacity-70 group-hover:opacity-100"
-        >
-          {downloading
-            ? <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-            : <Download className="w-3.5 h-3.5" />
-          }
-        </button>
-
-        {/* Thumbnail Indicators */}
-        {listing.photos && listing.photos.length > 1 && (
-          <div className="absolute bottom-3 left-0 w-full flex justify-center gap-1.5 z-10">
-            {listing.photos.slice(0, 5).map((_, idx) => (
-              <button
-                key={idx}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActiveImage(idx); }}
-                className={`w-2 h-2 rounded-full transition-all ${activeImage === idx ? 'bg-white w-4' : 'bg-white/50 hover:bg-white/80'}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Content Area */}
-      <div className="p-5 flex flex-col flex-grow">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
-            {listing.name}
-          </h3>
-          <div className="flex gap-2 shrink-0 ml-2">
-            {listing.videoUrl && (
-              <a href={listing.videoUrl} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
-                <PlayCircle className="w-5 h-5" />
+        {/* Content Area */}
+        <div className="p-5 flex flex-col flex-grow">
+          <div className="flex justify-between items-start mb-2">
+            <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
+              {listing.name}
+            </h3>
+            <div className="flex gap-2 shrink-0 ml-2">
+              {listing.videoUrl && (
+                <a href={listing.videoUrl} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
+                  <PlayCircle className="w-5 h-5" />
+                </a>
+              )}
+              {listing.whatsappNumber && (
+                <a href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in the ${listing.name}.`)} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-green-500 transition-colors" title="Contact on WhatsApp">
+                  <MessageCircle className="w-5 h-5" />
+                </a>
+              )}
+              <a
+                href={getShareWhatsAppLink(listing)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={stopBubble}
+                className="text-muted-foreground hover:text-green-600 transition-colors"
+                title="Share this listing on WhatsApp"
+              >
+                <Share2 className="w-5 h-5" />
               </a>
-            )}
-            {listing.whatsappNumber && (
-              <a href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in the ${listing.name}.`)} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-green-500 transition-colors" title="Contact on WhatsApp">
-                <MessageCircle className="w-5 h-5" />
-              </a>
-            )}
-            <a
-              href={getShareWhatsAppLink(listing)}
-              target="_blank"
-              rel="noreferrer"
-              onClick={stopBubble}
-              className="text-muted-foreground hover:text-green-600 transition-colors"
-              title="Share this listing on WhatsApp"
-            >
-              <Share2 className="w-5 h-5" />
-            </a>
-          </div>
-        </div>
-
-        {/* Pricing */}
-        {(() => {
-          const sp = Number(listing.sailingPrice ?? 0);
-          const ap = Number(listing.anchoragePrice ?? 0);
-          const isHourly = listing.hourlyEnabled && sp > 0;
-          const hasSailing = sp > 0;
-          // Minimum 2-hour price: cheaper of (sail+anchor) vs (sail×2)
-          const min2hPrice = ap > 0 ? Math.min(sp + ap, sp * 2) : sp * 2;
-          return (
-            <div className="mt-auto pt-4 flex items-end justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-1">
-                  Starting from
-                </p>
-                {listing.guestCapacity != null && (
-                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
-                    <Users className="w-4 h-4 text-primary shrink-0" />
-                    <span>{listing.guestCapacity} Guests</span>
-                  </div>
-                )}
-                {isHourly ? (
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
-                    <span className="text-sm text-muted-foreground font-medium">/hr</span>
-                  </div>
-                ) : (
-                  <div className="flex items-baseline gap-2">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-bold text-primary">
-                        {formatPrice(hasSailing ? min2hPrice : listing.sellingPrice)}
-                      </span>
-                      <span className="text-sm text-muted-foreground font-medium">/2hrs</span>
-                    </div>
-                    {hasOffer && !hasSailing && (
-                      <span className="text-sm text-muted-foreground line-through decoration-destructive/50">
-                        {formatPrice(listing.offerPrice!)}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
             </div>
-          );
-        })()}
+          </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <a
-            href={getWhatsAppLink(bookingWhatsapp || listing.whatsappNumber, `Looking to book - ${listing.name}`)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={stopBubble}
-            className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#25D366] text-white rounded-xl text-sm font-semibold hover:bg-[#1ebe5d] shadow-md hover:shadow-lg transition-all"
-          >
-            <FaWhatsapp className="w-4 h-4" />
-            Book Now
-          </a>
-          <Link 
-            href={`/listing/${listing.id}`}
-            onClick={stopBubble}
-            className="flex items-center justify-center px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-colors"
-          >
-            View Details
-          </Link>
+          {/* Pricing */}
+          {(() => {
+            const sp = Number(listing.sailingPrice ?? 0);
+            const ap = Number(listing.anchoragePrice ?? 0);
+            const isHourly = listing.hourlyEnabled && sp > 0;
+            const hasSailing = sp > 0;
+            const min2hPrice = ap > 0 ? Math.min(sp + ap, sp * 2) : sp * 2;
+            return (
+              <div className="mt-auto pt-4 flex items-end justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-1">
+                    Starting from
+                  </p>
+                  {listing.guestCapacity != null && (
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+                      <Users className="w-4 h-4 text-primary shrink-0" />
+                      <span>{listing.guestCapacity} Guests</span>
+                    </div>
+                  )}
+                  {isHourly ? (
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-bold text-primary">{formatPrice(sp)}</span>
+                      <span className="text-sm text-muted-foreground font-medium">/hr</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline gap-2">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-bold text-primary">
+                          {formatPrice(hasSailing ? min2hPrice : listing.sellingPrice)}
+                        </span>
+                        <span className="text-sm text-muted-foreground font-medium">/2hrs</span>
+                      </div>
+                      {hasOffer && !hasSailing && (
+                        <span className="text-sm text-muted-foreground line-through decoration-destructive/50">
+                          {formatPrice(listing.offerPrice!)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <button
+              onClick={handleBookNow}
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#25D366] text-white rounded-xl text-sm font-semibold hover:bg-[#1ebe5d] shadow-md hover:shadow-lg transition-all"
+            >
+              <FaWhatsapp className="w-4 h-4" />
+              Book Now
+            </button>
+            <Link 
+              href={`/listing/${listing.id}`}
+              onClick={stopBubble}
+              className="flex items-center justify-center px-4 py-2.5 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-colors"
+            >
+              View Details
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
