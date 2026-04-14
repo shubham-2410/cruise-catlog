@@ -194,7 +194,14 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no"); // Disable nginx/proxy buffering
     res.flushHeaders();
+
+    // Helper: write an SSE chunk and immediately flush the TCP buffer
+    const sseWrite = (data: object) => {
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+      (res as any).flush?.(); // Force Express/Node to push bytes to client immediately
+    };
 
     // Run all DB setup queries in parallel for minimum latency
     const [convoRows, history, settings] = await Promise.all([
@@ -205,8 +212,8 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
 
     const convo = convoRows[0];
     if (!convo) {
-      res.write(`data: ${JSON.stringify({ content: "Sorry, I couldn't find this conversation. Please refresh and try again." })}\n\n`);
-      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      sseWrite({ content: "Sorry, I couldn't find this conversation. Please refresh and try again." });
+      sseWrite({ done: true });
       res.end();
       return;
     }
@@ -241,7 +248,7 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
         const content = chunk.choices[0]?.delta?.content;
         if (content) {
           fullResponse += content;
-          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+          sseWrite({ content });
         }
       }
     } catch (aiErr) {
@@ -249,7 +256,7 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
       fullResponse = settings.contactPhone
         ? `I'm having a moment! Please reach out directly at ${settings.contactPhone} or let me take your number for a callback.`
         : "I'm having a moment! Could you share your phone number so our team can call you back?";
-      res.write(`data: ${JSON.stringify({ content: fullResponse })}\n\n`);
+      sseWrite({ content: fullResponse });
     }
 
     // Save assistant message
@@ -270,7 +277,7 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
       }
     }
 
-    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    sseWrite({ done: true });
     res.end();
   } catch (err) {
     console.error("Chat error:", err);
