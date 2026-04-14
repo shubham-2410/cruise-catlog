@@ -406,6 +406,18 @@ router.get("/admin/chatbot/conversations", requireAdmin, async (req, res) => {
   }
 });
 
+// Admin: Delete a conversation (cascades to messages)
+router.delete("/admin/chatbot/conversations/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+    await db.delete(chatbotConversationsTable).where(eq(chatbotConversationsTable.id, id));
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // Admin: Promote a conversation exchange to Q&A training
 router.post("/admin/chatbot/conversations/:id/promote", requireAdmin, async (req, res) => {
   try {

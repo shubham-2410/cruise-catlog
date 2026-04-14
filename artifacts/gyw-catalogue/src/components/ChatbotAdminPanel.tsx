@@ -157,6 +157,19 @@ export function ChatbotAdminPanel() {
   const [expandedConv, setExpandedConv] = useState<number | null>(null);
   const [promoteModal, setPromoteModal] = useState<{ convId: number; question: string; answer: string } | null>(null);
 
+  const deleteConversation = async (id: number) => {
+    if (!token) return;
+    if (!confirm("Delete this conversation and all its messages? This cannot be undone.")) return;
+    const res = await adminFetch(`${API_BASE}/api/admin/chatbot/conversations/${id}`, token, { method: "DELETE" });
+    if (res.ok) {
+      setConversations(prev => prev.filter(c => c.id !== id));
+      if (expandedConv === id) setExpandedConv(null);
+      toast.success("Conversation deleted");
+    } else {
+      toast.error("Failed to delete conversation");
+    }
+  };
+
   const loadConversations = async () => {
     if (!token) return;
     setConvLoading(true);
@@ -532,21 +545,30 @@ export function ChatbotAdminPanel() {
             <div className="space-y-3">
               {conversations.map(conv => (
                 <div key={conv.id} className="bg-card rounded-2xl border border-border overflow-hidden">
-                  <button
-                    onClick={() => setExpandedConv(expandedConv === conv.id ? null : conv.id)}
-                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="text-left">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium">Session #{conv.id}</span>
-                        {conv.visitorPhone && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{conv.visitorPhone}</span>}
-                        {conv.guestCount && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{conv.guestCount} guests</span>}
-                        {conv.budget && <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">₹{conv.budget.toLocaleString()}</span>}
+                  <div className="flex items-center">
+                    <button
+                      onClick={() => setExpandedConv(expandedConv === conv.id ? null : conv.id)}
+                      className="flex-1 flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+                    >
+                      <div className="text-left">
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-medium">Session #{conv.id}</span>
+                          {conv.visitorPhone && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{conv.visitorPhone}</span>}
+                          {conv.guestCount && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{conv.guestCount} guests</span>}
+                          {conv.budget && <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">₹{conv.budget.toLocaleString()}</span>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">{conv.messages.length} messages · {new Date(conv.createdAt).toLocaleDateString()}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{conv.messages.length} messages · {new Date(conv.createdAt).toLocaleDateString()}</p>
-                    </div>
-                    {expandedConv === conv.id ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
-                  </button>
+                      {expandedConv === conv.id ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+                    </button>
+                    <button
+                      onClick={e => { e.stopPropagation(); deleteConversation(conv.id); }}
+                      className="p-3 text-muted-foreground hover:text-destructive transition-colors flex-shrink-0"
+                      title="Delete conversation"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
 
                   {expandedConv === conv.id && (
                     <div className="border-t border-border">
