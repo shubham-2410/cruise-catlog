@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MessageCircle, X, Send, Loader2, Phone, ChevronDown } from "lucide-react";
+import { Link } from "wouter";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -34,6 +35,39 @@ function useDeviceType() {
     return () => window.removeEventListener("resize", update);
   }, []);
   return device;
+}
+
+// Render markdown-style links [text](url) as clickable elements
+function renderMessageContent(content: string, accent: string) {
+  // Split on markdown links: [text](url)
+  const parts = content.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, i) => {
+    const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (match) {
+      const [, text, url] = match;
+      const isInternal = url.startsWith("/");
+      if (isInternal) {
+        return (
+          <Link key={i} href={url}
+            className="underline font-semibold inline-block"
+            style={{ color: accent }}
+          >
+            {text}
+          </Link>
+        );
+      }
+      return (
+        <a key={i} href={url} target="_blank" rel="noreferrer"
+          className="underline font-semibold inline-block"
+          style={{ color: accent }}
+        >
+          {text}
+        </a>
+      );
+    }
+    // Plain text — preserve newlines
+    return <span key={i} style={{ whiteSpace: "pre-wrap" }}>{part}</span>;
+  });
 }
 
 function parsePosition(position: string) {
@@ -228,14 +262,18 @@ export function ChatbotWidget({ embedToken }: { embedToken?: string } = {}) {
                   </div>
                 )}
                 <div
-                  className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "text-white rounded-br-sm"
                       : "bg-white text-gray-800 shadow-sm rounded-bl-sm"
                   }`}
                   style={msg.role === "user" ? { background: accent } : {}}
                 >
-                  {msg.content || (
+                  {msg.content ? (
+                    msg.role === "user"
+                      ? <span style={{ whiteSpace: "pre-wrap" }}>{msg.content}</span>
+                      : <span>{renderMessageContent(msg.content, accent)}</span>
+                  ) : (
                     <span className="flex gap-1 items-center h-4">
                       <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                       <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />

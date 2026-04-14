@@ -26,7 +26,16 @@ async function getChatbotSettings() {
   return row;
 }
 
+// Simple in-memory cache for system prompt (rebuilt at most every 2 minutes)
+let _systemPromptCache: { prompt: string; builtAt: number } | null = null;
+const PROMPT_CACHE_TTL_MS = 2 * 60 * 1000;
+
 async function buildSystemPrompt(settings: typeof chatbotSettingsTable.$inferSelect): Promise<string> {
+  const now = Date.now();
+  if (_systemPromptCache && now - _systemPromptCache.builtAt < PROMPT_CACHE_TTL_MS) {
+    return _systemPromptCache.prompt;
+  }
+
   // Load Q&A pairs
   const qaPairs = await db
     .select()
@@ -43,6 +52,7 @@ async function buildSystemPrompt(settings: typeof chatbotSettingsTable.$inferSel
 
   const listingsSummary = listings.map(l => {
     const lines = [`Yacht: ${l.name}`];
+    lines.push(`Catalog URL: /listing/${l.id}`);
     if (l.description) lines.push(`Description: ${l.description}`);
     if (l.sellingPrice) lines.push(`Price: ₹${l.sellingPrice}`);
     if (l.offerPrice) lines.push(`Original price: ₹${l.offerPrice}`);
@@ -76,6 +86,8 @@ CRITICAL RULES:
 4. NEVER make up prices, yacht specs, or availability
 5. If the user shares their group size and/or budget, proactively recommend suitable yachts from the catalog
 6. When recommending yachts, mention their name, capacity, price, and key highlights
+7. ALWAYS include a clickable link to the yacht's catalog page when recommending it — format as markdown: [View Yacht Name](/listing/ID) using the Catalog URL from the yacht data
+8. When listing multiple yachts, include the catalog link for each one
 
 COMPANY INFO:
 - Company: Goayachtworld
@@ -93,6 +105,9 @@ FALLBACK BEHAVIOR:
 When a user asks something you can't answer from the above information, respond warmly:
 "That's a great question! I'd love to connect you with our expert team who can help you better. ${settings.contactPhone ? `You can reach them at ${settings.contactPhone}` : "Could you share your phone number so we can call you back at a convenient time?"}"
 `;
+
+  _systemPromptCache = { prompt, builtAt: Date.now() };
+  return prompt;
 }
 
 // ── Public: Get chatbot settings (widget config) ───────────────────────────────
@@ -168,45 +183,35 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
       return;
     }
 
-    // Verify conversation exists
-    const [convo] = await db
-      .select()
-      .from(chatbotConversationsTable)
-      .where(eq(chatbotConversationsTable.id, conversationId))
-      .limit(1);
+    // Flush SSE headers immediately so the client shows the typing indicator right away
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+
+    // Run all DB setup queries in parallel for minimum latency
+    const [convoRows, history, settings] = await Promise.all([
+      db.select().from(chatbotConversationsTable).where(eq(chatbotConversationsTable.id, conversationId)).limit(1),
+      db.select().from(chatbotMessagesTable).where(eq(chatbotMessagesTable.conversationId, conversationId)).orderBy(asc(chatbotMessagesTable.createdAt)).limit(30),
+      getChatbotSettings(),
+    ]);
+
+    const convo = convoRows[0];
     if (!convo) {
-      res.status(404).json({ error: "Conversation not found" });
+      res.write(`data: ${JSON.stringify({ content: "Sorry, I couldn't find this conversation. Please refresh and try again." })}\n\n`);
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+      res.end();
       return;
     }
 
-    // Update conversation metadata if provided
-    if (guestCount || budget) {
-      await db
-        .update(chatbotConversationsTable)
-        .set({
-          guestCount: guestCount ?? convo.guestCount,
-          budget: budget ?? convo.budget,
-          updatedAt: new Date(),
-        })
-        .where(eq(chatbotConversationsTable.id, conversationId));
-    }
+    // Save user message + optional metadata update in parallel
+    await Promise.all([
+      db.insert(chatbotMessagesTable).values({ conversationId, role: "user", content: message.trim() }),
+      (guestCount || budget)
+        ? db.update(chatbotConversationsTable).set({ guestCount: guestCount ?? convo.guestCount, budget: budget ?? convo.budget, updatedAt: new Date() }).where(eq(chatbotConversationsTable.id, conversationId))
+        : Promise.resolve(),
+    ]);
 
-    // Get conversation history
-    const history = await db
-      .select()
-      .from(chatbotMessagesTable)
-      .where(eq(chatbotMessagesTable.conversationId, conversationId))
-      .orderBy(asc(chatbotMessagesTable.createdAt))
-      .limit(30);
-
-    // Save user message
-    await db.insert(chatbotMessagesTable).values({
-      conversationId,
-      role: "user",
-      content: message.trim(),
-    });
-
-    const settings = await getChatbotSettings();
     const systemPrompt = await buildSystemPrompt(settings);
 
     const chatMessages: { role: "system" | "user" | "assistant"; content: string }[] = [
@@ -214,12 +219,6 @@ router.post("/chatbot/conversations/:id/message", async (req, res) => {
       ...history.map(m => ({ role: m.role as "user" | "assistant", content: m.content })),
       { role: "user", content: message.trim() },
     ];
-
-    // Stream response
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders();
 
     let fullResponse = "";
 
