@@ -134,12 +134,6 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: "easeOut" }}
           >
-            {/* Eyebrow tag */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent text-xs font-semibold uppercase tracking-widest mb-5">
-              <Anchor className="w-3 h-3" />
-              Goa Yacht World
-            </div>
-
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-bold text-white mb-4 leading-tight drop-shadow-xl">
               Discover Ultimate{" "}
               <span className="text-accent italic">Luxury</span>{" "}
