@@ -9,6 +9,7 @@ import seoSettingsRouter from "./seoSettings";
 import authRouter from "./auth";
 import userBookingsRouter from "./userBookings";
 import chatbotRouter from "./chatbot";
+import imageProxyRouter from "./imageProxy";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(seoSettingsRouter);
 router.use(authRouter);
 router.use(userBookingsRouter);
 router.use(chatbotRouter);
+router.use(imageProxyRouter);
 
 export default router;
