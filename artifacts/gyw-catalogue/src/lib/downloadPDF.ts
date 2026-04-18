@@ -31,26 +31,59 @@ export async function downloadListingPDF(listing: Listing) {
 
   y = 50;
 
-  // ── Hero image ───────────────────────────────────────────────────────────
+  // ── Photos ───────────────────────────────────────────────────────────────
   if (listing.photos && listing.photos.length > 0) {
-    try {
-      const imgData = await fetchImageAsDataURL(listing.photos[0]);
-      const imgH = Math.round((contentW * 9) / 16);
-      doc.addImage(imgData, "JPEG", margin, y, contentW, imgH);
-      y += imgH + 6;
-
-      const thumbSize = 28;
-      const thumbGap = 4;
-      let tx = margin;
-      for (let i = 1; i < Math.min(listing.photos.length, 5); i++) {
+    // Fetch all images in parallel (skip failures silently)
+    const photoData: { url: string; data: string }[] = await Promise.all(
+      listing.photos.map(async (url) => {
         try {
-          const td = await fetchImageAsDataURL(listing.photos[i]);
-          doc.addImage(td, "JPEG", tx, y, thumbSize, thumbSize);
-          tx += thumbSize + thumbGap;
-        } catch { /* skip */ }
+          const data = await fetchImageAsDataURL(url);
+          return { url, data };
+        } catch {
+          return null as any;
+        }
+      })
+    ).then(results => results.filter(Boolean));
+
+    if (photoData.length > 0) {
+      // Hero — first photo full-width 16:9
+      const heroH = Math.round((contentW * 9) / 16);
+      doc.addImage(photoData[0].data, "JPEG", margin, y, contentW, heroH, undefined, "FAST");
+      y += heroH + 8;
+
+      // Remaining photos — 2-column grid
+      if (photoData.length > 1) {
+        const colGap = 5;
+        const colW = (contentW - colGap) / 2;
+        const cellH = Math.round((colW * 9) / 16);
+
+        // "Photo Gallery" label
+        if (y > pageH - cellH - 20) { doc.addPage(); y = margin; }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 120);
+        doc.text("PHOTO GALLERY", margin, y);
+        y += 5;
+
+        let col = 0;
+        for (let i = 1; i < photoData.length; i++) {
+          if (col === 0 && y + cellH > pageH - 18) {
+            doc.addPage();
+            y = margin;
+          }
+          const x = margin + col * (colW + colGap);
+          doc.addImage(photoData[i].data, "JPEG", x, y, colW, cellH, undefined, "FAST");
+          col++;
+          if (col === 2) {
+            col = 0;
+            y += cellH + 4;
+          }
+        }
+        // If last row had only 1 image, advance y
+        if (col !== 0) y += cellH + 4;
+        y += 4;
       }
-      if (listing.photos.length > 1) y += thumbSize + 6;
-    } catch { /* skip image on error */ }
+    }
   }
 
   // ── Listing name ─────────────────────────────────────────────────────────
