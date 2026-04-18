@@ -1027,9 +1027,60 @@ function AdminDashboard({ token }: { token: string }) {
               <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" /></div>
             ) : (
               <>
+                {/* ── Banner Images ── */}
+                <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+                  <div>
+                    <h3 className="font-bold text-base">🖼️ Banner Images (Slideshow)</h3>
+                    <p className="text-xs text-muted-foreground mt-1">Add up to 5 image URLs or direct photo links. They will slide automatically on the homepage. If a Hero Video is set, the slideshow is hidden on desktop and the video plays instead.</p>
+                  </div>
+
+                  {/* Slide duration */}
+                  <div className="flex items-center gap-3">
+                    <label className="text-sm font-medium text-foreground whitespace-nowrap">Slide duration (seconds)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={paySettings.bannerSlideDuration ?? 4}
+                      onChange={e => setPaySettings((p: any) => ({ ...p, bannerSlideDuration: Math.max(1, Math.min(30, parseInt(e.target.value) || 4)) }))}
+                      className="w-20 px-3 py-1.5 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-sm text-center"
+                    />
+                  </div>
+
+                  {/* URL inputs */}
+                  <div className="space-y-2">
+                    {(() => {
+                      let imgs: string[] = [];
+                      try { imgs = JSON.parse(paySettings.bannerImages || "[]"); } catch {}
+                      while (imgs.length < 5) imgs.push("");
+                      imgs = imgs.slice(0, 5);
+                      return imgs.map((url: string, idx: number) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <span className="text-xs text-muted-foreground w-5 text-right shrink-0">{idx + 1}</span>
+                          <input
+                            type="url"
+                            value={url}
+                            onChange={e => {
+                              const next = [...imgs];
+                              next[idx] = e.target.value;
+                              setPaySettings((p: any) => ({ ...p, bannerImages: JSON.stringify(next) }));
+                            }}
+                            placeholder={`Banner image ${idx + 1} URL (https://…)`}
+                            className="flex-1 px-3 py-2 rounded-xl bg-secondary border border-transparent focus:ring-2 focus:ring-primary outline-none text-xs font-mono"
+                          />
+                          {url && (
+                            <img src={url} alt="" className="w-10 h-7 object-cover rounded-lg border border-border shrink-0" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                          )}
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+
+                {/* ── Hero Video ── */}
                 <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
-                  <h3 className="font-bold text-base">🎬 Hero Video URL</h3>
-                  <p className="text-xs text-muted-foreground">Direct link to an MP4 video file that plays as the cinematic background on the home page. Leave blank to use the default gradient.</p>
+                  <h3 className="font-bold text-base">🎬 Hero Video URL (Desktop override)</h3>
+                  <p className="text-xs text-muted-foreground">Direct link to an MP4 video file. When set, the video replaces the banner slideshow on desktop. Leave blank to use banner images (or the default gradient if none are set).</p>
                   <input
                     type="url"
                     value={paySettings.heroVideoUrl ?? ""}

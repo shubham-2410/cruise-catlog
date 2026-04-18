@@ -25,6 +25,10 @@ export const paymentSettingsTable = pgTable("payment_settings", {
   similarPriceTolerance: integer("similar_price_tolerance").notNull().default(5000),
   // Hero video
   heroVideoUrl: text("hero_video_url"),
+  // Banner images (JSON array of up to 5 URLs)
+  bannerImages: text("banner_images"),
+  // Slide duration in seconds (default 4)
+  bannerSlideDuration: integer("banner_slide_duration").notNull().default(4),
   // Admin lockout
   adminFailedAttempts: integer("admin_failed_attempts").notNull().default(0),
   adminLockedAt: timestamp("admin_locked_at"),
