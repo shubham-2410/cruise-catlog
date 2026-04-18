@@ -66,27 +66,22 @@ export default function HomePage() {
           />
         ) : (
           <>
-            {/* Multi-layer gradient */}
+            {/* Solid primary colour as the reliable base */}
+            <div className="absolute inset-0 z-0 bg-primary" />
+            {/* Blue mid-tone sweep */}
             <div className="absolute inset-0 z-0"
-              style={{ background: "linear-gradient(160deg, #0a1628 0%, #0d2545 30%, #0f3460 60%, #1a1a2e 100%)" }}
-            />
-            {/* Radial glow — golden centre */}
+              style={{ background: "linear-gradient(155deg, transparent 0%, rgba(17,85,170,0.65) 45%, transparent 100%)" }} />
+            {/* Gold horizon glow */}
             <div className="absolute inset-0 z-0"
-              style={{ background: "radial-gradient(ellipse 80% 50% at 50% 60%, rgba(202,160,68,0.12) 0%, transparent 70%)" }}
-            />
-            {/* Animated shimmer orbs */}
-            <div className="absolute top-[15%] left-[10%] w-72 h-72 rounded-full z-0 blur-3xl opacity-20 animate-pulse"
-              style={{ background: "radial-gradient(circle, #1a6eb5, transparent)" }} />
-            <div className="absolute bottom-[10%] right-[8%] w-56 h-56 rounded-full z-0 blur-3xl opacity-15 animate-pulse"
-              style={{ background: "radial-gradient(circle, #caa044, transparent)", animationDelay: "1.2s" }} />
-            {/* Diagonal light ray */}
-            <div className="absolute inset-0 z-0 opacity-10"
-              style={{ background: "linear-gradient(115deg, transparent 40%, rgba(202,160,68,0.4) 50%, transparent 60%)" }} />
+              style={{ background: "radial-gradient(ellipse 110% 50% at 50% 100%, rgba(210,150,20,0.45) 0%, transparent 60%)" }} />
+            {/* Top-left bright blue bloom */}
+            <div className="absolute inset-0 z-0"
+              style={{ background: "radial-gradient(ellipse 55% 45% at 15% 5%, rgba(40,120,240,0.35) 0%, transparent 60%)" }} />
           </>
         )}
 
-        {/* Always-on dark overlay */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/50 via-black/30 to-black/65" />
+        {/* Overlay — heavier for video, minimal for gradient bg */}
+        <div className={`absolute inset-0 z-[1] ${heroVideoUrl ? "bg-black/50" : "bg-black/10"}`} />
 
         {/* Wave divider at bottom */}
         <div className="absolute bottom-0 left-0 right-0 z-[2] leading-none">
