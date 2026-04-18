@@ -1,11 +1,9 @@
 import { Link, useLocation } from "wouter";
-import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download, X, CalendarDays, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { PlayCircle, MessageCircle, Anchor, Share2, Users, X, CalendarDays, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
 import { useState } from "react";
-import { downloadListingPDF } from "@/lib/downloadPDF";
-
 interface ListingCardProps {
   listing: Listing;
   bookingWhatsapp?: string;
@@ -13,7 +11,6 @@ interface ListingCardProps {
 
 export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   const [activeImage, setActiveImage] = useState(0);
-  const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [bookingName, setBookingName] = useState("");
@@ -22,19 +19,6 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   const [, navigate] = useLocation();
 
   const hasOffer = listing.offerPrice && listing.offerPrice > listing.sellingPrice;
-
-  const handleDownload = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (downloading) return;
-    setDownloading(true);
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    try {
-      await downloadListingPDF(listing);
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -349,16 +333,6 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
                 View Details
               </Link>
             </div>
-            <button
-              onClick={handleDownload}
-              className="w-full flex items-center justify-center gap-1.5 px-4 py-2 bg-transparent border border-border text-muted-foreground rounded-xl text-xs font-medium hover:bg-muted hover:text-foreground transition-all"
-            >
-              {downloading
-                ? <span className="w-3 h-3 border-2 border-muted-foreground/40 border-t-muted-foreground rounded-full animate-spin" />
-                : <Download className="w-3.5 h-3.5" />
-              }
-              {downloading ? "Generating PDF…" : "Download PDF"}
-            </button>
           </div>
         </div>
       </div>

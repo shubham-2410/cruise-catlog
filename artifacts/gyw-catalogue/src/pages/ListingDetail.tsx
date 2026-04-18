@@ -1,7 +1,8 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X, Download } from "lucide-react";
+import { downloadListingPDF } from "@/lib/downloadPDF";
 import { Link } from "wouter";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
@@ -262,6 +263,7 @@ export default function ListingDetail() {
   const [showQr, setShowQr] = useState(false);
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [packages, setPackages] = useState<any[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<any | null>(null);
   const [extrasMode, setExtrasMode] = useState<"addons" | "package">("addons");
@@ -860,12 +862,29 @@ export default function ListingDetail() {
                     </div>
                   )}
                 </div>
-                <button
-                  onClick={() => { if (navigator.share) { navigator.share({ title: listing.name, url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); } }}
-                  className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={async () => {
+                      if (downloading) return;
+                      setDownloading(true);
+                      await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+                      try { await downloadListingPDF(listing); } finally { setDownloading(false); }
+                    }}
+                    title="Download PDF brochure"
+                    className="w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+                  >
+                    {downloading
+                      ? <span className="w-3.5 h-3.5 border-2 border-muted-foreground/40 border-t-foreground rounded-full animate-spin" />
+                      : <Download className="w-4 h-4" />
+                    }
+                  </button>
+                  <button
+                    onClick={() => { if (navigator.share) { navigator.share({ title: listing.name, url: window.location.href }); } else { navigator.clipboard.writeText(window.location.href); } }}
+                    className="w-9 h-9 flex items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
               {listing.description && (
                 <>
