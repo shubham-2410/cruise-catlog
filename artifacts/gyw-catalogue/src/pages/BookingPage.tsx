@@ -81,7 +81,7 @@ export default function BookingPage() {
   const finalTotal = Math.max(0, grandTotal - discount);
 
   const partAmount = (() => {
-    if (!paySettings?.partPaymentEnabled || paymentMode !== "part") return finalTotal;
+    if (!paySettings?.partPaymentEnabled) return finalTotal;
     const v = parseFloat(paySettings.partPaymentValue || "30");
     if (paySettings.partPaymentType === "percent") return Math.round(finalTotal * v / 100);
     return Math.min(v, finalTotal);
