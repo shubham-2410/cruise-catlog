@@ -107,15 +107,13 @@ export default function HomePage() {
             />
           ))
         ) : (
-          /* Gradient fallback */
+          /* Logo-colour fallback: deep navy + gold accent (matches GYW logo palette) */
           <>
-            <div className="absolute inset-0 z-0 bg-primary" />
+            <div className="absolute inset-0 z-0" style={{ background: "hsl(222,47%,10%)" }} />
             <div className="absolute inset-0 z-0"
-              style={{ background: "linear-gradient(155deg, transparent 0%, rgba(17,85,170,0.65) 45%, transparent 100%)" }} />
+              style={{ background: "linear-gradient(160deg, hsl(222,52%,18%) 0%, hsl(222,47%,8%) 100%)" }} />
             <div className="absolute inset-0 z-0"
-              style={{ background: "radial-gradient(ellipse 110% 50% at 50% 100%, rgba(210,150,20,0.45) 0%, transparent 60%)" }} />
-            <div className="absolute inset-0 z-0"
-              style={{ background: "radial-gradient(ellipse 55% 45% at 15% 5%, rgba(40,120,240,0.35) 0%, transparent 60%)" }} />
+              style={{ background: "radial-gradient(ellipse 90% 55% at 50% 105%, rgba(202,160,68,0.35) 0%, transparent 65%)" }} />
           </>
         )}
 
