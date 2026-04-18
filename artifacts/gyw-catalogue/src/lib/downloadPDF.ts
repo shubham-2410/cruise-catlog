@@ -114,17 +114,17 @@ export async function downloadListingPDF(listing: Listing) {
   doc.text(priceStr, margin, y);
 
   if (hasOffer) {
+    // Put strikethrough original price on its own line below — no overlap
+    y += 7;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(180, 80, 80);
-    const strikeStr = formatPrice(listing.offerPrice!);
-    const priceW = doc.getTextWidth(priceStr);
-    const stX = margin + priceW + 5;
-    doc.text(strikeStr, stX, y);
+    const strikeStr = "Was: " + formatPrice(listing.offerPrice!);
+    doc.text(strikeStr, margin, y);
     const stW = doc.getTextWidth(strikeStr);
     doc.setDrawColor(180, 80, 80);
     doc.setLineWidth(0.5);
-    doc.line(stX, y - 1.5, stX + stW, y - 1.5);
+    doc.line(margin, y - 1.5, margin + stW, y - 1.5);
   }
   y += 8;
 
@@ -295,12 +295,35 @@ function formatPrice(value: number): string {
 }
 
 async function fetchImageAsDataURL(url: string): Promise<string> {
-  const res = await fetch(url);
-  const blob = await res.blob();
+  // Use HTMLImageElement + Canvas so the browser's own image cache / CORS
+  // handling is used instead of a raw fetch() which is often blocked.
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+      try {
+        // Scale down large images to keep PDF size reasonable (max 1600px wide)
+        const MAX = 1600;
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+        if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      } catch {
+        reject(new Error("Canvas export failed (possibly tainted)"));
+      }
+    };
+
+    img.onerror = () => reject(new Error(`Failed to load image: ${url}`));
+
+    // Append a cache-bust only if not a data URI
+    img.src = url.startsWith("data:") ? url : url + (url.includes("?") ? "&" : "?") + "_cb=" + Date.now();
   });
 }
