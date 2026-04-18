@@ -42,7 +42,7 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    const url = `https://www.goayachtworld.com/listing/${slug}`;
+    const url = `${window.location.origin}/listing/${slug}`;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
