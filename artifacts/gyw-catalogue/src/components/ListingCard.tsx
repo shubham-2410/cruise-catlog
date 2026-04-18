@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download, X, CalendarDays, Copy, Check } from "lucide-react";
+import { PlayCircle, MessageCircle, Anchor, Share2, Users, Download, X, CalendarDays, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
@@ -50,6 +50,21 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   };
 
   const stopBubble = (e: React.MouseEvent) => e.stopPropagation();
+
+  const photos = listing.photos ?? [];
+  const totalPhotos = photos.length;
+
+  const goPrev = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveImage(i => (i - 1 + totalPhotos) % totalPhotos);
+  };
+
+  const goNext = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveImage(i => (i + 1) % totalPhotos);
+  };
 
   const handleBookNow = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -179,9 +194,9 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
       >
         {/* Image Carousel Area */}
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-          {listing.photos && listing.photos.length > 0 ? (
+          {totalPhotos > 0 ? (
             <img 
-              src={listing.photos[activeImage]} 
+              src={photos[activeImage]} 
               alt={listing.name}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
@@ -190,7 +205,7 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
               <Anchor className="w-12 h-12 opacity-20" />
             </div>
           )}
-          
+
           {/* Badges */}
           <div className="absolute top-4 left-4 flex flex-col gap-2">
             {hasOffer && (
@@ -209,14 +224,34 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
 
-          {/* Thumbnail Indicators */}
-          {listing.photos && listing.photos.length > 1 && (
+          {/* Prev / Next arrows */}
+          {totalPhotos > 1 && (
+            <>
+              <button
+                onClick={goPrev}
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm opacity-50 sm:opacity-0 group-hover:opacity-100 hover:bg-black/65 transition-all shadow-md"
+                aria-label="Previous photo"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={goNext}
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm opacity-50 sm:opacity-0 group-hover:opacity-100 hover:bg-black/65 transition-all shadow-md"
+                aria-label="Next photo"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+
+          {/* Dot indicators */}
+          {totalPhotos > 1 && (
             <div className="absolute bottom-3 left-0 w-full flex justify-center gap-1.5 z-10">
-              {listing.photos.slice(0, 5).map((_, idx) => (
+              {photos.slice(0, 5).map((_, idx) => (
                 <button
                   key={idx}
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActiveImage(idx); }}
-                  className={`w-2 h-2 rounded-full transition-all ${activeImage === idx ? 'bg-white w-4' : 'bg-white/50 hover:bg-white/80'}`}
+                  className={`h-1.5 rounded-full transition-all ${activeImage === idx ? 'bg-white w-4' : 'bg-white/50 w-1.5 hover:bg-white/80'}`}
                 />
               ))}
             </div>
