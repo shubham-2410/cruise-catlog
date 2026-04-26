@@ -297,6 +297,7 @@ export default function ListingDetail() {
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [tripPeriod, setTripPeriod] = useState<TripPeriod | null>(null);
+  const [overlapNotice, setOverlapNotice] = useState<string | null>(null); // next-day date string
   const [showCalendar, setShowCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
@@ -324,6 +325,21 @@ export default function ListingDetail() {
     setTripPeriod(null);
     setSelectedSlot(null);
   }, [selectedDurationId]);
+
+  // Auto-advance date for overnight (early-AM) slots
+  useEffect(() => {
+    if (!selectedSlot || !tripDate) { setOverlapNotice(null); return; }
+    const h = slotStartHour(selectedSlot);
+    if (h < 6) { // midnight → 5:59 AM slots cross into the next day
+      const d = new Date(tripDate + "T00:00:00");
+      d.setDate(d.getDate() + 1);
+      const next = d.toISOString().split("T")[0];
+      setTripDate(next);
+      setOverlapNotice(next);
+    } else {
+      setOverlapNotice(null);
+    }
+  }, [selectedSlot]);
 
   async function handleCopyLink() {
     await navigator.clipboard.writeText(window.location.href);
@@ -609,6 +625,18 @@ export default function ListingDetail() {
                       </div>
                       {!selectedSlot && (
                         <p className="text-xs text-amber-500 flex items-center gap-1">⚠ Please select a time slot to continue</p>
+                      )}
+                      {overlapNotice && (
+                        <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-800">
+                          <span className="text-base leading-none mt-0.5">📅</span>
+                          <div>
+                            <p className="font-semibold">Date overlap — booking moved to next day</p>
+                            <p className="text-amber-700 mt-0.5">
+                              This slot crosses midnight. Your booking date has been updated to{" "}
+                              <strong>{new Date(overlapNotice + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" })}</strong>.
+                            </p>
+                          </div>
+                        </div>
                       )}
                     </div>
                   );
