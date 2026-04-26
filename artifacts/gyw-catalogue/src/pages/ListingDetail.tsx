@@ -107,9 +107,9 @@ function MiniCalendar({ value, onChange, onClose }: { value: string; onChange: (
 type TripPeriod = "morning" | "afternoon" | "evening";
 
 const TRIP_PERIODS: { id: TripPeriod; label: string; sub: string; emoji: string; startH: number; endH: number }[] = [
-  { id: "morning",   label: "Morning Trip",   sub: "6 AM – 12 PM",  emoji: "🌅", startH: 6,  endH: 12 },
-  { id: "afternoon", label: "Afternoon Trip",  sub: "12 PM – 6 PM",  emoji: "☀️", startH: 12, endH: 18 },
-  { id: "evening",   label: "Evening Trip",    sub: "6 PM – 12 AM",  emoji: "🌆", startH: 18, endH: 30 },
+  { id: "morning",   label: "Morning Trip",   sub: "6 AM – 11 AM",  emoji: "🌅", startH: 6,  endH: 11 },
+  { id: "afternoon", label: "Afternoon Trip",  sub: "11 AM – 3 PM",  emoji: "☀️", startH: 11, endH: 15 },
+  { id: "evening",   label: "Evening Trip",    sub: "3 PM – 12 AM",  emoji: "🌆", startH: 15, endH: 30 },
 ];
 
 /** Parse a slot string like "6:00 AM - 9:00 AM" → start hour in 24h */
@@ -124,7 +124,7 @@ function slotStartHour(slot: string): number {
 function slotMatchesPeriod(slot: string, period: TripPeriod): boolean {
   const h = slotStartHour(slot);
   const p = TRIP_PERIODS.find(x => x.id === period)!;
-  if (period === "evening") return h >= 18 || h < 6;      // 6 PM → midnight/overnight
+  if (period === "evening") return h >= p.startH || h < 6; // 3 PM onwards + overnight
   return h >= p.startH && h < p.endH;
 }
 
