@@ -104,6 +104,30 @@ function MiniCalendar({ value, onChange, onClose }: { value: string; onChange: (
   );
 }
 
+type TripPeriod = "morning" | "afternoon" | "evening";
+
+const TRIP_PERIODS: { id: TripPeriod; label: string; sub: string; emoji: string; startH: number; endH: number }[] = [
+  { id: "morning",   label: "Morning Trip",   sub: "6 AM – 12 PM",  emoji: "🌅", startH: 6,  endH: 12 },
+  { id: "afternoon", label: "Afternoon Trip",  sub: "12 PM – 6 PM",  emoji: "☀️", startH: 12, endH: 18 },
+  { id: "evening",   label: "Evening Trip",    sub: "6 PM – 12 AM",  emoji: "🌆", startH: 18, endH: 30 },
+];
+
+/** Parse a slot string like "6:00 AM - 9:00 AM" → start hour in 24h */
+function slotStartHour(slot: string): number {
+  const startPart = slot.split(" - ")[0].trim();          // "6:00 AM"
+  const [timePart, ampm] = startPart.split(" ");
+  const [h] = timePart.split(":").map(Number);
+  let h24 = h % 12 + (ampm === "PM" ? 12 : 0);
+  return h24;
+}
+
+function slotMatchesPeriod(slot: string, period: TripPeriod): boolean {
+  const h = slotStartHour(slot);
+  const p = TRIP_PERIODS.find(x => x.id === period)!;
+  if (period === "evening") return h >= 18 || h < 6;      // 6 PM → midnight/overnight
+  return h >= p.startH && h < p.endH;
+}
+
 function generateSlots(startTime: string, endTime: string, durationHours: number): string[] {
   if (!startTime || !endTime) return [];
   const [sh, sm] = startTime.split(":").map(Number);
@@ -272,6 +296,7 @@ export default function ListingDetail() {
   const [tripDate, setTripDate] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [tripPeriod, setTripPeriod] = useState<TripPeriod | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
@@ -293,6 +318,12 @@ export default function ListingDetail() {
       setSelectedDurationId(null);
     }
   }, [tripDate]);
+
+  // Reset period & slot when duration type changes
+  useEffect(() => {
+    setTripPeriod(null);
+    setSelectedSlot(null);
+  }, [selectedDurationId]);
 
   async function handleCopyLink() {
     await navigator.clipboard.writeText(window.location.href);
@@ -507,33 +538,87 @@ export default function ListingDetail() {
               })}
             </div>
 
-            {/* Time Slot Picker — shown for all durations when slots are enabled */}
+            {/* Trip Period Selector + Time Slot Picker */}
             {effectiveDurationId && generatedSlots.length > 0 && (
-              <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Select Start Time ({slotDurationHours}h slot)
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {generatedSlots.map((slot) => {
-                    const active = selectedSlot === slot;
-                    return (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => setSelectedSlot(active ? null : slot)}
-                        className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all w-full ${
-                          active
-                            ? "bg-accent text-accent-foreground border-accent shadow-sm"
-                            : "bg-background border-border text-foreground hover:border-accent/50"
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    );
-                  })}
+              <div className="rounded-xl border border-border bg-secondary/40 p-4 space-y-4">
+
+                {/* Step 1: pick a period */}
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    When would you like to go?
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {TRIP_PERIODS.map(period => {
+                      const slotsInPeriod = generatedSlots.filter(s => slotMatchesPeriod(s, period.id));
+                      const active = tripPeriod === period.id;
+                      return (
+                        <button
+                          key={period.id}
+                          type="button"
+                          disabled={slotsInPeriod.length === 0}
+                          onClick={() => {
+                            setTripPeriod(active ? null : period.id);
+                            setSelectedSlot(null);
+                          }}
+                          className={`flex flex-col items-center gap-0.5 py-2.5 px-1 rounded-xl border-2 text-xs font-medium transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
+                            active
+                              ? "border-accent bg-accent/10 text-accent-foreground"
+                              : "border-border bg-background hover:border-accent/50"
+                          }`}
+                        >
+                          <span className="text-lg leading-none">{period.emoji}</span>
+                          <span className="font-semibold mt-0.5">{period.label}</span>
+                          <span className="text-[10px] text-muted-foreground">{period.sub}</span>
+                          {slotsInPeriod.length > 0 && (
+                            <span className={`text-[10px] mt-0.5 ${active ? "text-accent" : "text-muted-foreground"}`}>
+                              {slotsInPeriod.length} slot{slotsInPeriod.length > 1 ? "s" : ""}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                {!selectedSlot && (
-                  <p className="text-xs text-amber-500 flex items-center gap-1">⚠ Please select a time slot to continue</p>
+
+                {/* Step 2: filtered slots — only shown after period is chosen */}
+                {tripPeriod && (() => {
+                  const filtered = generatedSlots.filter(s => slotMatchesPeriod(s, tripPeriod));
+                  return (
+                    <div className="space-y-2 border-t border-border pt-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Select Start Time ({slotDurationHours}h slot)
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {filtered.map((slot) => {
+                          const active = selectedSlot === slot;
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              onClick={() => setSelectedSlot(active ? null : slot)}
+                              className={`flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-medium border transition-all w-full ${
+                                active
+                                  ? "bg-accent text-accent-foreground border-accent shadow-sm"
+                                  : "bg-background border-border text-foreground hover:border-accent/50"
+                              }`}
+                            >
+                              {slot}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {!selectedSlot && (
+                        <p className="text-xs text-amber-500 flex items-center gap-1">⚠ Please select a time slot to continue</p>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Prompt to pick a period when none selected yet */}
+                {!tripPeriod && (
+                  <p className="text-xs text-muted-foreground text-center">
+                    Select a trip period above to see available time slots
+                  </p>
                 )}
               </div>
             )}
