@@ -3,7 +3,7 @@ import { PlayCircle, MessageCircle, Anchor, Share2, Users, X, CalendarDays, Copy
 import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useRef } from "react";
 interface ListingCardProps {
   listing: Listing;
   bookingWhatsapp?: string;
@@ -38,6 +38,10 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
   const photos = listing.photos ?? [];
   const totalPhotos = photos.length;
 
+  const dragStartX = useRef<number | null>(null);
+  const dragMoved = useRef(false);
+  const SWIPE_THRESHOLD = 40;
+
   const goPrev = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -48,6 +52,35 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
     e.preventDefault();
     e.stopPropagation();
     setActiveImage(i => (i + 1) % totalPhotos);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    dragStartX.current = e.clientX;
+    dragMoved.current = false;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (dragStartX.current === null) return;
+    if (Math.abs(e.clientX - dragStartX.current) > 8) dragMoved.current = true;
+  };
+
+  const handleMouseUp = (e: React.MouseEvent) => {
+    if (dragStartX.current === null) return;
+    const delta = e.clientX - dragStartX.current;
+    if (Math.abs(delta) >= SWIPE_THRESHOLD && totalPhotos > 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (delta < 0) {
+        setActiveImage(i => (i + 1) % totalPhotos);
+      } else {
+        setActiveImage(i => (i - 1 + totalPhotos) % totalPhotos);
+      }
+    }
+    dragStartX.current = null;
+  };
+
+  const handleMouseLeave = () => {
+    dragStartX.current = null;
   };
 
   const handleBookNow = (e: React.MouseEvent) => {
@@ -174,15 +207,24 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
 
       <div
         className="group flex flex-col bg-card rounded-2xl overflow-hidden border border-border shadow-lg shadow-black/5 hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-        onClick={() => navigate(`/listing/${listing.id}`)}
+        onClick={() => { if (!dragMoved.current) navigate(`/listing/${listing.id}`); }}
       >
         {/* Image Carousel Area */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+        <div
+          className="relative aspect-[4/3] w-full overflow-hidden bg-muted select-none"
+          style={{ cursor: totalPhotos > 1 ? "grab" : "default" }}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseLeave}
+          onDragStart={e => e.preventDefault()}
+        >
           {totalPhotos > 0 ? (
             <img 
               src={photos[activeImage]} 
               alt={listing.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              draggable={false}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 pointer-events-none"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground">
