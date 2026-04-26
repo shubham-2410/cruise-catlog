@@ -46,6 +46,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
   const puzzle = useMemo(generatePuzzle, []);
   const [puzzleInput, setPuzzleInput] = useState("");
   const [puzzleError, setPuzzleError] = useState(false);
+  const puzzleSolved = puzzleInput !== "" && parseInt(puzzleInput, 10) === puzzle.answer;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -241,8 +242,8 @@ export function InquireModal({ onClose }: InquireModalProps) {
               </button>
               <button
                 type="submit"
-                disabled={submitting}
-                className="px-6 py-2.5 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 text-sm"
+                disabled={submitting || !puzzleSolved}
+                className="px-6 py-2.5 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               >
                 {submitting ? "Submitting..." : "Submit Inquiry"}
               </button>
