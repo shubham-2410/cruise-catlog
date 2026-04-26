@@ -3,6 +3,8 @@ import { useLocation } from "wouter";
 import { ShoppingCart, Trash2, ArrowRight, CheckCircle2, ChevronLeft, Plus, Sparkles, Users, Tag, TrendingUp, Clock } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
   extras: CartExtra[];
   selectedNames: Set<string>;
@@ -24,7 +26,7 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
     const track = trackRef.current;
     if (!track || extras.length === 0) return;
 
-    const speed = 0.4;
+    const speed = 0.18;
 
     const tick = () => {
       if (!isPaused.current && track) {
@@ -91,7 +93,7 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
         return (
           <div
             key={`${extra.name}-${i}`}
-            onClick={() => { if (!disabled && dragDist.current < 8) onAdd(extra); }}
+            onClick={() => { if (!disabled && dragDist.current < 5) onAdd(extra); }}
             className={`flex-shrink-0 w-32 rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all ${inPackage ? "bg-primary/5 opacity-70" : "bg-secondary"} ${!disabled ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : ""}`}
           >
             {extra.icon
@@ -140,7 +142,7 @@ export default function CartPage() {
     if (!cart) return;
     (async () => {
       try {
-        const res = await fetch(`/api/listings/${cart.listingId}`);
+        const res = await fetch(`${BASE}/api/listings/${cart.listingId}`);
         const listing = await res.json();
         if (listing?.guestCapacity) setGuestCapacity(listing.guestCapacity);
         const linked: any[] = listing?.linkedExtraChargeables ?? [];
@@ -158,10 +160,10 @@ export default function CartPage() {
   }, [cart?.listingId]);
 
   useEffect(() => {
-    fetch("/api/packages").then(r => r.json()).then(data => {
+    fetch(`${BASE}/api/packages`).then(r => r.json()).then(data => {
       if (Array.isArray(data)) setAllPackages(data);
     }).catch(() => {});
-    fetch("/api/extra-chargeables").then(r => r.json()).then(data => {
+    fetch(`${BASE}/api/extra-chargeables`).then(r => r.json()).then(data => {
       if (Array.isArray(data)) setAllExtras(data);
     }).catch(() => {});
   }, []);
