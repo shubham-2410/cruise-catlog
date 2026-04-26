@@ -30,6 +30,9 @@ const seoSchema = z.object({
   siteDescription: z.string().optional(),
   siteKeywords: z.array(z.string()).optional(),
   ogImage: z.string().nullish(),
+  instagramUrl: z.string().nullish(),
+  facebookUrl: z.string().nullish(),
+  youtubeUrl: z.string().nullish(),
 });
 
 // Admin: update SEO settings
@@ -49,6 +52,9 @@ router.put("/admin/seo-settings", requireAdmin, async (req, res) => {
         ...(data.siteDescription !== undefined && { siteDescription: data.siteDescription }),
         ...(data.siteKeywords !== undefined && { siteKeywords: data.siteKeywords }),
         ...(data.ogImage !== undefined && { ogImage: data.ogImage ?? null }),
+        ...(data.instagramUrl !== undefined && { instagramUrl: data.instagramUrl ?? null }),
+        ...(data.facebookUrl !== undefined && { facebookUrl: data.facebookUrl ?? null }),
+        ...(data.youtubeUrl !== undefined && { youtubeUrl: data.youtubeUrl ?? null }),
         updatedAt: new Date(),
       })
       .where(eq(seoSettingsTable.id, current.id))

@@ -1470,6 +1470,38 @@ function AdminDashboard({ token }: { token: string }) {
                   </div>
                 </div>
 
+                {/* Social Links */}
+                <div className="border-t border-border pt-4 space-y-3">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">📱 Social Media Links <span className="font-normal normal-case">(shown on homepage)</span></p>
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">📸 Instagram URL</label>
+                    <input
+                      value={seoSettings.instagramUrl || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, instagramUrl: e.target.value || null }))}
+                      placeholder="https://instagram.com/yourpage"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">📘 Facebook URL</label>
+                    <input
+                      value={seoSettings.facebookUrl || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, facebookUrl: e.target.value || null }))}
+                      placeholder="https://facebook.com/yourpage"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">▶️ YouTube URL</label>
+                    <input
+                      value={seoSettings.youtubeUrl || ""}
+                      onChange={e => setSeoSettings((p: any) => ({ ...p, youtubeUrl: e.target.value || null }))}
+                      placeholder="https://youtube.com/@yourchannel"
+                      className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                </div>
+
                 <button disabled={seoSaving} onClick={async () => {
                   setSeoSaving(true);
                   try {

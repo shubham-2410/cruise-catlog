@@ -1,6 +1,6 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Instagram, Facebook, Youtube } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
@@ -15,7 +15,7 @@ export default function HomePage() {
   const [slideDuration, setSlideDuration] = useState(4);
   const [slideIdx, setSlideIdx] = useState(0);
   const slideTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null } | null>(null);
+  const [seoSettings, setSeoSettings] = useState<{ siteTitle?: string; siteDescription?: string; siteKeywords?: string[]; ogImage?: string | null; instagramUrl?: string | null; facebookUrl?: string | null; youtubeUrl?: string | null } | null>(null);
 
   useEffect(() => {
     fetch("/api/seo-settings").then(r => r.json()).then(setSeoSettings).catch(() => {});
@@ -188,6 +188,33 @@ export default function HomePage() {
                 className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white/12 backdrop-blur-xl border border-white/25 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent focus:bg-white/20 transition-all shadow-2xl text-sm"
               />
             </div>
+
+            {/* Social icons */}
+            {(seoSettings?.instagramUrl || seoSettings?.facebookUrl || seoSettings?.youtubeUrl) && (
+              <div className="flex items-center justify-center gap-4 mt-6">
+                {seoSettings?.instagramUrl && (
+                  <a href={seoSettings.instagramUrl} target="_blank" rel="noopener noreferrer"
+                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-gradient-to-br hover:from-pink-500 hover:via-rose-500 hover:to-amber-500 hover:border-transparent hover:scale-110 transition-all duration-300"
+                    aria-label="Instagram">
+                    <Instagram className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+                  </a>
+                )}
+                {seoSettings?.facebookUrl && (
+                  <a href={seoSettings.facebookUrl} target="_blank" rel="noopener noreferrer"
+                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-blue-600 hover:border-transparent hover:scale-110 transition-all duration-300"
+                    aria-label="Facebook">
+                    <Facebook className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+                  </a>
+                )}
+                {seoSettings?.youtubeUrl && (
+                  <a href={seoSettings.youtubeUrl} target="_blank" rel="noopener noreferrer"
+                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-red-600 hover:border-transparent hover:scale-110 transition-all duration-300"
+                    aria-label="YouTube">
+                    <Youtube className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+                  </a>
+                )}
+              </div>
+            )}
           </motion.div>
         </div>
       </section>

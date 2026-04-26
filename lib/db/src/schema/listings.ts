@@ -82,5 +82,8 @@ export const seoSettingsTable = pgTable("seo_settings", {
   siteDescription: text("site_description").notNull().default("Book luxury yachts and cruise experiences in Goa. Explore our fleet of premium yachts for private charters, sunset cruises, and special occasions."),
   siteKeywords: text("site_keywords").array().notNull().default([]),
   ogImage: text("og_image"),
+  instagramUrl: text("instagram_url"),
+  facebookUrl: text("facebook_url"),
+  youtubeUrl: text("youtube_url"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
