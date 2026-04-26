@@ -55,7 +55,9 @@ export default function HomePage() {
     canonicalUrl: window.location.origin,
   });
 
-  const filteredListings = listings?.filter(l => {
+  const [sortOrder, setSortOrder] = useState<"" | "asc" | "desc">("");
+
+  const filteredListings = (listings?.filter(l => {
     if (!searchTerm.trim()) return true;
     const q = searchTerm.toLowerCase();
     return (
@@ -63,7 +65,12 @@ export default function HomePage() {
       (l.description ?? "").toLowerCase().includes(q) ||
       (l.seoKeywords ?? []).some(kw => kw.toLowerCase().includes(q))
     );
-  }) || [];
+  }) || []).slice().sort((a, b) => {
+    if (!sortOrder) return 0;
+    const pa = Number(a.pricePerHour ?? 0);
+    const pb = Number(b.pricePerHour ?? 0);
+    return sortOrder === "asc" ? pa - pb : pb - pa;
+  });
 
   const hasBannerImages = bannerImages.length > 0;
 
@@ -230,6 +237,15 @@ export default function HomePage() {
             {searchTerm && (
               <span className="text-sm text-muted-foreground whitespace-nowrap">{filteredListings.length} found</span>
             )}
+            <select
+              value={sortOrder}
+              onChange={e => setSortOrder(e.target.value as "" | "asc" | "desc")}
+              className="text-sm border border-border rounded-lg px-3 py-1.5 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer whitespace-nowrap"
+            >
+              <option value="">Sort by Price</option>
+              <option value="asc">Price: Low to High</option>
+              <option value="desc">Price: High to Low</option>
+            </select>
           </div>
 
           {isLoading ? (
