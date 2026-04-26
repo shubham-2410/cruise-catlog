@@ -464,7 +464,14 @@ export default function ListingDetail() {
 
         {/* Trip Date */}
         <div className="space-y-1.5">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Create Bookings</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Create Bookings</h3>
+            {!tripDate && (
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-accent bg-accent/10 border border-accent/30 px-2 py-0.5 rounded-full animate-pulse">
+                Start here
+              </span>
+            )}
+          </div>
           <div className="relative">
             {/* Transparent backdrop — closes calendar on outside tap/click */}
             {showCalendar && (
@@ -479,9 +486,13 @@ export default function ListingDetail() {
             <button
               type="button"
               onClick={() => setShowCalendar(v => !v)}
-              className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-xl border bg-background text-sm transition-colors text-left ${!tripDate ? "border-amber-400/60 text-muted-foreground" : "border-border text-foreground"}`}
+              className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 text-sm transition-all text-left ${
+                !tripDate
+                  ? "border-accent bg-accent/5 text-muted-foreground shadow-[0_0_0_3px_hsl(43,74%,49%,0.15)] hover:shadow-[0_0_0_4px_hsl(43,74%,49%,0.25)]"
+                  : "border-border bg-background text-foreground"
+              }`}
             >
-              <CalendarDays className="w-4 h-4 shrink-0 text-primary" />
+              <CalendarDays className={`w-4 h-4 shrink-0 ${!tripDate ? "text-accent" : "text-primary"}`} />
               <span className="flex-1">
                 {tripDate
                   ? new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" })
