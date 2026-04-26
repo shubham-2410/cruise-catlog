@@ -212,7 +212,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
             <div className={`rounded-2xl border px-4 py-3 space-y-2 ${puzzleError ? "border-red-400 bg-red-50 dark:bg-red-950/20" : "border-border bg-secondary/40"}`}>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Quick check — solve to continue</p>
               <div className="flex items-center justify-center gap-3">
-                <span className="text-sm font-bold text-foreground tracking-wide">{puzzle.question}</span>
+                <span className="text-base font-extrabold text-foreground tracking-wide">{puzzle.question}</span>
                 <input
                   type="number"
                   value={puzzleInput}
