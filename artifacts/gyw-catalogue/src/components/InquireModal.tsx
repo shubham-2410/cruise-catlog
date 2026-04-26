@@ -73,7 +73,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
   const [puzzle, setPuzzle] = useState<Puzzle>(generatePuzzle);
   const [puzzleInput, setPuzzleInput] = useState("");
   const [puzzleError, setPuzzleError] = useState(false);
-  const puzzleSolved = puzzleInput !== "" && parseInt(puzzleInput, 10) === puzzle.answer;
+  const puzzleSelected = puzzleInput !== "";
 
   const refreshPuzzle = () => {
     setPuzzle(generatePuzzle());
@@ -283,7 +283,7 @@ export function InquireModal({ onClose }: InquireModalProps) {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !puzzleSolved}
+                disabled={submitting || !puzzleSelected}
                 className="px-6 py-2.5 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               >
                 {submitting ? "Submitting..." : "Submit Inquiry"}
