@@ -562,8 +562,8 @@ export default function ListingDetail() {
                           }}
                           className={`flex flex-col items-center gap-0.5 py-2.5 px-1 rounded-xl border-2 text-xs font-medium transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
                             active
-                              ? "border-accent bg-accent/10 text-accent-foreground"
-                              : "border-border bg-background hover:border-accent/50"
+                              ? "border-accent bg-accent/10 text-foreground"
+                              : "border-border bg-background text-foreground hover:border-accent/50"
                           }`}
                         >
                           <span className="text-lg leading-none">{period.emoji}</span>
