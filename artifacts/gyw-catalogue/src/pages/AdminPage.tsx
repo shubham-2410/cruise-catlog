@@ -153,6 +153,57 @@ type Inquiry = {
   createdAt: string;
 };
 
+function DatabaseBackupPanel({ token }: { token: string }) {
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
+
+  const handleBackup = async () => {
+    setLoading(true);
+    setStatus("idle");
+    try {
+      const res = await fetch("/api/admin/backup/database", {
+        headers: { "X-Admin-Token": token },
+      });
+      if (!res.ok) throw new Error("Failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const cd = res.headers.get("Content-Disposition") || "";
+      const match = cd.match(/filename="([^"]+)"/);
+      a.href = url;
+      a.download = match?.[1] ?? "gyb_backup.sql";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("ok");
+    } catch {
+      setStatus("error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-card border border-border rounded-2xl p-5 space-y-3 mt-2">
+      <div>
+        <h3 className="font-bold text-base flex items-center gap-2">🗄️ Database Backup</h3>
+        <p className="text-xs text-muted-foreground mt-1">Download a full SQL dump of your database. The file can be used to restore or migrate your data.</p>
+      </div>
+      <button
+        onClick={handleBackup}
+        disabled={loading}
+        className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      >
+        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>⬇️</span>}
+        {loading ? "Generating backup…" : "Download .sql Backup"}
+      </button>
+      {status === "ok" && <p className="text-xs text-green-600 font-medium text-center">✓ Backup downloaded successfully</p>}
+      {status === "error" && <p className="text-xs text-destructive font-medium text-center">✗ Backup failed — check server logs</p>}
+    </div>
+  );
+}
+
 function AdminDashboard({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
@@ -1431,6 +1482,10 @@ function AdminDashboard({ token }: { token: string }) {
                 </button>
               </>
             )}
+
+            {/* ── Database Backup ── */}
+            <DatabaseBackupPanel token={token} />
+
           </div>
         )}
 

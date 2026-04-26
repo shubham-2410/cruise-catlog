@@ -10,6 +10,7 @@ import authRouter from "./auth";
 import userBookingsRouter from "./userBookings";
 import chatbotRouter from "./chatbot";
 import imageProxyRouter from "./imageProxy";
+import backupRouter from "./backup";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(authRouter);
 router.use(userBookingsRouter);
 router.use(chatbotRouter);
 router.use(imageProxyRouter);
+router.use(backupRouter);
 
 export default router;
