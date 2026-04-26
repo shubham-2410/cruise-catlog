@@ -697,8 +697,8 @@ export default function ListingDetail() {
         )}
       </div>
 
-      {/* Extras / Packages — shown after duration is chosen (or after date if no duration pricing) */}
-      {(extrasData.hasExtras || extrasData.hasPackages) && !!tripDate && (!hasDurationPricing || selectedDurationId !== null) && (() => {
+      {/* Extras / Packages — shown sequentially: date → duration → slot → extras */}
+      {(extrasData.hasExtras || extrasData.hasPackages) && !!tripDate && (!hasDurationPricing || selectedDurationId !== null) && (generatedSlots.length === 0 || !!selectedSlot) && (() => {
         const { extras, hasExtras, hasPackages } = extrasData;
         const showToggle = hasExtras && hasPackages;
         return (
