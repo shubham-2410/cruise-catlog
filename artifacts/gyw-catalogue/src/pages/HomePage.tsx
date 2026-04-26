@@ -189,34 +189,35 @@ export default function HomePage() {
               />
             </div>
 
-            {/* Social icons */}
-            {(seoSettings?.instagramUrl || seoSettings?.facebookUrl || seoSettings?.youtubeUrl) && (
-              <div className="flex items-center justify-center gap-4 mt-6">
-                {seoSettings?.instagramUrl && (
-                  <a href={seoSettings.instagramUrl} target="_blank" rel="noopener noreferrer"
-                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-gradient-to-br hover:from-pink-500 hover:via-rose-500 hover:to-amber-500 hover:border-transparent hover:scale-110 transition-all duration-300"
-                    aria-label="Instagram">
-                    <Instagram className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-                  </a>
-                )}
-                {seoSettings?.facebookUrl && (
-                  <a href={seoSettings.facebookUrl} target="_blank" rel="noopener noreferrer"
-                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-blue-600 hover:border-transparent hover:scale-110 transition-all duration-300"
-                    aria-label="Facebook">
-                    <Facebook className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-                  </a>
-                )}
-                {seoSettings?.youtubeUrl && (
-                  <a href={seoSettings.youtubeUrl} target="_blank" rel="noopener noreferrer"
-                    className="group flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-red-600 hover:border-transparent hover:scale-110 transition-all duration-300"
-                    aria-label="YouTube">
-                    <Youtube className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-                  </a>
-                )}
-              </div>
-            )}
           </motion.div>
         </div>
+
+        {/* Social icons — pinned to bottom of hero, above the wave */}
+        {(seoSettings?.instagramUrl || seoSettings?.facebookUrl || seoSettings?.youtubeUrl) && (
+          <div className="absolute bottom-14 left-0 right-0 z-[3] flex items-center justify-center gap-4">
+            {seoSettings?.instagramUrl && (
+              <a href={seoSettings.instagramUrl} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-gradient-to-br hover:from-pink-500 hover:via-rose-500 hover:to-amber-500 hover:border-transparent hover:scale-110 transition-all duration-300"
+                aria-label="Instagram">
+                <Instagram className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+              </a>
+            )}
+            {seoSettings?.facebookUrl && (
+              <a href={seoSettings.facebookUrl} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-blue-600 hover:border-transparent hover:scale-110 transition-all duration-300"
+                aria-label="Facebook">
+                <Facebook className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+              </a>
+            )}
+            {seoSettings?.youtubeUrl && (
+              <a href={seoSettings.youtubeUrl} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/25 backdrop-blur-xl text-white shadow-lg hover:bg-red-600 hover:border-transparent hover:scale-110 transition-all duration-300"
+                aria-label="YouTube">
+                <Youtube className="w-5 h-5 drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+              </a>
+            )}
+          </div>
+        )}
       </section>
 
       {/* ── Catalog Section ── */}
