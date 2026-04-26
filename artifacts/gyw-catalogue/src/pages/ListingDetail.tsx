@@ -879,14 +879,16 @@ export default function ListingDetail() {
         </button>
           );
         })()}
-        <a
-          href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.` + (selectedExtras.length > 0 ? `\n\nExtra add-ons:\n${selectedExtras.map(e => `- ${e}`).join('\n')}` : ''))}
-          target="_blank" rel="noreferrer"
-          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] transition-all"
-        >
-          <MessageCircle className="w-5 h-5" />
-          {selectedExtras.length > 0 ? `Chat on WhatsApp (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : 'Chat on WhatsApp'}
-        </a>
+        {tripDate && (
+          <a
+            href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}.` + (selectedExtras.length > 0 ? `\n\nExtra add-ons:\n${selectedExtras.map(e => `- ${e}`).join('\n')}` : ''))}
+            target="_blank" rel="noreferrer"
+            className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-[#128C7E]/20 hover:bg-[#0f7366] transition-all"
+          >
+            <MessageCircle className="w-5 h-5" />
+            {selectedExtras.length > 0 ? `Chat on WhatsApp (${selectedExtras.length} add-on${selectedExtras.length > 1 ? 's' : ''})` : 'Chat on WhatsApp'}
+          </a>
+        )}
         {listing.paymentLink && (
           <a href={listing.paymentLink} target="_blank" rel="noreferrer"
             className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-secondary text-secondary-foreground rounded-xl font-semibold hover:bg-secondary/80 transition-colors">
