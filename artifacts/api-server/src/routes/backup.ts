@@ -1,17 +1,8 @@
 import { Router } from "express";
 import { spawn } from "child_process";
+import { requireAdmin } from "./listings";
 
 const router = Router();
-
-const ADMIN_TOKEN = process.env.ADMIN_PASSWORD || "admin123";
-
-function requireAdmin(req: any, res: any, next: any) {
-  const token = req.headers["x-admin-token"];
-  if (token !== ADMIN_TOKEN && token !== "gyw_admin_token") {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  next();
-}
 
 router.get("/admin/backup/database", requireAdmin, (req, res) => {
   const dbUrl = process.env.DATABASE_URL;
