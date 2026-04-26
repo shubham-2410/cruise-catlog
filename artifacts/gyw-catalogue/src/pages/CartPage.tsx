@@ -81,7 +81,7 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
 
   return (
     <div
-      className={`overflow-hidden select-none ${grabbing ? "cursor-grabbing" : "cursor-default"}`}
+      className={`overflow-hidden select-none ${grabbing ? "cursor-grabbing" : ""}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
