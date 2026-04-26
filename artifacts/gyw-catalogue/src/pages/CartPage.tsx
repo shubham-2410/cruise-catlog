@@ -15,10 +15,9 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
   const isPaused = useRef(false);
   const animRef = useRef<number>();
   const posRef = useRef(0);
-  const pointerStartX = useRef(0);
-  const pointerDown = useRef(false);
-  const didDrag = useRef(false);
-  const [grabbing, setGrabbing] = useState(false);
+  const dragStartX = useRef(0);
+  const dragActive = useRef(false);
+  const lastX = useRef(0);
 
   const items = extras.length > 0 ? [...extras, ...extras] : [];
 
@@ -48,44 +47,64 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
     return n;
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    pointerDown.current = true;
-    didDrag.current = false;
-    pointerStartX.current = e.clientX;
+  // Track drag on the scroll container only
+  const onTrackMouseDown = (e: React.MouseEvent) => {
+    dragActive.current = false;
+    dragStartX.current = e.clientX;
+    lastX.current = e.clientX;
     isPaused.current = true;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+
+    const onMove = (ev: MouseEvent) => {
+      const moved = Math.abs(ev.clientX - dragStartX.current);
+      if (moved > 8) dragActive.current = true;
+      if (dragActive.current) {
+        const delta = lastX.current - ev.clientX;
+        lastX.current = ev.clientX;
+        posRef.current = clampPos(posRef.current + delta);
+        if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      setTimeout(() => { isPaused.current = false; dragActive.current = false; }, 300);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!pointerDown.current) return;
-    const moved = Math.abs(e.clientX - pointerStartX.current);
-    if (moved > 6) {
-      didDrag.current = true;
-      setGrabbing(true);
-    }
-    if (didDrag.current) {
-      const delta = pointerStartX.current - e.clientX;
-      pointerStartX.current = e.clientX;
-      posRef.current = clampPos(posRef.current + delta);
-      if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
-    }
-  };
+  const onTrackTouchStart = (e: React.TouchEvent) => {
+    dragActive.current = false;
+    dragStartX.current = e.touches[0].clientX;
+    lastX.current = e.touches[0].clientX;
+    isPaused.current = true;
 
-  const onPointerUp = () => {
-    pointerDown.current = false;
-    setGrabbing(false);
-    setTimeout(() => { isPaused.current = false; }, 400);
+    const onMove = (ev: TouchEvent) => {
+      const moved = Math.abs(ev.touches[0].clientX - dragStartX.current);
+      if (moved > 10) dragActive.current = true;
+      if (dragActive.current) {
+        const delta = lastX.current - ev.touches[0].clientX;
+        lastX.current = ev.touches[0].clientX;
+        posRef.current = clampPos(posRef.current + delta);
+        if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
+      }
+    };
+    const onEnd = () => {
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onEnd);
+      setTimeout(() => { isPaused.current = false; dragActive.current = false; }, 300);
+    };
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("touchend", onEnd);
   };
 
   if (items.length === 0) return null;
 
   return (
     <div
-      className={`overflow-hidden select-none ${grabbing ? "cursor-grabbing" : ""}`}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      className="overflow-hidden select-none"
+      onMouseDown={onTrackMouseDown}
+      onTouchStart={onTrackTouchStart}
     >
       <div ref={trackRef} className="flex gap-3 w-max will-change-transform">
         {items.map((extra, i) => {
@@ -95,7 +114,7 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
           return (
             <div
               key={`${extra.name}-${i}`}
-              onClick={() => { if (!disabled && !didDrag.current) onAdd(extra); }}
+              onClick={() => { if (!disabled && !dragActive.current) onAdd(extra); }}
               className={`flex-shrink-0 w-32 rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all
                 ${inPackage ? "bg-primary/5 opacity-70" : "bg-secondary"}
                 ${!disabled ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : "cursor-default"}`}
