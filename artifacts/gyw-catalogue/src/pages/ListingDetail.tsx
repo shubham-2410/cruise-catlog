@@ -333,7 +333,8 @@ export default function ListingDetail() {
     if (h < 6) { // midnight → 5:59 AM slots cross into the next day
       const d = new Date(tripDate + "T00:00:00");
       d.setDate(d.getDate() + 1);
-      const next = d.toISOString().split("T")[0];
+      // Use local date parts to avoid UTC conversion shifting the date in non-UTC timezones
+      const next = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       setTripDate(next);
       setOverlapNotice(next);
     } else {
