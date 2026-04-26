@@ -1,8 +1,29 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 
 interface InquireModalProps {
   onClose: () => void;
+}
+
+type Puzzle = { question: string; answer: number };
+
+function generatePuzzle(): Puzzle {
+  const ops = ["+", "-", "×"] as const;
+  const op = ops[Math.floor(Math.random() * 3)];
+
+  if (op === "+") {
+    const a = Math.floor(Math.random() * 20) + 1;
+    const ans = Math.floor(Math.random() * 20) + 1;
+    return { question: `${a} + [ ] = ${a + ans}`, answer: ans };
+  } else if (op === "-") {
+    const ans = Math.floor(Math.random() * 15) + 1;
+    const a = Math.floor(Math.random() * 15) + 1;
+    return { question: `${a + ans} − [ ] = ${a}`, answer: ans };
+  } else {
+    const a = Math.floor(Math.random() * 9) + 2;
+    const ans = Math.floor(Math.random() * 9) + 2;
+    return { question: `${a} × [ ] = ${a * ans}`, answer: ans };
+  }
 }
 
 export function InquireModal({ onClose }: InquireModalProps) {
@@ -18,6 +39,9 @@ export function InquireModal({ onClose }: InquireModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const puzzle = useMemo(generatePuzzle, []);
+  const [puzzleInput, setPuzzleInput] = useState("");
+  const [puzzleError, setPuzzleError] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -29,6 +53,11 @@ export function InquireModal({ onClose }: InquireModalProps) {
       setError("Name and phone number are required.");
       return;
     }
+    if (parseInt(puzzleInput, 10) !== puzzle.answer) {
+      setPuzzleError(true);
+      return;
+    }
+    setPuzzleError(false);
     setError("");
     setSubmitting(true);
     try {
@@ -178,6 +207,22 @@ export function InquireModal({ onClose }: InquireModalProps) {
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}
+
+            {/* Math puzzle — bot prevention */}
+            <div className={`rounded-2xl border px-4 py-3 space-y-2 ${puzzleError ? "border-red-400 bg-red-50 dark:bg-red-950/20" : "border-border bg-secondary/40"}`}>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Quick check — solve to continue</p>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-bold text-foreground tracking-wide">{puzzle.question}</span>
+                <input
+                  type="number"
+                  value={puzzleInput}
+                  onChange={e => { setPuzzleInput(e.target.value); setPuzzleError(false); }}
+                  placeholder="?"
+                  className={`w-16 px-3 py-2 rounded-xl border text-sm text-center font-bold outline-none focus:ring-2 focus:ring-primary bg-background ${puzzleError ? "border-red-400 text-red-600" : "border-border"}`}
+                />
+              </div>
+              {puzzleError && <p className="text-xs text-red-500 font-medium">That's not right — please try again.</p>}
+            </div>
 
             <div className="flex justify-end gap-3 pt-2">
               <button
