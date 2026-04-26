@@ -5,10 +5,37 @@ interface InquireModalProps {
   onClose: () => void;
 }
 
-type Puzzle = { question: string; answer: number };
+type Puzzle = { question: string; answer: number; options: number[] };
 
 function rnd(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function buildOptions(correct: number, min: number, max: number): number[] {
+  const wrong = new Set<number>();
+  const offsets = [-3, -2, -1, 1, 2, 3];
+  // shuffle offsets
+  for (let i = offsets.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [offsets[i], offsets[j]] = [offsets[j], offsets[i]];
+  }
+  for (const off of offsets) {
+    const v = correct + off;
+    if (v >= min && v <= max && v !== correct) wrong.add(v);
+    if (wrong.size === 3) break;
+  }
+  // fallback: pick random if not enough
+  while (wrong.size < 3) {
+    const v = rnd(min, max);
+    if (v !== correct) wrong.add(v);
+  }
+  const opts = [correct, ...Array.from(wrong)];
+  // shuffle opts
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return opts;
 }
 
 function generatePuzzle(): Puzzle {
@@ -16,17 +43,17 @@ function generatePuzzle(): Puzzle {
   const op = ops[Math.floor(Math.random() * 3)];
 
   if (op === "+") {
-    const ans = rnd(1, 20);           // answer always 1–20
+    const ans = rnd(1, 20);
     const a   = rnd(1, 20);
-    return { question: `${a} + [ ] = ${a + ans}`, answer: ans };
+    return { question: `${a} + [ ] = ${a + ans}`, answer: ans, options: buildOptions(ans, 1, 20) };
   } else if (op === "-") {
-    const ans = rnd(1, 20);           // answer always 1–20
+    const ans = rnd(1, 20);
     const a   = rnd(1, 20);
-    return { question: `${a + ans} − [ ] = ${a}`, answer: ans };
+    return { question: `${a + ans} − [ ] = ${a}`, answer: ans, options: buildOptions(ans, 1, 20) };
   } else {
-    const ans = rnd(2, 10);           // answer 2–10 (within 20)
+    const ans = rnd(2, 10);
     const a   = rnd(2, 10);
-    return { question: `${a} × [ ] = ${a * ans}`, answer: ans };
+    return { question: `${a} × [ ] = ${a * ans}`, answer: ans, options: buildOptions(ans, 2, 10) };
   }
 }
 
@@ -229,8 +256,8 @@ export function InquireModal({ onClose }: InquireModalProps) {
                   onChange={e => { setPuzzleInput(e.target.value); setPuzzleError(false); }}
                   className={`w-20 px-2 py-2 rounded-xl border text-sm text-center font-bold outline-none focus:ring-2 focus:ring-primary bg-background ${puzzleError ? "border-red-400 text-red-600" : "border-border"}`}
                 >
-                  <option value="">?</option>
-                  {Array.from({ length: 20 }, (_, i) => i + 1).map(n => (
+                  <option value="">Select</option>
+                  {puzzle.options.map(n => (
                     <option key={n} value={n}>{n}</option>
                   ))}
                 </select>
