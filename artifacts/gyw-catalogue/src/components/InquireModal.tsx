@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { X } from "lucide-react";
+import { useState } from "react";
+import { X, RefreshCw } from "lucide-react";
 
 interface InquireModalProps {
   onClose: () => void;
@@ -43,10 +43,16 @@ export function InquireModal({ onClose }: InquireModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
-  const puzzle = useMemo(generatePuzzle, []);
+  const [puzzle, setPuzzle] = useState<Puzzle>(generatePuzzle);
   const [puzzleInput, setPuzzleInput] = useState("");
   const [puzzleError, setPuzzleError] = useState(false);
   const puzzleSolved = puzzleInput !== "" && parseInt(puzzleInput, 10) === puzzle.answer;
+
+  const refreshPuzzle = () => {
+    setPuzzle(generatePuzzle());
+    setPuzzleInput("");
+    setPuzzleError(false);
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -228,6 +234,14 @@ export function InquireModal({ onClose }: InquireModalProps) {
                     <option key={n} value={n}>{n}</option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  onClick={refreshPuzzle}
+                  title="Get a new puzzle"
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
               </div>
               {puzzleError && <p className="text-xs text-red-500 font-medium">That's not right — please try again.</p>}
             </div>
