@@ -11,23 +11,21 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
   pkgIncludedNames: Set<string>;
   onAdd: (e: CartExtra) => void;
 }) {
-  const outerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const isPaused = useRef(false);
   const animRef = useRef<number>();
   const posRef = useRef(0);
-  const dragStartX = useRef(0);
-  const isDragging = useRef(false);
-  const dragDist = useRef(0);
+  const pointerStartX = useRef(0);
+  const pointerDown = useRef(false);
+  const didDrag = useRef(false);
+  const [grabbing, setGrabbing] = useState(false);
 
   const items = extras.length > 0 ? [...extras, ...extras] : [];
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track || extras.length === 0) return;
-
     const speed = 0.18;
-
     const tick = () => {
       if (!isPaused.current && track) {
         posRef.current += speed;
@@ -37,7 +35,6 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
       }
       animRef.current = requestAnimationFrame(tick);
     };
-
     animRef.current = requestAnimationFrame(tick);
     return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
   }, [extras.length]);
@@ -52,70 +49,77 @@ function ExtrasCarousel({ extras, selectedNames, pkgIncludedNames, onAdd }: {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    isDragging.current = true;
-    dragDist.current = 0;
-    dragStartX.current = e.clientX;
+    pointerDown.current = true;
+    didDrag.current = false;
+    pointerStartX.current = e.clientX;
     isPaused.current = true;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!isDragging.current) return;
-    const delta = dragStartX.current - e.clientX;
-    dragDist.current += Math.abs(delta);
-    dragStartX.current = e.clientX;
-    posRef.current = clampPos(posRef.current + delta);
-    if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
+    if (!pointerDown.current) return;
+    const moved = Math.abs(e.clientX - pointerStartX.current);
+    if (moved > 6) {
+      didDrag.current = true;
+      setGrabbing(true);
+    }
+    if (didDrag.current) {
+      const delta = pointerStartX.current - e.clientX;
+      pointerStartX.current = e.clientX;
+      posRef.current = clampPos(posRef.current + delta);
+      if (trackRef.current) trackRef.current.style.transform = `translateX(-${posRef.current}px)`;
+    }
   };
 
   const onPointerUp = () => {
-    if (!isDragging.current) return;
-    isDragging.current = false;
-    setTimeout(() => { isPaused.current = false; }, 300);
+    pointerDown.current = false;
+    setGrabbing(false);
+    setTimeout(() => { isPaused.current = false; }, 400);
   };
 
   if (items.length === 0) return null;
 
   return (
     <div
-      ref={outerRef}
-      className="overflow-hidden cursor-grab active:cursor-grabbing select-none"
+      className={`overflow-hidden select-none ${grabbing ? "cursor-grabbing" : "cursor-default"}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
       <div ref={trackRef} className="flex gap-3 w-max will-change-transform">
-      {items.map((extra, i) => {
-        const isAdded = selectedNames.has(extra.name);
-        const inPackage = pkgIncludedNames.has(extra.name);
-        const disabled = isAdded || inPackage;
-        return (
-          <div
-            key={`${extra.name}-${i}`}
-            onClick={() => { if (!disabled && dragDist.current < 5) onAdd(extra); }}
-            className={`flex-shrink-0 w-32 rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all ${inPackage ? "bg-primary/5 opacity-70" : "bg-secondary"} ${!disabled ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : ""}`}
-          >
-            {extra.icon
-              ? <span className="text-3xl leading-none">{extra.icon}</span>
-              : <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-4 h-4 text-primary" /></div>
-            }
-            <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
-            {extra.price && !inPackage && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
+        {items.map((extra, i) => {
+          const isAdded = selectedNames.has(extra.name);
+          const inPackage = pkgIncludedNames.has(extra.name);
+          const disabled = isAdded || inPackage;
+          return (
             <div
-              className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold text-center pointer-events-none ${
-                inPackage
-                  ? "bg-primary/15 text-primary"
-                  : isAdded
-                    ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                    : "bg-primary text-primary-foreground"
-              }`}
+              key={`${extra.name}-${i}`}
+              onClick={() => { if (!disabled && !didDrag.current) onAdd(extra); }}
+              className={`flex-shrink-0 w-32 rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all
+                ${inPackage ? "bg-primary/5 opacity-70" : "bg-secondary"}
+                ${!disabled ? "cursor-pointer hover:bg-secondary/70 active:scale-95" : "cursor-default"}`}
             >
-              {inPackage ? "🎁 In package" : isAdded ? "✓ Added" : "+ Add"}
+              {extra.icon
+                ? <span className="text-3xl leading-none">{extra.icon}</span>
+                : <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Plus className="w-4 h-4 text-primary" /></div>
+              }
+              <p className="font-semibold text-xs leading-tight line-clamp-2 flex-1">{extra.name}</p>
+              {extra.price && !inPackage && <p className="text-xs font-bold text-amber-600 dark:text-amber-400">₹{extra.price}</p>}
+              <div
+                className={`w-full mt-1 py-1.5 rounded-xl text-xs font-semibold text-center pointer-events-none ${
+                  inPackage
+                    ? "bg-primary/15 text-primary"
+                    : isAdded
+                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                      : "bg-primary text-primary-foreground"
+                }`}
+              >
+                {inPackage ? "🎁 In package" : isAdded ? "✓ Added" : "+ Add"}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
       </div>
     </div>
   );
