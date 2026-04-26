@@ -467,7 +467,7 @@ export default function ListingDetail() {
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Create Bookings</h3>
             {!tripDate && (
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-accent bg-accent/10 border border-accent/30 px-2 py-0.5 rounded-full animate-pulse">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-red-500 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full animate-pulse">
                 Start here
               </span>
             )}
