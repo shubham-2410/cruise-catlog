@@ -13,7 +13,7 @@ function requireAdmin(req: any, res: any, next: any) {
   next();
 }
 
-router.get("/api/admin/backup/database", requireAdmin, (req, res) => {
+router.get("/admin/backup/database", requireAdmin, (req, res) => {
   const dbUrl = process.env.DATABASE_URL;
   if (!dbUrl) {
     return res.status(500).json({ error: "DATABASE_URL not configured" });
