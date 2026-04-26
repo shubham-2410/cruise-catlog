@@ -221,8 +221,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Catalog Section ── */}
-      <section className="py-10 px-4 flex-grow">
-        <div className="container mx-auto max-w-7xl">
+      <section className="py-10 px-4 sm:px-6 lg:px-8 xl:px-10 flex-grow">
           <div className="flex items-center gap-4 mb-8">
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground whitespace-nowrap">
               {searchTerm ? "Search Results" : "Featured Yachts"}
@@ -250,7 +249,7 @@ export default function HomePage() {
               <p className="text-muted-foreground">Try adjusting your search criteria.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredListings.map((listing, idx) => (
                 <motion.div
                   key={listing.id}
@@ -263,7 +262,6 @@ export default function HomePage() {
               ))}
             </div>
           )}
-        </div>
       </section>
     </div>
   );
