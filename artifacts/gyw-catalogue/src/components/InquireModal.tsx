@@ -7,21 +7,25 @@ interface InquireModalProps {
 
 type Puzzle = { question: string; answer: number };
 
+function rnd(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 function generatePuzzle(): Puzzle {
   const ops = ["+", "-", "×"] as const;
   const op = ops[Math.floor(Math.random() * 3)];
 
   if (op === "+") {
-    const a = Math.floor(Math.random() * 20) + 1;
-    const ans = Math.floor(Math.random() * 20) + 1;
+    const ans = rnd(1, 20);           // answer always 1–20
+    const a   = rnd(1, 20);
     return { question: `${a} + [ ] = ${a + ans}`, answer: ans };
   } else if (op === "-") {
-    const ans = Math.floor(Math.random() * 15) + 1;
-    const a = Math.floor(Math.random() * 15) + 1;
+    const ans = rnd(1, 20);           // answer always 1–20
+    const a   = rnd(1, 20);
     return { question: `${a + ans} − [ ] = ${a}`, answer: ans };
   } else {
-    const a = Math.floor(Math.random() * 9) + 2;
-    const ans = Math.floor(Math.random() * 9) + 2;
+    const ans = rnd(2, 10);           // answer 2–10 (within 20)
+    const a   = rnd(2, 10);
     return { question: `${a} × [ ] = ${a * ans}`, answer: ans };
   }
 }
