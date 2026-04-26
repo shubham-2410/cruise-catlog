@@ -67,8 +67,14 @@ export default function HomePage() {
     );
   }) || []).slice().sort((a, b) => {
     if (!sortOrder) return 0;
-    const pa = Number(a.pricePerHour ?? 0);
-    const pb = Number(b.pricePerHour ?? 0);
+    const effectivePrice = (l: typeof a) => {
+      const sp = Number(l.sailingPrice ?? 0);
+      const ap = Number(l.anchoragePrice ?? 0);
+      if (sp > 0) return ap > 0 ? Math.min(sp + ap, sp * 2) : sp * 2;
+      return Number(l.sellingPrice ?? 0);
+    };
+    const pa = effectivePrice(a);
+    const pb = effectivePrice(b);
     return sortOrder === "asc" ? pa - pb : pb - pa;
   });
 
