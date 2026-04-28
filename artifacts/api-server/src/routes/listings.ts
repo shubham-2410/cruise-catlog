@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db, listingsTable, extraChargeablesTable, packagesTable } from "@workspace/db";
-import { paymentSettingsTable } from "@workspace/db/schema";
+import { paymentSettingsTable, blockedSlotsTable } from "@workspace/db/schema";
 import { eq, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import crypto from "crypto";
@@ -125,6 +125,7 @@ async function formatListing(row: typeof listingsTable.$inferSelect) {
     hourlySlotEndTime: row.hourlySlotEndTime ?? null,
     slotsOnlineEnabled: row.slotsOnlineEnabled,
     similarYachtIds: row.similarYachtIds ?? [],
+    onlineSaleStartDate: row.onlineSaleStartDate ?? null,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt.toISOString(),
@@ -165,6 +166,7 @@ function formatListingSync(row: typeof listingsTable.$inferSelect) {
     hourlySlotEndTime: row.hourlySlotEndTime ?? null,
     slotsOnlineEnabled: row.slotsOnlineEnabled,
     similarYachtIds: row.similarYachtIds ?? [],
+    onlineSaleStartDate: row.onlineSaleStartDate ?? null,
     isPublished: row.isPublished,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt.toISOString(),
@@ -390,6 +392,7 @@ const listingBodySchema = z.object({
   hourlySlotEndTime: z.string().nullish(),
   slotsOnlineEnabled: z.boolean().optional(),
   similarYachtIds: z.array(z.number().int()).optional(),
+  onlineSaleStartDate: z.string().nullish(),
   isPublished: z.boolean().optional(),
   sortOrder: z.coerce.number().optional(),
 });
@@ -434,6 +437,7 @@ router.post("/admin/listings", requireAdmin, async (req, res) => {
         hourlySlotEndTime: data.hourlySlotEndTime ?? null,
         slotsOnlineEnabled: data.slotsOnlineEnabled ?? false,
         similarYachtIds: data.similarYachtIds ?? [],
+        onlineSaleStartDate: data.onlineSaleStartDate ?? null,
         isPublished: data.isPublished ?? true,
         sortOrder: data.sortOrder ?? 0,
       })
@@ -490,6 +494,7 @@ router.put("/admin/listings/:id", requireAdmin, async (req, res) => {
         hourlySlotEndTime: data.hourlySlotEndTime ?? null,
         slotsOnlineEnabled: data.slotsOnlineEnabled ?? false,
         similarYachtIds: data.similarYachtIds ?? [],
+        onlineSaleStartDate: data.onlineSaleStartDate ?? null,
         isPublished: data.isPublished ?? true,
         sortOrder: data.sortOrder ?? 0,
         updatedAt: new Date(),
@@ -741,6 +746,75 @@ router.delete("/admin/packages/:id", requireAdmin, async (req, res) => {
     if (!rows[0]) { res.status(404).json({ error: "Not found" }); return; }
     res.json({ success: true });
   } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── Blocked Slots ────────────────────────────────────────────────────────────
+
+const blockedSlotBodySchema = z.object({
+  listingId: z.coerce.number().int(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  slot: z.string().nullish(),
+  reason: z.string().nullish(),
+});
+
+// Admin: list all blocked slots for a listing
+router.get("/admin/blocked-slots/:listingId", requireAdmin, async (req, res) => {
+  try {
+    const listingId = parseInt(req.params.listingId, 10);
+    if (isNaN(listingId)) { res.status(400).json({ error: "Invalid listing id" }); return; }
+    const rows = await db.select().from(blockedSlotsTable)
+      .where(eq(blockedSlotsTable.listingId, listingId))
+      .orderBy(asc(blockedSlotsTable.date), asc(blockedSlotsTable.id));
+    res.json(rows.map(r => ({ id: r.id, listingId: r.listingId, date: r.date, slot: r.slot ?? null, reason: r.reason ?? null, createdAt: r.createdAt.toISOString() })));
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch blocked slots");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Admin: add a blocked slot
+router.post("/admin/blocked-slots", requireAdmin, async (req, res) => {
+  try {
+    const parsed = blockedSlotBodySchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+    const { listingId, date, slot, reason } = parsed.data;
+    const rows = await db.insert(blockedSlotsTable)
+      .values({ listingId, date, slot: slot ?? null, reason: reason ?? null })
+      .returning();
+    const r = rows[0];
+    res.status(201).json({ id: r.id, listingId: r.listingId, date: r.date, slot: r.slot ?? null, reason: r.reason ?? null, createdAt: r.createdAt.toISOString() });
+  } catch (err) {
+    req.log.error({ err }, "Failed to create blocked slot");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Admin: remove a blocked slot
+router.delete("/admin/blocked-slots/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+    await db.delete(blockedSlotsTable).where(eq(blockedSlotsTable.id, id));
+    res.json({ success: true });
+  } catch (err) {
+    req.log.error({ err }, "Failed to delete blocked slot");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Public: get blocked slots for a listing (for the booking UI)
+router.get("/listings/:id/blocked-slots", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+    const rows = await db.select().from(blockedSlotsTable)
+      .where(eq(blockedSlotsTable.listingId, id))
+      .orderBy(asc(blockedSlotsTable.date));
+    res.json(rows.map(r => ({ id: r.id, date: r.date, slot: r.slot ?? null })));
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch public blocked slots");
     res.status(500).json({ error: "Internal server error" });
   }
 });

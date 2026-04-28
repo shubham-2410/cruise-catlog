@@ -88,6 +88,7 @@ const formSchema = z.object({
   paymentLink: z.string().nullable().optional(),
   paymentQrUrl: z.string().nullable().optional(),
   guestCapacity: z.coerce.number().int().nullable().optional(),
+  onlineSaleStartDate: z.string().nullable().optional(),
   isPublished: z.boolean(),
   sortOrder: z.coerce.number().default(0),
   seoDescription: z.string().nullable().optional(),
@@ -158,6 +159,20 @@ export function AdminListingForm({
   const [similarYachtSearch, setSimilarYachtSearch] = useState("");
   const [seoKeywordsState, setSeoKeywordsState] = useState<string[]>([]);
   const [seoKeywordInput, setSeoKeywordInput] = useState("");
+
+  type BlockedSlot = { id: number; date: string; slot: string | null; reason: string | null };
+  const [blockedSlots, setBlockedSlots] = useState<BlockedSlot[]>([]);
+  const [blockDate, setBlockDate] = useState("");
+  const [blockSlot, setBlockSlot] = useState("");
+  const [blockReason, setBlockReason] = useState("");
+  const [blockLoading, setBlockLoading] = useState(false);
+
+  useEffect(() => {
+    if (listing?.id && token) {
+      fetch(`/api/admin/blocked-slots/${listing.id}`, { headers: { "X-Admin-Token": token } })
+        .then(r => r.json()).then(data => { if (Array.isArray(data)) setBlockedSlots(data); });
+    }
+  }, [listing?.id, token]);
   const toggleHourlySlot = (slot: string) =>
     setHourlySlots(prev => prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot]);
 
@@ -224,6 +239,7 @@ export function AdminListingForm({
       paymentLink: "",
       paymentQrUrl: "",
       guestCapacity: null,
+      onlineSaleStartDate: null,
       isPublished: true,
       sortOrder: 0,
     }
@@ -264,6 +280,7 @@ export function AdminListingForm({
         slotEndTime: listing.slotEndTime ?? "16:00",
         hourlySlotEndTime: listing.hourlySlotEndTime ?? "15:00",
         slotsOnlineEnabled: listing.slotsOnlineEnabled ?? false,
+        onlineSaleStartDate: (listing as any).onlineSaleStartDate ?? null,
       });
       const existingInclusions = listing.inclusions ?? [];
       setSelectedInclusions(existingInclusions);
@@ -320,6 +337,30 @@ export function AdminListingForm({
       console.error(e);
       alert("Failed to save. Check console.");
     }
+  };
+
+  const addBlockedSlot = async () => {
+    if (!listing?.id || !blockDate || !token) return;
+    setBlockLoading(true);
+    try {
+      const res = await fetch("/api/admin/blocked-slots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-Token": token },
+        body: JSON.stringify({ listingId: listing.id, date: blockDate, slot: blockSlot.trim() || null, reason: blockReason.trim() || null }),
+      });
+      if (res.ok) {
+        const row = await res.json();
+        setBlockedSlots(prev => [...prev, row]);
+        setBlockSlot("");
+        setBlockReason("");
+      }
+    } finally { setBlockLoading(false); }
+  };
+
+  const removeBlockedSlot = async (id: number) => {
+    if (!token) return;
+    await fetch(`/api/admin/blocked-slots/${id}`, { method: "DELETE", headers: { "X-Admin-Token": token } });
+    setBlockedSlots(prev => prev.filter(b => b.id !== id));
   };
 
   const isPending = createMut.isPending || updateMut.isPending;
@@ -778,10 +819,110 @@ export function AdminListingForm({
               <input type="number" {...form.register("sortOrder")} className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none" />
             </div>
 
-            <div className="space-y-2 flex items-center gap-3 pt-6">
+            {/* Online Sale Start Date */}
+            <div className="space-y-2 rounded-2xl border border-border bg-secondary/30 p-4">
+              <div>
+                <label className="text-sm font-semibold">Online Sale Start Date</label>
+                <p className="text-xs text-muted-foreground mt-0.5">Customers cannot book this listing online before this date. Leave blank to allow booking immediately.</p>
+              </div>
+              <input
+                type="date"
+                {...form.register("onlineSaleStartDate")}
+                className="w-full px-4 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+              />
+              {form.watch("onlineSaleStartDate") && (
+                <button type="button" onClick={() => form.setValue("onlineSaleStartDate", null)}
+                  className="text-xs text-muted-foreground hover:text-destructive transition-colors">
+                  ✕ Clear date (open immediately)
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2 flex items-center gap-3 pt-2">
               <input type="checkbox" id="isPublished" {...form.register("isPublished")} className="w-5 h-5 rounded accent-primary" />
               <label htmlFor="isPublished" className="text-sm font-medium cursor-pointer">Publish to public catalog</label>
             </div>
+
+            {/* Blocked Dates & Slots — only when editing an existing listing */}
+            {listing?.id && (
+              <div className="space-y-4 rounded-2xl border border-border bg-secondary/30 p-4">
+                <div>
+                  <h3 className="text-sm font-semibold flex items-center gap-2">🚫 Blocked Dates &amp; Slots</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Block a full date or a specific time slot so customers cannot book it online.</p>
+                </div>
+
+                {/* Add block form */}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Date *</label>
+                      <input
+                        type="date"
+                        value={blockDate}
+                        onChange={e => setBlockDate(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Time Slot (leave blank = full day)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 6:00 - 8:00"
+                        value={blockSlot}
+                        onChange={e => setBlockSlot(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Reason (optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Maintenance, Private event"
+                      value={blockReason}
+                      onChange={e => setBlockReason(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-background border border-border focus:ring-2 focus:ring-primary outline-none text-sm"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!blockDate || blockLoading}
+                    onClick={addBlockedSlot}
+                    className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50 hover:bg-primary/90 transition-colors"
+                  >
+                    {blockLoading ? "Blocking..." : "Block Date / Slot"}
+                  </button>
+                </div>
+
+                {/* Existing blocked slots list */}
+                {blockedSlots.length > 0 && (
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Currently Blocked</p>
+                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                      {blockedSlots.map(b => (
+                        <div key={b.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-background border border-border">
+                          <div className="min-w-0 flex-1">
+                            <span className="text-sm font-semibold text-foreground">
+                              {new Date(b.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                            </span>
+                            {b.slot && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{b.slot}</span>}
+                            {!b.slot && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive font-medium">Full Day</span>}
+                            {b.reason && <p className="text-xs text-muted-foreground mt-0.5 truncate">{b.reason}</p>}
+                          </div>
+                          <button type="button" onClick={() => removeBlockedSlot(b.id)}
+                            className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {blockedSlots.length === 0 && (
+                  <p className="text-xs text-muted-foreground italic">No dates or slots blocked yet.</p>
+                )}
+              </div>
+            )}
 
           </div>
 

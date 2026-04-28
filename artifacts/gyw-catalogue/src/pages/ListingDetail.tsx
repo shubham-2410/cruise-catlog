@@ -301,12 +301,18 @@ export default function ListingDetail() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
+  const [blockedSlots, setBlockedSlots] = useState<{ date: string; slot: string | null }[]>([]);
   useEffect(() => {
     fetch("/api/packages").then(r => r.json()).then(data => {
       if (Array.isArray(data)) setPackages(data);
     }).catch(() => {});
     fetch("/api/payment-settings").then(r => r.json()).then(d => setPaySettings(d)).catch(() => {});
   }, []);
+  useEffect(() => {
+    if (!listing) return;
+    fetch(`/api/listings/${listing.id}/blocked-slots`)
+      .then(r => r.json()).then(data => { if (Array.isArray(data)) setBlockedSlots(data); }).catch(() => {});
+  }, [listing?.id]);
 
   // Calendar close-on-outside handled via backdrop (see BookingPanel)
 
@@ -441,11 +447,31 @@ export default function ListingDetail() {
   const slotDurationHours = effectiveDurationId === "custom"
     ? customHours
     : (durationOptions.find(d => d.id === effectiveDurationId)?.hours ?? 1);
-  const generatedSlots: string[] = is1h
+  const rawGeneratedSlots: string[] = is1h
     ? (listing.hourlyEnabled && listing.hourlySlots?.length > 0 ? listing.hourlySlots : [])
     : (listing.slotsOnlineEnabled && listing.slotStartTime && listing.slotEndTime
         ? generateSlots(listing.slotStartTime, listing.slotEndTime, slotDurationHours)
         : []);
+
+  // Blocked dates/slots enforcement
+  const fullyBlockedDates = new Set(blockedSlots.filter(b => !b.slot).map(b => b.date));
+  const blockedSlotsByDate: Record<string, Set<string>> = {};
+  blockedSlots.filter(b => b.slot).forEach(b => {
+    if (!blockedSlotsByDate[b.date]) blockedSlotsByDate[b.date] = new Set();
+    blockedSlotsByDate[b.date].add(b.slot!);
+  });
+  const isDateFullyBlocked = (d: string) => fullyBlockedDates.has(d);
+  const generatedSlots: string[] = rawGeneratedSlots.filter(s => {
+    if (!tripDate) return true;
+    const blockedForDate = blockedSlotsByDate[tripDate];
+    if (!blockedForDate) return true;
+    return !blockedForDate.has(s);
+  });
+
+  // Online sale start date gate
+  const onlineSaleStartDate: string | null = (listing as any).onlineSaleStartDate ?? null;
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const bookingGated = !!(onlineSaleStartDate && onlineSaleStartDate > todayStr);
 
   // Pre-compute extras data for reuse in both mobile and desktop panels
   const extrasData = (() => {
@@ -459,8 +485,23 @@ export default function ListingDetail() {
 
   const BookingPanel = () => (
     <div className="space-y-5">
+
+      {/* Online sale gating banner */}
+      {bookingGated && (
+        <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-300 px-4 py-3">
+          <CalendarDays className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-amber-800">Bookings not open yet</p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              Online booking for this listing opens on{" "}
+              <strong>{new Date(onlineSaleStartDate! + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong>.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Trip Date + Duration Picker */}
-      <div className="pb-4 border-b border-border/50 space-y-4">
+      <div className={`pb-4 border-b border-border/50 space-y-4 ${bookingGated ? "opacity-40 pointer-events-none select-none" : ""}`}>
 
         {/* Trip Date */}
         <div className="space-y-1.5">
@@ -708,8 +749,19 @@ export default function ListingDetail() {
         )}
       </div>
 
+      {/* Blocked date warning */}
+      {tripDate && isDateFullyBlocked(tripDate) && (
+        <div className="flex items-start gap-3 rounded-xl bg-red-50 border border-red-300 px-4 py-3">
+          <X className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold text-red-800">This date is unavailable</p>
+            <p className="text-xs text-red-700 mt-0.5">This date has been blocked by the operator. Please choose a different date.</p>
+          </div>
+        </div>
+      )}
+
       {/* Extras / Packages — shown sequentially: date → duration → slot → extras */}
-      {(extrasData.hasExtras || extrasData.hasPackages) && !!tripDate && (!hasDurationPricing || selectedDurationId !== null) && (generatedSlots.length === 0 || !!selectedSlot) && (() => {
+      {(extrasData.hasExtras || extrasData.hasPackages) && !!tripDate && !isDateFullyBlocked(tripDate) && (!hasDurationPricing || selectedDurationId !== null) && (generatedSlots.length === 0 || !!selectedSlot) && (() => {
         const { extras, hasExtras, hasPackages } = extrasData;
         const showToggle = hasExtras && hasPackages;
         return (
@@ -867,7 +919,7 @@ export default function ListingDetail() {
       <div className="flex flex-col gap-3">
         {(() => {
           const needsSlot = generatedSlots.length > 0;
-          const cartDisabled = !tripDate || (hasDurationPricing && selectedDurationId === null) || (needsSlot && !selectedSlot);
+          const cartDisabled = !tripDate || isDateFullyBlocked(tripDate) || bookingGated || (hasDurationPricing && selectedDurationId === null) || (needsSlot && !selectedSlot);
           return (
         <button
           disabled={cartDisabled}

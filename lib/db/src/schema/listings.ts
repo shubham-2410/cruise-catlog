@@ -1,4 +1,4 @@
-import { pgTable, serial, text, numeric, boolean, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, numeric, boolean, integer, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -33,6 +33,7 @@ export const listingsTable = pgTable("listings", {
   similarYachtIds: integer("similar_yacht_ids").array().notNull().default([]),
   seoKeywords: text("seo_keywords").array().notNull().default([]),
   seoDescription: text("seo_description"),
+  onlineSaleStartDate: date("online_sale_start_date"),
   isPublished: boolean("is_published").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -87,3 +88,16 @@ export const seoSettingsTable = pgTable("seo_settings", {
   youtubeUrl: text("youtube_url"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+export const blockedSlotsTable = pgTable("blocked_slots", {
+  id: serial("id").primaryKey(),
+  listingId: integer("listing_id").notNull(),
+  date: date("date").notNull(),
+  slot: text("slot"),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertBlockedSlotSchema = createInsertSchema(blockedSlotsTable).omit({ id: true, createdAt: true });
+export type InsertBlockedSlot = z.infer<typeof insertBlockedSlotSchema>;
+export type BlockedSlot = typeof blockedSlotsTable.$inferSelect;
