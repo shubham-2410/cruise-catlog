@@ -292,8 +292,8 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 items-start">
 
             {/* Brand column */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
+            <div className="space-y-4 text-center flex flex-col items-center">
+              <div className="flex items-center justify-center gap-2">
                 <AnchorIcon className="w-6 h-6 text-accent shrink-0" />
                 <span className="font-display text-xl font-bold tracking-tight">Goa Yacht World</span>
               </div>
