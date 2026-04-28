@@ -301,7 +301,7 @@ export default function HomePage() {
                 Luxury yacht charters, sunset cruises &amp; private boat experiences along the stunning Goa coastline.
               </p>
               {/* Social icons */}
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex items-center justify-center gap-3 pt-1">
                 <a href="https://www.instagram.com/goayachtworld" target="_blank" rel="noreferrer"
                   className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-foreground/10 hover:bg-accent hover:text-accent-foreground transition-all">
                   <Instagram className="w-4 h-4" />
