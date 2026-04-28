@@ -293,8 +293,7 @@ export default function HomePage() {
 
             {/* Brand column */}
             <div className="space-y-4 text-center flex flex-col items-center">
-              <div className="flex items-center justify-center gap-2">
-                <AnchorIcon className="w-6 h-6 text-accent shrink-0" />
+              <div className="flex items-center justify-center">
                 <span className="font-display text-xl font-bold tracking-tight">{seoSettings?.siteTitle || "Goa Yacht World"}</span>
               </div>
               <p className="text-sm text-primary-foreground/70 leading-relaxed">
