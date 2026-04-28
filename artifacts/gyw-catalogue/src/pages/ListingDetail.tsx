@@ -160,11 +160,12 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
   const dragStartX = useRef(0);
   const dragStartPos = useRef(0);
 
-  const cards = similar.length > 0 ? [...similar, ...similar] : [];
+  const shouldLoop = similar.length > 1;
+  const cards = similar.length > 0 ? (shouldLoop ? [...similar, ...similar] : [...similar]) : [];
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || cards.length === 0) return;
+    if (!track || cards.length === 0 || !shouldLoop) return;
 
     const speed = 0.5;
 
@@ -181,7 +182,7 @@ function SimilarStrip({ similar }: { similar: SimilarListing[] }) {
 
     rafRef.current = requestAnimationFrame(tick);
     return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [cards.length]);
+  }, [cards.length, shouldLoop]);
 
   const onDragStart = (clientX: number) => {
     isDragging.current = true;
