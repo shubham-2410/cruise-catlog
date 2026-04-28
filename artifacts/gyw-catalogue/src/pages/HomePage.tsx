@@ -295,7 +295,7 @@ export default function HomePage() {
             <div className="space-y-4 text-center flex flex-col items-center">
               <div className="flex items-center justify-center gap-2">
                 <AnchorIcon className="w-6 h-6 text-accent shrink-0" />
-                <span className="font-display text-xl font-bold tracking-tight">Goa Yacht World</span>
+                <span className="font-display text-xl font-bold tracking-tight">{seoSettings?.siteTitle || "Goa Yacht World"}</span>
               </div>
               <p className="text-sm text-primary-foreground/70 leading-relaxed">
                 Luxury yacht charters, sunset cruises &amp; private boat experiences along the stunning Goa coastline.
