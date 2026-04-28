@@ -630,7 +630,7 @@ export default function ListingDetail() {
                                   : "bg-background border-border text-foreground hover:border-accent/50"
                               }`}
                             >
-                              {slot}
+                              {slot.replace(/\s*(AM|PM)/gi, "")}
                             </button>
                           );
                         })}
