@@ -73,12 +73,12 @@ function renderMessageContent(content: string, accent: string) {
 
 function parsePosition(position: string) {
   const map: Record<string, string> = {
-    "bottom-right": "bottom-4 right-4",
-    "bottom-left": "bottom-4 left-4",
+    "bottom-right": "bottom-20 right-4 md:bottom-4",
+    "bottom-left": "bottom-20 left-4 md:bottom-4",
     "top-right": "top-20 right-4",
     "top-left": "top-20 left-4",
   };
-  return map[position] || "bottom-4 right-4";
+  return map[position] || "bottom-20 right-4 md:bottom-4";
 }
 
 export function ChatbotWidget({ embedToken }: { embedToken?: string } = {}) {
