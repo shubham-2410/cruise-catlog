@@ -1081,7 +1081,7 @@ export default function ListingDetail() {
             )}
 
             {/* Mobile booking panel — hidden on md+ */}
-            <div className="md:hidden bg-card rounded-2xl border border-border p-5">
+            <div id="booking-panel" className="md:hidden bg-card rounded-2xl border border-border p-5">
               <BookingPanel />
             </div>
 
@@ -1166,14 +1166,15 @@ export default function ListingDetail() {
                 <span className="text-xs text-muted-foreground font-medium">{unit2}</span>
               </div>
             </div>
-            <a
-              href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}. Please share availability and details.`)}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              onClick={() => {
+                const panel = document.getElementById("booking-panel");
+                if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               className="flex-shrink-0 flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
             >
               Book Now
-            </a>
+            </button>
           </div>
         );
       })()}
