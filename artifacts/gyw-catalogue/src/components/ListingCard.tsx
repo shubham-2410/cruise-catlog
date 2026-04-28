@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { PlayCircle, MessageCircle, Anchor, Share2, Users, X, CalendarDays, Copy, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { PlayCircle, MessageCircle, Anchor, Share2, Users, X, CalendarDays, Copy, Check, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import type { Listing } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink, getShareWhatsAppLink } from "@/lib/utils";
@@ -291,7 +291,7 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
               <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
                 {listing.name}
               </h3>
-              <p className="text-xs font-medium text-primary/80 mt-0.5">📍 Goa, India</p>
+              <p className="flex items-center gap-1 text-xs font-medium text-primary/80 mt-0.5"><MapPin className="w-3 h-3 shrink-0" /> Goa, India</p>
             </div>
             <div className="flex gap-2 shrink-0">
               {listing.videoUrl && (

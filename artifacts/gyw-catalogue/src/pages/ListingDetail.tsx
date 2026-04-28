@@ -1,7 +1,7 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X, Download } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X, Download, MapPin } from "lucide-react";
 import { downloadListingPDF } from "@/lib/downloadPDF";
 import { Link } from "wouter";
 import { useState, useRef, useEffect } from "react";
@@ -984,7 +984,7 @@ export default function ListingDetail() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h1 className="font-display text-2xl font-bold text-foreground leading-tight">{listing.name}</h1>
-                  <p className="text-sm font-medium text-primary mt-0.5">📍 Goa, India</p>
+                  <p className="flex items-center gap-1 text-sm font-medium text-primary mt-0.5"><MapPin className="w-3.5 h-3.5 shrink-0" /> Goa, India</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
