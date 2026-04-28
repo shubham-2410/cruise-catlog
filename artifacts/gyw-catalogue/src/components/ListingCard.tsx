@@ -287,10 +287,13 @@ export function ListingCard({ listing, bookingWhatsapp }: ListingCardProps) {
         {/* Content Area */}
         <div className="p-5 flex flex-col flex-grow">
           <div className="flex justify-between items-start mb-2">
-            <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
-              {listing.name}
-            </h3>
-            <div className="flex gap-2 shrink-0 ml-2">
+            <div className="min-w-0 flex-1 mr-2">
+              <h3 className="font-display text-xl font-bold text-foreground line-clamp-1">
+                {listing.name}
+              </h3>
+              <p className="text-xs font-medium text-primary/80 mt-0.5">📍 Goa, India</p>
+            </div>
+            <div className="flex gap-2 shrink-0">
               {listing.videoUrl && (
                 <a href={listing.videoUrl} target="_blank" rel="noreferrer" onClick={stopBubble} className="text-muted-foreground hover:text-accent transition-colors" title="Watch Video">
                   <PlayCircle className="w-5 h-5" />

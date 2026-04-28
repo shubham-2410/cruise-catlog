@@ -977,17 +977,14 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Yacht name + capacity + description — single card */}
-            <div className="bg-card rounded-2xl border border-border px-5 py-4">
-              <div className="flex items-start justify-between gap-3 mb-3">
+            {/* Yacht name + specs + description */}
+            <div className="bg-card rounded-2xl border border-border px-5 py-4 space-y-4">
+
+              {/* Name row + action buttons */}
+              <div className="flex items-start justify-between gap-3">
                 <div>
                   <h1 className="font-display text-2xl font-bold text-foreground leading-tight">{listing.name}</h1>
-                  {listing.guestCapacity != null && (
-                    <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
-                      <Users className="w-4 h-4 text-primary shrink-0" />
-                      <span>Up to {listing.guestCapacity} guests</span>
-                    </div>
-                  )}
+                  <p className="text-sm font-medium text-primary mt-0.5">📍 Goa, India</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -1013,8 +1010,41 @@ export default function ListingDetail() {
                   </button>
                 </div>
               </div>
+
+              {/* Specifications chips */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Specifications</p>
+                <div className="flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/50 text-sm text-foreground font-medium">
+                    <Anchor className="w-3.5 h-3.5 text-primary" /> Yacht
+                  </span>
+                  {listing.guestCapacity != null && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/50 text-sm text-foreground font-medium">
+                      <Users className="w-3.5 h-3.5 text-primary" /> {listing.guestCapacity} Guests
+                    </span>
+                  )}
+                  {Number(listing.sailingPrice ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/50 text-sm text-foreground font-medium">
+                      <Waves className="w-3.5 h-3.5 text-primary" /> Sailing
+                    </span>
+                  )}
+                  {Number(listing.anchoragePrice ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/50 text-sm text-foreground font-medium">
+                      <Anchor className="w-3.5 h-3.5 text-primary/70" /> Anchorage
+                    </span>
+                  )}
+                  {listing.hourlyEnabled && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/50 text-sm text-foreground font-medium">
+                      <Clock className="w-3.5 h-3.5 text-primary" /> Hourly
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
               {listing.description && (
-                <>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Description</p>
                   <div className={`text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed ${!descExpanded ? "line-clamp-4" : ""}`}>
                     {listing.description}
                   </div>
@@ -1024,12 +1054,12 @@ export default function ListingDetail() {
                       className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                     >
                       {descExpanded
-                        ? <><ChevronUp className="w-4 h-4" /> Read less</>
-                        : <><ChevronDown className="w-4 h-4" /> Read more</>
+                        ? <><ChevronUp className="w-4 h-4" /> Show less</>
+                        : <><ChevronDown className="w-4 h-4" /> Show more</>
                       }
                     </button>
                   )}
-                </>
+                </div>
               )}
             </div>
 
@@ -1119,6 +1149,34 @@ export default function ListingDetail() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* ── Mobile sticky bottom bar ── */}
+      {(() => {
+        const sp2 = Number(listing.sailingPrice ?? 0);
+        const ap2 = Number(listing.anchoragePrice ?? 0);
+        const isHourly2 = listing.hourlyEnabled && sp2 > 0;
+        const displayPrice2 = sp2 > 0 ? (ap2 > 0 ? Math.min(sp2 + ap2, sp2 * 2) : sp2 * 2) : (listing.sellingPrice ?? 0);
+        const unit2 = isHourly2 ? "/hr" : "/2hrs";
+        return (
+          <div className="fixed bottom-0 left-0 right-0 md:hidden z-40 bg-card/95 backdrop-blur-sm border-t border-border px-4 py-3 flex items-center gap-3 shadow-2xl">
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none mb-0.5">Starting from</p>
+              <div className="flex items-baseline gap-1">
+                <span className="text-lg font-bold text-primary">{formatPrice(displayPrice2)}</span>
+                <span className="text-xs text-muted-foreground font-medium">{unit2}</span>
+              </div>
+            </div>
+            <a
+              href={getWhatsAppLink(listing.whatsappNumber, `Hi, I'm interested in booking the ${listing.name}. Please share availability and details.`)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-shrink-0 flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
+            >
+              Book Now
+            </a>
+          </div>
+        );
+      })()}
 
       {/* Similar Yachts */}
       {(() => {
