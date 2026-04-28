@@ -299,6 +299,7 @@ export default function ListingDetail() {
   const [tripPeriod, setTripPeriod] = useState<TripPeriod | null>(null);
   const [overlapNotice, setOverlapNotice] = useState<string | null>(null); // next-day date string
   const [showCalendar, setShowCalendar] = useState(false);
+  const [showStickyCalendar, setShowStickyCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
@@ -1080,8 +1081,8 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Mobile booking panel — hidden on md+ */}
-            <div id="booking-panel" className="md:hidden bg-card rounded-2xl border border-border p-5">
+            {/* Mobile booking panel — replaced by sticky bar on mobile */}
+            <div id="booking-panel" className="hidden">
               <BookingPanel />
             </div>
 
@@ -1161,12 +1162,12 @@ export default function ListingDetail() {
           <>
             {/* Calendar floating above sticky bar */}
             <AnimatePresence>
-              {showCalendar && (
+              {showStickyCalendar && (
                 <>
                   <div
                     className="fixed inset-0 z-[44] md:hidden"
-                    onMouseDown={() => setShowCalendar(false)}
-                    onTouchStart={() => setShowCalendar(false)}
+                    onMouseDown={() => setShowStickyCalendar(false)}
+                    onTouchStart={() => setShowStickyCalendar(false)}
                   />
                   <motion.div
                     initial={{ opacity: 0, y: 16 }}
@@ -1179,8 +1180,8 @@ export default function ListingDetail() {
                   >
                     <MiniCalendar
                       value={tripDate}
-                      onChange={v => { setTripDate(v); setShowCalendar(false); }}
-                      onClose={() => setShowCalendar(false)}
+                      onChange={v => { setTripDate(v); setShowStickyCalendar(false); }}
+                      onClose={() => setShowStickyCalendar(false)}
                     />
                   </motion.div>
                 </>
@@ -1190,10 +1191,10 @@ export default function ListingDetail() {
             {/* Sticky bar */}
             <div className="fixed bottom-0 left-0 right-0 md:hidden z-[46] bg-card/95 backdrop-blur-sm border-t border-border px-4 py-3 shadow-2xl">
               {tripDate ? (
-                /* Date selected — show date chip + Continue */
+                /* Date selected — show date chip + Add to Cart */
                 <div className="flex items-center gap-3">
                   <button
-                    onClick={() => setShowCalendar(v => !v)}
+                    onClick={() => setShowStickyCalendar(v => !v)}
                     className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-border bg-background text-sm font-medium text-foreground"
                   >
                     <CalendarDays className="w-4 h-4 text-primary shrink-0" />
@@ -1207,12 +1208,26 @@ export default function ListingDetail() {
                   </button>
                   <button
                     onClick={() => {
-                      const panel = document.getElementById("booking-panel");
-                      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                      addToCart({
+                        listingId: listing.id,
+                        listingName: listing.name,
+                        sellingPrice: listing.sellingPrice ?? 0,
+                        offerPrice: listing.offerPrice ?? null,
+                        guests: 0,
+                        date: tripDate,
+                        duration: undefined,
+                        tripTime: undefined,
+                        selectedExtras: [],
+                        selectedPackage: null,
+                        whatsappNumber: listing.whatsappNumber ?? "",
+                        paymentQrUrl: listing.paymentQrUrl ?? "",
+                        paymentLink: listing.paymentLink ?? "",
+                      });
+                      navigate("/cart");
                     }}
                     className="flex-shrink-0 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
                   >
-                    Continue
+                    Add to Cart
                   </button>
                 </div>
               ) : (
@@ -1226,7 +1241,7 @@ export default function ListingDetail() {
                     </div>
                   </div>
                   <button
-                    onClick={() => setShowCalendar(true)}
+                    onClick={() => setShowStickyCalendar(true)}
                     className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
                   >
                     Book Now
