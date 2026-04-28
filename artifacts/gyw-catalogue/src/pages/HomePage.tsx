@@ -289,10 +289,10 @@ export default function HomePage() {
       <footer className="bg-primary text-primary-foreground mt-auto">
         {/* Main footer grid */}
         <div className="container mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 items-start">
 
             {/* Brand column */}
-            <div className="lg:col-span-1 space-y-4">
+            <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <AnchorIcon className="w-6 h-6 text-accent shrink-0" />
                 <span className="font-display text-xl font-bold tracking-tight">Goa Yacht World</span>
@@ -317,48 +317,24 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Quick Links */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Quick Links</h4>
-              <ul className="space-y-2.5 text-sm text-primary-foreground/75">
-                <li><a href="/" className="hover:text-accent transition-colors">Home</a></li>
-                <li><a href="/#fleet" className="hover:text-accent transition-colors">Our Fleet</a></li>
-                <li><a href="/cart" className="hover:text-accent transition-colors">My Cart</a></li>
-                <li><a href="/my-bookings" className="hover:text-accent transition-colors">My Bookings</a></li>
-                <li><a href="https://www.goayachtworld.com" target="_blank" rel="noreferrer" className="hover:text-accent transition-colors">Main Website</a></li>
-              </ul>
-            </div>
-
-            {/* Experiences */}
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Experiences</h4>
-              <ul className="space-y-2.5 text-sm text-primary-foreground/75">
-                <li>Sunset Cruises</li>
-                <li>Private Yacht Charter</li>
-                <li>Corporate Events</li>
-                <li>Anniversary &amp; Celebrations</li>
-                <li>Fishing Trips</li>
-              </ul>
-            </div>
-
             {/* Contact */}
-            <div className="space-y-4">
+            <div className="space-y-4 text-center flex flex-col items-center">
               <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Contact Us</h4>
               <ul className="space-y-3 text-sm text-primary-foreground/75">
                 <li>
-                  <a href="tel:+919876543210" className="flex items-start gap-2.5 hover:text-accent transition-colors">
-                    <Phone className="w-4 h-4 shrink-0 mt-0.5" />
+                  <a href="tel:+919876543210" className="flex items-center gap-2.5 hover:text-accent transition-colors justify-center">
+                    <Phone className="w-4 h-4 shrink-0" />
                     <span>+91 98765 43210</span>
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:info@goayachtworld.com" className="flex items-start gap-2.5 hover:text-accent transition-colors">
-                    <Mail className="w-4 h-4 shrink-0 mt-0.5" />
+                  <a href="mailto:info@goayachtworld.com" className="flex items-center gap-2.5 hover:text-accent transition-colors justify-center">
+                    <Mail className="w-4 h-4 shrink-0" />
                     <span>info@goayachtworld.com</span>
                   </a>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
+                <li className="flex items-center gap-2.5 justify-center">
+                  <MapPin className="w-4 h-4 shrink-0 text-accent" />
                   <span>Panaji, Goa, India — 403 001</span>
                 </li>
               </ul>
