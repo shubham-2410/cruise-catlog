@@ -700,8 +700,8 @@ export default function ListingDetail() {
             {/* Selected price display */}
             {effectiveDurationId !== "custom" && (
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs text-muted-foreground">Trip price</span>
-                <span className="text-2xl font-bold text-primary">₹{durationPrice.toLocaleString("en-IN")}</span>
+                <span className="text-xs font-medium text-muted-foreground">Trip price</span>
+                <span className="text-base font-semibold text-foreground">₹{durationPrice.toLocaleString("en-IN")}</span>
               </div>
             )}
           </div>
@@ -855,9 +855,12 @@ export default function ListingDetail() {
       })()}
 
       {/* Grand Total */}
-      <div className="flex items-center justify-between py-3 border-t border-border">
-        <span className="text-sm font-semibold text-muted-foreground">Total</span>
-        <span className="text-2xl font-bold text-primary">{formatPrice(grandTotal)}</span>
+      <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-primary/5 border border-primary/20">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none mb-0.5">Grand Total</p>
+          <p className="text-xs text-muted-foreground">Trip + all extras</p>
+        </div>
+        <span className="text-3xl font-extrabold text-primary">{formatPrice(grandTotal)}</span>
       </div>
 
       {/* CTA Buttons */}
