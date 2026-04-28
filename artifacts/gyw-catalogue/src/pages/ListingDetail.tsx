@@ -1,7 +1,7 @@
 import { useRoute, useLocation } from "wouter";
 import { useGetListing, useGetListings } from "@workspace/api-client-react";
 import { formatPrice, getWhatsAppLink } from "@/lib/utils";
-import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X, Download, MapPin } from "lucide-react";
+import { MessageCircle, PlayCircle, Instagram, Youtube, ExternalLink, QrCode, ArrowLeft, Image as ImageIcon, Share2, CheckCircle2, ShoppingCart, Users, ChevronRight, ChevronDown, ChevronUp, Clock, Anchor, Waves, CalendarDays, X, Download, MapPin, Sunrise, Sun, Sunset, type LucideIcon } from "lucide-react";
 import { downloadListingPDF } from "@/lib/downloadPDF";
 import { Link } from "wouter";
 import { useState, useRef, useEffect } from "react";
@@ -106,10 +106,10 @@ function MiniCalendar({ value, onChange, onClose }: { value: string; onChange: (
 
 type TripPeriod = "morning" | "afternoon" | "evening";
 
-const TRIP_PERIODS: { id: TripPeriod; label: string; sub: string; emoji: string; startH: number; endH: number }[] = [
-  { id: "morning",   label: "Morning Trip",   sub: "6 AM – 11 AM",  emoji: "🌅", startH: 6,  endH: 11 },
-  { id: "afternoon", label: "Afternoon Trip",  sub: "11 AM – 3 PM",  emoji: "☀️", startH: 11, endH: 15 },
-  { id: "evening",   label: "Evening Trip",    sub: "3 PM – 12 AM",  emoji: "🌆", startH: 15, endH: 30 },
+const TRIP_PERIODS: { id: TripPeriod; label: string; sub: string; Icon: LucideIcon; startH: number; endH: number }[] = [
+  { id: "morning",   label: "Morning",   sub: "6 AM – 11 AM",  Icon: Sunrise, startH: 6,  endH: 11 },
+  { id: "afternoon", label: "Afternoon", sub: "11 AM – 3 PM",  Icon: Sun,     startH: 11, endH: 15 },
+  { id: "evening",   label: "Evening",   sub: "3 PM – 12 AM",  Icon: Sunset,  startH: 15, endH: 30 },
 ];
 
 /** Parse a slot string like "6:00 AM - 9:00 AM" → start hour in 24h */
@@ -594,7 +594,7 @@ export default function ListingDetail() {
                               : "border-border bg-background text-foreground hover:border-accent/50"
                           }`}
                         >
-                          <span className="text-2xl leading-none">{period.emoji}</span>
+                          <period.Icon className={`w-6 h-6 ${active ? "text-accent" : "text-primary"}`} />
                           <span className="font-semibold text-sm mt-0.5">{period.label}</span>
                           <span className="text-[11px] text-muted-foreground">{period.sub}</span>
                           {slotsInPeriod.length > 0 && (
