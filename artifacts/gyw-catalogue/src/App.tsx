@@ -36,7 +36,7 @@ function Router() {
       </main>
       
       {/* Simple Footer */}
-      <footer className="py-8 bg-card border-t border-border mt-auto">
+      <footer className="py-8 pb-24 md:pb-8 bg-card border-t border-border mt-auto">
         <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
           <p>&copy; 2026 Goayachtworld. All rights reserved.</p>
           <p className="mt-1">Unit of <a href="https://www.goayachtworld.com" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors underline underline-offset-2">www.goayachtworld.com</a></p>

@@ -1170,6 +1170,7 @@ export default function ListingDetail() {
               onClick={() => {
                 const panel = document.getElementById("booking-panel");
                 if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                setTimeout(() => setShowCalendar(true), 350);
               }}
               className="flex-shrink-0 flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
             >
