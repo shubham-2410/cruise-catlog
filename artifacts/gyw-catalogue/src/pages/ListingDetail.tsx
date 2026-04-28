@@ -1158,25 +1158,83 @@ export default function ListingDetail() {
         const displayPrice2 = sp2 > 0 ? (ap2 > 0 ? Math.min(sp2 + ap2, sp2 * 2) : sp2 * 2) : (listing.sellingPrice ?? 0);
         const unit2 = isHourly2 ? "/hr" : "/2hrs";
         return (
-          <div className="fixed bottom-0 left-0 right-0 md:hidden z-40 bg-card/95 backdrop-blur-sm border-t border-border px-4 py-3 flex items-center gap-3 shadow-2xl">
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none mb-0.5">Starting from</p>
-              <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-primary">{formatPrice(displayPrice2)}</span>
-                <span className="text-xs text-muted-foreground font-medium">{unit2}</span>
-              </div>
+          <>
+            {/* Calendar floating above sticky bar */}
+            <AnimatePresence>
+              {showCalendar && (
+                <>
+                  <div
+                    className="fixed inset-0 z-[44] md:hidden"
+                    onMouseDown={() => setShowCalendar(false)}
+                    onTouchStart={() => setShowCalendar(false)}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 16 }}
+                    transition={{ duration: 0.18 }}
+                    className="fixed bottom-[72px] left-2 right-2 z-[45] md:hidden rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
+                    onMouseDown={e => e.stopPropagation()}
+                    onTouchStart={e => e.stopPropagation()}
+                  >
+                    <MiniCalendar
+                      value={tripDate}
+                      onChange={v => { setTripDate(v); setShowCalendar(false); }}
+                      onClose={() => setShowCalendar(false)}
+                    />
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+
+            {/* Sticky bar */}
+            <div className="fixed bottom-0 left-0 right-0 md:hidden z-[46] bg-card/95 backdrop-blur-sm border-t border-border px-4 py-3 shadow-2xl">
+              {tripDate ? (
+                /* Date selected — show date chip + Continue */
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowCalendar(v => !v)}
+                    className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-border bg-background text-sm font-medium text-foreground"
+                  >
+                    <CalendarDays className="w-4 h-4 text-primary shrink-0" />
+                    <span className="flex-1 text-left">
+                      {new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" })}
+                    </span>
+                    <X
+                      className="w-3.5 h-3.5 text-muted-foreground"
+                      onClick={e => { e.stopPropagation(); setTripDate(""); }}
+                    />
+                  </button>
+                  <button
+                    onClick={() => {
+                      const panel = document.getElementById("booking-panel");
+                      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="flex-shrink-0 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
+                  >
+                    Continue
+                  </button>
+                </div>
+              ) : (
+                /* No date — show price + wide Book Now */
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 shrink-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none mb-0.5">From</p>
+                    <div className="flex items-baseline gap-0.5">
+                      <span className="text-base font-bold text-primary">{formatPrice(displayPrice2)}</span>
+                      <span className="text-xs text-muted-foreground font-medium">{unit2}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowCalendar(true)}
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
+                  >
+                    Book Now
+                  </button>
+                </div>
+              )}
             </div>
-            <button
-              onClick={() => {
-                const panel = document.getElementById("booking-panel");
-                if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-                setTimeout(() => setShowCalendar(true), 350);
-              }}
-              className="flex-shrink-0 flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
-            >
-              Book Now
-            </button>
-          </div>
+          </>
         );
       })()}
 
