@@ -299,7 +299,6 @@ export default function ListingDetail() {
   const [tripPeriod, setTripPeriod] = useState<TripPeriod | null>(null);
   const [overlapNotice, setOverlapNotice] = useState<string | null>(null); // next-day date string
   const [showCalendar, setShowCalendar] = useState(false);
-  const [showStickyCalendar, setShowStickyCalendar] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [paySettings, setPaySettings] = useState<{ similarCapacityTolerance?: number; similarPriceTolerance?: number } | null>(null);
   useEffect(() => {
@@ -1081,8 +1080,8 @@ export default function ListingDetail() {
               </div>
             )}
 
-            {/* Mobile booking panel — replaced by sticky bar on mobile */}
-            <div id="booking-panel" className="hidden">
+            {/* Mobile booking panel */}
+            <div className="md:hidden bg-card rounded-2xl border border-border p-5">
               <BookingPanel />
             </div>
 
@@ -1151,107 +1150,6 @@ export default function ListingDetail() {
         )}
       </AnimatePresence>
 
-      {/* ── Mobile sticky bottom bar ── */}
-      {(() => {
-        const sp2 = Number(listing.sailingPrice ?? 0);
-        const ap2 = Number(listing.anchoragePrice ?? 0);
-        const isHourly2 = listing.hourlyEnabled && sp2 > 0;
-        const displayPrice2 = sp2 > 0 ? (ap2 > 0 ? Math.min(sp2 + ap2, sp2 * 2) : sp2 * 2) : (listing.sellingPrice ?? 0);
-        const unit2 = isHourly2 ? "/hr" : "/2hrs";
-        return (
-          <>
-            {/* Calendar floating above sticky bar */}
-            <AnimatePresence>
-              {showStickyCalendar && (
-                <>
-                  <div
-                    className="fixed inset-0 z-[44] md:hidden"
-                    onMouseDown={() => setShowStickyCalendar(false)}
-                    onTouchStart={() => setShowStickyCalendar(false)}
-                  />
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 16 }}
-                    transition={{ duration: 0.18 }}
-                    className="fixed bottom-[72px] left-2 right-2 z-[45] md:hidden rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
-                    onMouseDown={e => e.stopPropagation()}
-                    onTouchStart={e => e.stopPropagation()}
-                  >
-                    <MiniCalendar
-                      value={tripDate}
-                      onChange={v => { setTripDate(v); setShowStickyCalendar(false); }}
-                      onClose={() => setShowStickyCalendar(false)}
-                    />
-                  </motion.div>
-                </>
-              )}
-            </AnimatePresence>
-
-            {/* Sticky bar */}
-            <div className="fixed bottom-0 left-0 right-0 md:hidden z-[46] bg-card/95 backdrop-blur-sm border-t border-border px-4 py-3 shadow-2xl">
-              {tripDate ? (
-                /* Date selected — show date chip + Add to Cart */
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => setShowStickyCalendar(v => !v)}
-                    className="flex-1 flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-border bg-background text-sm font-medium text-foreground"
-                  >
-                    <CalendarDays className="w-4 h-4 text-primary shrink-0" />
-                    <span className="flex-1 text-left">
-                      {new Date(tripDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" })}
-                    </span>
-                    <X
-                      className="w-3.5 h-3.5 text-muted-foreground"
-                      onClick={e => { e.stopPropagation(); setTripDate(""); }}
-                    />
-                  </button>
-                  <button
-                    onClick={() => {
-                      addToCart({
-                        listingId: listing.id,
-                        listingName: listing.name,
-                        sellingPrice: listing.sellingPrice ?? 0,
-                        offerPrice: listing.offerPrice ?? null,
-                        guests: 0,
-                        date: tripDate,
-                        duration: undefined,
-                        tripTime: undefined,
-                        selectedExtras: [],
-                        selectedPackage: null,
-                        whatsappNumber: listing.whatsappNumber ?? "",
-                        paymentQrUrl: listing.paymentQrUrl ?? "",
-                        paymentLink: listing.paymentLink ?? "",
-                      });
-                      navigate("/cart");
-                    }}
-                    className="flex-shrink-0 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
-                  >
-                    Add to Cart
-                  </button>
-                </div>
-              ) : (
-                /* No date — show price + wide Book Now */
-                <div className="flex items-center gap-3">
-                  <div className="min-w-0 shrink-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none mb-0.5">From</p>
-                    <div className="flex items-baseline gap-0.5">
-                      <span className="text-base font-bold text-primary">{formatPrice(displayPrice2)}</span>
-                      <span className="text-xs text-muted-foreground font-medium">{unit2}</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setShowStickyCalendar(true)}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm shadow-lg hover:bg-primary/90 transition-colors"
-                  >
-                    Book Now
-                  </button>
-                </div>
-              )}
-            </div>
-          </>
-        );
-      })()}
 
       {/* Similar Yachts */}
       {(() => {
