@@ -1,10 +1,9 @@
 import { useGetListings } from "@workspace/api-client-react";
 import { ListingCard } from "@/components/ListingCard";
-import { Search, ChevronLeft, ChevronRight, Instagram, Facebook, Youtube } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Instagram, Facebook, Youtube, Phone, Mail, MapPin, Anchor as AnchorIcon } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
-import { Anchor } from "lucide-react";
 
 export default function HomePage() {
   const { data: listings, isLoading, error } = useGetListings();
@@ -266,7 +265,7 @@ export default function HomePage() {
             </div>
           ) : filteredListings.length === 0 ? (
             <div className="text-center py-32 flex flex-col items-center">
-              <Anchor className="w-16 h-16 text-muted mb-4" />
+              <AnchorIcon className="w-16 h-16 text-muted mb-4" />
               <h3 className="text-xl font-bold text-foreground mb-2">No listings found</h3>
               <p className="text-muted-foreground">Try adjusting your search criteria.</p>
             </div>
@@ -287,10 +286,93 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 bg-card border-t border-border mt-auto">
-        <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
-          <p>&copy; 2026 Goayachtworld. All rights reserved.</p>
-          <p className="mt-1">Unit of <a href="https://www.goayachtworld.com" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors underline underline-offset-2">www.goayachtworld.com</a></p>
+      <footer className="bg-primary text-primary-foreground mt-auto">
+        {/* Main footer grid */}
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+            {/* Brand column */}
+            <div className="lg:col-span-1 space-y-4">
+              <div className="flex items-center gap-2">
+                <AnchorIcon className="w-6 h-6 text-accent shrink-0" />
+                <span className="font-display text-xl font-bold tracking-tight">Goa Yacht World</span>
+              </div>
+              <p className="text-sm text-primary-foreground/70 leading-relaxed">
+                Luxury yacht charters, sunset cruises &amp; private boat experiences along the stunning Goa coastline.
+              </p>
+              {/* Social icons */}
+              <div className="flex items-center gap-3 pt-1">
+                <a href="https://www.instagram.com/goayachtworld" target="_blank" rel="noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-foreground/10 hover:bg-accent hover:text-accent-foreground transition-all">
+                  <Instagram className="w-4 h-4" />
+                </a>
+                <a href="https://www.facebook.com/goayachtworld" target="_blank" rel="noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-foreground/10 hover:bg-accent hover:text-accent-foreground transition-all">
+                  <Facebook className="w-4 h-4" />
+                </a>
+                <a href="https://www.youtube.com/@goayachtworld" target="_blank" rel="noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-primary-foreground/10 hover:bg-accent hover:text-accent-foreground transition-all">
+                  <Youtube className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Quick Links</h4>
+              <ul className="space-y-2.5 text-sm text-primary-foreground/75">
+                <li><a href="/" className="hover:text-accent transition-colors">Home</a></li>
+                <li><a href="/#fleet" className="hover:text-accent transition-colors">Our Fleet</a></li>
+                <li><a href="/cart" className="hover:text-accent transition-colors">My Cart</a></li>
+                <li><a href="/my-bookings" className="hover:text-accent transition-colors">My Bookings</a></li>
+                <li><a href="https://www.goayachtworld.com" target="_blank" rel="noreferrer" className="hover:text-accent transition-colors">Main Website</a></li>
+              </ul>
+            </div>
+
+            {/* Experiences */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Experiences</h4>
+              <ul className="space-y-2.5 text-sm text-primary-foreground/75">
+                <li>Sunset Cruises</li>
+                <li>Private Yacht Charter</li>
+                <li>Corporate Events</li>
+                <li>Anniversary &amp; Celebrations</li>
+                <li>Fishing Trips</li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-accent">Contact Us</h4>
+              <ul className="space-y-3 text-sm text-primary-foreground/75">
+                <li>
+                  <a href="tel:+919876543210" className="flex items-start gap-2.5 hover:text-accent transition-colors">
+                    <Phone className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>+91 98765 43210</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:info@goayachtworld.com" className="flex items-start gap-2.5 hover:text-accent transition-colors">
+                    <Mail className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>info@goayachtworld.com</span>
+                  </a>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
+                  <span>Panaji, Goa, India — 403 001</span>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-primary-foreground/10">
+          <div className="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-primary-foreground/50">
+            <p>&copy; 2026 Goayachtworld. All rights reserved.</p>
+            <p>Unit of <a href="https://www.goayachtworld.com" target="_blank" rel="noreferrer" className="hover:text-accent transition-colors underline underline-offset-2">www.goayachtworld.com</a></p>
+          </div>
         </div>
       </footer>
     </div>
