@@ -588,17 +588,17 @@ export default function ListingDetail() {
                             setTripPeriod(active ? null : period.id);
                             setSelectedSlot(null);
                           }}
-                          className={`flex flex-col items-center gap-0.5 py-2.5 px-1 rounded-xl border-2 text-xs font-medium transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
+                          className={`flex flex-col items-center gap-1 py-4 px-1 rounded-xl border-2 text-xs font-medium transition-all disabled:opacity-35 disabled:cursor-not-allowed ${
                             active
                               ? "border-accent bg-accent/10 text-foreground"
                               : "border-border bg-background text-foreground hover:border-accent/50"
                           }`}
                         >
-                          <span className="text-lg leading-none">{period.emoji}</span>
-                          <span className="font-semibold mt-0.5">{period.label}</span>
-                          <span className="text-[10px] text-muted-foreground">{period.sub}</span>
+                          <span className="text-2xl leading-none">{period.emoji}</span>
+                          <span className="font-semibold text-sm mt-0.5">{period.label}</span>
+                          <span className="text-[11px] text-muted-foreground">{period.sub}</span>
                           {slotsInPeriod.length > 0 && (
-                            <span className={`text-[10px] mt-0.5 ${active ? "text-accent" : "text-muted-foreground"}`}>
+                            <span className={`text-[11px] mt-0.5 ${active ? "text-accent" : "text-muted-foreground"}`}>
                               {slotsInPeriod.length} slot{slotsInPeriod.length > 1 ? "s" : ""}
                             </span>
                           )}
@@ -616,7 +616,7 @@ export default function ListingDetail() {
                       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Select Start Time ({slotDurationHours}h slot)
                       </p>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-2.5">
                         {filtered.map((slot) => {
                           const active = selectedSlot === slot;
                           return (
@@ -624,7 +624,7 @@ export default function ListingDetail() {
                               key={slot}
                               type="button"
                               onClick={() => setSelectedSlot(active ? null : slot)}
-                              className={`flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-medium border transition-all w-full ${
+                              className={`flex items-center justify-center px-3 py-3.5 rounded-xl text-sm font-semibold border-2 transition-all w-full ${
                                 active
                                   ? "bg-accent text-accent-foreground border-accent shadow-sm"
                                   : "bg-background border-border text-foreground hover:border-accent/50"
