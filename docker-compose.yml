@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cruise_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cruise_catalog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  api:
+    build:
+      context: .
+      dockerfile: artifacts/api-server/Dockerfile
+    container_name: cruise_api
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/cruise_catalog
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NODE_ENV: production
+    depends_on:
+      - postgres
+    networks:
+      - internal
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cruise-api.rule=Host(`boatclubindia.com`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.cruise-api.entrypoints=websecure"
+      - "traefik.http.routers.cruise-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.cruise-api.loadbalancer.server.port=3000"
+      - "traefik.docker.network=traefik-public"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: artifacts/gyw-catalogue/Dockerfile
+    container_name: cruise_frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - internal
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cruise-frontend.rule=Host(`boatclubindia.com`)"
+      - "traefik.http.routers.cruise-frontend.entrypoints=websecure"
+      - "traefik.http.routers.cruise-frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.services.cruise-frontend.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.cruise-frontend-http.rule=Host(`boatclubindia.com`)"
+      - "traefik.http.routers.cruise-frontend-http.entrypoints=web"
+      - "traefik.http.routers.cruise-frontend-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+
+volumes:
+  postgres_data:
+
+networks:
+  internal:
+    driver: bridge
+  traefik-public:
+    external: true
